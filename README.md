@@ -3,6 +3,8 @@
 *Free Bitcoin tools from George Kao, built on free public data. Each one comes with a prompt your AI can use to rebuild it and check every number.*
 
 **Version 1.1 · Last updated December 20, 2026**
+
+<!-- v1.1 (2026-12-20): this page now says "AI" instead of one product's name, because I've always used multiple LLMs to create these resources. Until December 2026 the majority of the work was done by Claude, but that is now changing. -->
 <!-- v1.0 (2026-12-16): the two Bitcoin guides moved here from github.com/geokao/resources, unchanged apart from their links. The old addresses now hold a short note pointing here. -->
 
 **These are learning tools, not investment advice.** Past results don't promise future ones.
