@@ -1,0 +1,623 @@
+{
+ "schema": 3,
+ "data_end": "2026-12-19",
+ "show": [
+  "1",
+  "7",
+  "30",
+  "90",
+  "180",
+  "365",
+  "1826",
+  "3652"
+ ],
+ "nearterm": {
+  "ewma_lambda": 0.94,
+  "seed_returns": 30,
+  "pool_start": "2011-01-01",
+  "horizons": {
+   "1": {
+    "model": "RW_VOL",
+    "q_kind": "z",
+    "q": [
+     -1.0530528072092165,
+     0.04264647955295464,
+     1.1822952386630834
+    ],
+    "q_n": 5831,
+    "range_label": "Likely range",
+    "coverage_kind": "measured",
+    "coverage": 0.7339449541284404,
+    "coverage_n": 545,
+    "chosen_on": "2016-07-10",
+    "high": 0.48073394495412847,
+    "ran_high": false,
+    "scorecard": {
+     "kind": "near",
+     "from": "2016-07-10",
+     "tests": 545,
+     "rows": [
+      {
+       "id": "RW_VOL",
+       "score": 0.058706580961944525,
+       "held": 0.7339449541284404,
+       "miss": 1.0173259496915836
+      },
+      {
+       "id": "RW_PLAIN",
+       "score": 0.061098403898008365,
+       "held": 0.8110091743119267,
+       "miss": 1.0173259496915836
+      },
+      {
+       "id": "PULL_VOL",
+       "score": 0.0586454232838379,
+       "held": 0.728440366972477,
+       "miss": 1.017233793191067
+      },
+      {
+       "id": "ENS_VOL",
+       "score": 0.06701417919911372,
+       "held": 0.7798165137614679,
+       "miss": 1.0210255615406802
+      },
+      {
+       "id": "CYCLE_REPEAT",
+       "score": 0.09333638575208046,
+       "held": 0.8330275229357799,
+       "miss": 1.030650205191947
+      }
+     ]
+    },
+    "recent": {
+     "kind": "since",
+     "from": "2026-10-01",
+     "n": 79,
+     "held": 0.7721518987341772,
+     "below": 15,
+     "above": 3
+    },
+    "naive_unbeaten": true,
+    "trend": null,
+    "gap_tested": null,
+    "gap_at_data_end": null
+   },
+   "7": {
+    "model": "PULL_VOL",
+    "q_kind": "z",
+    "q": [
+     -1.3999203082710223,
+     -0.16084140693695675,
+     1.297007413519763
+    ],
+    "q_n": 5825,
+    "range_label": "80% range",
+    "coverage_kind": "measured",
+    "coverage": 0.8272058823529411,
+    "coverage_n": 544,
+    "chosen_on": "2016-07-10",
+    "high": 0.5569852941176471,
+    "ran_high": false,
+    "scorecard": {
+     "kind": "near",
+     "from": "2016-07-10",
+     "tests": 544,
+     "rows": [
+      {
+       "id": "PULL_VOL",
+       "score": 0.14799974240440866,
+       "held": 0.8272058823529411,
+       "miss": 1.0462540220228422
+      },
+      {
+       "id": "RW_VOL",
+       "score": 0.1523482303420374,
+       "held": 0.8143382352941176,
+       "miss": 1.0455438143560802
+      },
+      {
+       "id": "RW_PLAIN",
+       "score": 0.1571233343350561,
+       "held": 0.8823529411764706,
+       "miss": 1.0455438143560802
+      },
+      {
+       "id": "ENS_VOL",
+       "score": 0.20465884838124232,
+       "held": 0.8713235294117647,
+       "miss": 1.0598416826402086
+      },
+      {
+       "id": "CYCLE_REPEAT",
+       "score": 0.2331977970900362,
+       "held": 0.8713235294117647,
+       "miss": 1.087941381010135
+      }
+     ]
+    },
+    "recent": {
+     "kind": "since",
+     "from": "2026-10-01",
+     "n": 73,
+     "held": 0.7123287671232876,
+     "below": 21,
+     "above": 0
+    },
+    "naive_unbeaten": false,
+    "trend": "calendar",
+    "gap_tested": {
+     "min": -0.5026081400948632,
+     "min_date": "2026-12-06",
+     "max": 0.8069476401303621,
+     "max_date": "2017-12-17",
+     "n": 544
+    },
+    "gap_at_data_end": -0.4978374096985716
+   },
+   "30": {
+    "model": "RW_VOL",
+    "q_kind": "z",
+    "q": [
+     -1.248018480517766,
+     0.15515451958510873,
+     2.3149284708832067
+    ],
+    "q_n": 5802,
+    "range_label": "80% range",
+    "coverage_kind": "measured",
+    "coverage": 0.7985212569316081,
+    "coverage_n": 541,
+    "chosen_on": "2016-07-10",
+    "high": 0.4343807763401109,
+    "ran_high": false,
+    "scorecard": {
+     "kind": "near",
+     "from": "2016-07-10",
+     "tests": 541,
+     "rows": [
+      {
+       "id": "RW_VOL",
+       "score": 0.38269225585953165,
+       "held": 0.7985212569316081,
+       "miss": 1.1319814928310978
+      },
+      {
+       "id": "RW_PLAIN",
+       "score": 0.3601500903576479,
+       "held": 0.9001848428835489,
+       "miss": 1.1319814928310978
+      },
+      {
+       "id": "PULL_VOL",
+       "score": 0.3802426537045973,
+       "held": 0.8613678373382625,
+       "miss": 1.1256988258066218
+      },
+      {
+       "id": "ENS_VOL",
+       "score": 0.4131323353079347,
+       "held": 0.8853974121996303,
+       "miss": 1.1469276535364572
+      },
+      {
+       "id": "CYCLE_REPEAT",
+       "score": 0.5652228787519881,
+       "held": 0.922365988909427,
+       "miss": 1.2217853163003582
+      }
+     ]
+    },
+    "recent": {
+     "kind": "since",
+     "from": "2026-10-01",
+     "n": 50,
+     "held": 0.2,
+     "below": 40,
+     "above": 0
+    },
+    "naive_unbeaten": true,
+    "trend": null,
+    "gap_tested": null,
+    "gap_at_data_end": null
+   },
+   "90": {
+    "model": "RW_VOL",
+    "q_kind": "z",
+    "q": [
+     -1.1950842265805184,
+     0.32141754957002827,
+     2.9933077745256917
+    ],
+    "q_n": 5742,
+    "range_label": "80% range",
+    "coverage_kind": "measured",
+    "coverage": 0.8330206378986866,
+    "coverage_n": 533,
+    "chosen_on": "2016-07-10",
+    "high": 0.4202626641651032,
+    "ran_high": false,
+    "scorecard": {
+     "kind": "near",
+     "from": "2016-07-10",
+     "tests": 533,
+     "rows": [
+      {
+       "id": "RW_VOL",
+       "score": 0.7717237284474515,
+       "held": 0.8330206378986866,
+       "miss": 1.2888969244100772
+      },
+      {
+       "id": "RW_PLAIN",
+       "score": 0.7201800297345903,
+       "held": 0.9118198874296435,
+       "miss": 1.2888969244100772
+      },
+      {
+       "id": "PULL_VOL",
+       "score": 0.8100208683582314,
+       "held": 0.924953095684803,
+       "miss": 1.2731189074925693
+      },
+      {
+       "id": "ENS_VOL",
+       "score": 0.767605524591798,
+       "held": 0.9380863039399625,
+       "miss": 1.2503081618297198
+      },
+      {
+       "id": "CYCLE_REPEAT",
+       "score": 1.0813838776604234,
+       "held": 0.9455909943714822,
+       "miss": 1.4778463874241141
+      }
+     ]
+    },
+    "recent": null,
+    "naive_unbeaten": true,
+    "trend": null,
+    "gap_tested": null,
+    "gap_at_data_end": null
+   }
+  }
+ },
+ "long": {
+  "horizons": {
+   "180": {
+    "model": "B_ENS",
+    "band_log10": [
+     -0.19134515052888101,
+     0.3333055360700721
+    ],
+    "range_label": "80% range",
+    "coverage_kind": "measured",
+    "coverage": 0.8258064516129032,
+    "coverage_n": 465,
+    "chosen_on": "2016-07-10",
+    "chosen_origins": 520,
+    "high": 0.5615384615384615,
+    "ran_high": false,
+    "stretches": 20.18,
+    "few_stretches": false,
+    "scorecard": {
+     "kind": "long",
+     "periods": [
+      {
+       "window": "W13",
+       "from": "2013-01-06",
+       "tests": 703
+      },
+      {
+       "window": "W16",
+       "from": "2016-07-10",
+       "tests": 520
+      },
+      {
+       "window": "W19",
+       "from": "2019-01-06",
+       "tests": 390
+      },
+      {
+       "window": "W22",
+       "from": "2022-01-02",
+       "tests": 234
+      }
+     ],
+     "rows": [
+      {
+       "id": "B_ENS",
+       "role": "this",
+       "miss": [
+        1.357667056005301,
+        1.3136976725483267,
+        1.2842976796474674,
+        1.273298270557692
+       ]
+      },
+      {
+       "id": "CYCLE_REPEAT",
+       "role": null,
+       "miss": [
+        1.6823643732324356,
+        1.6213012427712574,
+        1.5956283351906058,
+        1.572113977344542
+       ]
+      },
+      {
+       "id": "NAIVE",
+       "role": null,
+       "miss": [
+        1.4981886572579601,
+        1.4818489365232106,
+        1.3930168954968964,
+        1.3880304261654115
+       ]
+      }
+     ]
+    },
+    "recent": {
+     "kind": "last",
+     "n": 12,
+     "first": "2026-04-05",
+     "last": "2026-06-21",
+     "held": 9,
+     "below": 3,
+     "above": 0,
+     "high": 7
+    },
+    "excluded_better": [],
+    "trend": "block",
+    "gap_tested": {
+     "min": -0.36905460816522506,
+     "min_date": "2023-01-01",
+     "max": 0.8550574825282968,
+     "max_date": "2017-12-17",
+     "n": 520
+    },
+    "gap_at_data_end": -0.4407465610097523
+   },
+   "365": {
+    "model": "B_ENS",
+    "band_log10": [
+     -0.19688140611794847,
+     0.42500099266377855
+    ],
+    "range_label": "80% range",
+    "coverage_kind": "measured",
+    "coverage": 0.7931873479318735,
+    "coverage_n": 411,
+    "chosen_on": "2016-07-10",
+    "chosen_origins": 493,
+    "high": 0.5537525354969574,
+    "ran_high": false,
+    "stretches": 9.44,
+    "few_stretches": false,
+    "scorecard": {
+     "kind": "long",
+     "periods": [
+      {
+       "window": "W13",
+       "from": "2013-01-06",
+       "tests": 676
+      },
+      {
+       "window": "W16",
+       "from": "2016-07-10",
+       "tests": 493
+      },
+      {
+       "window": "W19",
+       "from": "2019-01-06",
+       "tests": 363
+      },
+      {
+       "window": "W22",
+       "from": "2022-01-02",
+       "tests": 207
+      }
+     ],
+     "rows": [
+      {
+       "id": "B_ENS",
+       "role": "this",
+       "miss": [
+        1.4460746057864495,
+        1.3579258734040174,
+        1.3083839396977082,
+        1.239146986506659
+       ]
+      },
+      {
+       "id": "CYCLE_REPEAT",
+       "role": null,
+       "miss": [
+        2.109414299868794,
+        1.8020170463179577,
+        1.8070205389923735,
+        1.5958131143572578
+       ]
+      },
+      {
+       "id": "NAIVE",
+       "role": null,
+       "miss": [
+        2.0737597439551183,
+        1.874473577664288,
+        1.7753798166963213,
+        1.67536934911331
+       ]
+      }
+     ]
+    },
+    "recent": {
+     "kind": "last",
+     "n": 12,
+     "first": "2025-09-28",
+     "last": "2025-12-14",
+     "held": 10,
+     "below": 2,
+     "above": 0,
+     "high": 7
+    },
+    "excluded_better": [],
+    "trend": "block",
+    "gap_tested": {
+     "min": -0.36905460816522506,
+     "min_date": "2023-01-01",
+     "max": 0.8550574825282968,
+     "max_date": "2017-12-17",
+     "n": 493
+    },
+    "gap_at_data_end": -0.4407465610097523
+   },
+   "1826": {
+    "model": "B_LINE",
+    "band_log10": [
+     -0.22931184733665688,
+     0.44350419553681064
+    ],
+    "range_label": "Likely range",
+    "coverage_kind": "unmeasured",
+    "coverage": null,
+    "coverage_n": 0,
+    "chosen_on": "2016-07-10",
+    "chosen_origins": 285,
+    "high": 0.4666666666666667,
+    "ran_high": false,
+    "stretches": 1.09,
+    "few_stretches": true,
+    "scorecard": {
+     "kind": "long",
+     "periods": [
+      {
+       "window": "W13",
+       "from": "2013-01-06",
+       "tests": 468
+      },
+      {
+       "window": "W16",
+       "from": "2016-07-10",
+       "tests": 285
+      },
+      {
+       "window": "W19",
+       "from": "2019-01-06",
+       "tests": 155
+      }
+     ],
+     "rows": [
+      {
+       "id": "B_LINE",
+       "role": "this",
+       "miss": [
+        1.6662320721327615,
+        1.3988916767979107,
+        1.3643916442435098
+       ]
+      },
+      {
+       "id": "C_K75",
+       "role": "runner_up",
+       "miss": [
+        1.583489875184871,
+        1.4284028256723527,
+        1.4741475720306112
+       ]
+      },
+      {
+       "id": "NAIVE",
+       "role": null,
+       "miss": [
+        12.255656487513646,
+        7.34018287882512,
+        7.743780113544933
+       ]
+      }
+     ]
+    },
+    "recent": null,
+    "excluded_better": [
+     {
+      "id": "B_PULL",
+      "miss": 1.3139662657971427,
+      "winner_miss": 1.3974740301686213,
+      "n": 284,
+      "of": 285,
+      "missing_from": "2016-07-10"
+     }
+    ],
+    "trend": "block",
+    "gap_tested": {
+     "min": -0.29611614542459863,
+     "min_date": "2016-08-28",
+     "max": 0.8550574825282968,
+     "max_date": "2017-12-17",
+     "n": 285
+    },
+    "gap_at_data_end": -0.4407465610097523
+   },
+   "3652": {
+    "model": "B_LINE",
+    "band_log10": [
+     -0.5108830334837302,
+     0.07298663671993477
+    ],
+    "range_label": "Likely range",
+    "coverage_kind": "unmeasured",
+    "coverage": null,
+    "coverage_n": 0,
+    "chosen_on": "2013-01-06",
+    "chosen_origins": 207,
+    "high": 0.8115942028985508,
+    "ran_high": true,
+    "stretches": 0.39,
+    "few_stretches": true,
+    "scorecard": {
+     "kind": "long",
+     "periods": [
+      {
+       "window": "W13",
+       "from": "2013-01-06",
+       "tests": 207
+      }
+     ],
+     "rows": [
+      {
+       "id": "B_LINE",
+       "role": "this",
+       "miss": [
+        1.4878735192910433
+       ]
+      },
+      {
+       "id": "C_K75",
+       "role": "runner_up",
+       "miss": [
+        1.613547322812452
+       ]
+      },
+      {
+       "id": "NAIVE",
+       "role": null,
+       "miss": [
+        201.83592577073682
+       ]
+      }
+     ]
+    },
+    "recent": null,
+    "excluded_better": [],
+    "trend": "block",
+    "gap_tested": {
+     "min": -0.5434444006896055,
+     "min_date": "2015-08-30",
+     "max": 0.8690429684962178,
+     "max_date": "2013-12-01",
+     "n": 207
+    },
+    "gap_at_data_end": -0.4407465610097523
+   }
+  }
+ }
+}
