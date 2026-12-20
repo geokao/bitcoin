@@ -2,11 +2,12 @@
 
 ## Stocks, gold, real estate, bonds and cash over 1 to 20 years, with Bitcoin beside them
 
-**Version 1.0 · Last updated December 14, 2026**
+**Version 1.1 · Last updated December 20, 2026**
+<!-- v1.1: wording only; no change to the calculator, the prompt or the numbers. -->
 <!-- 2026-12-16: moved from github.com/geokao/resources to github.com/geokao/bitcoin, its own repo for the Bitcoin tools. Links only (issues, raw copy, feeds, Watch); no content change, so the version line stays. -->
-<!-- v1.0: first release. The live calculator at georgekao.com/btc (a Claude artifact), a prompt that rebuilds every number from free public data with reference values to check against, and an invitation to improve it. Blind rebuild 2026-12-14 (Sonnet subagent; PARTS 1-4 and 6 first, the PART 5 checks only after writing its numbers): 41/41 matched, max relative difference 2.7e-7; re-run of its code by the main session reproduced identical numbers. Afterward five wording clarifications were folded into the prompt, each matching the choice the rebuild made (skip pre-2010-07-18 rows, the %.6g rounding, stop on a missing day, the PART 5 cutoff, the latest year every file covers). -->
+<!-- v1.0: first release. The live calculator at georgekao.com/btc (an AI-built artifact), a prompt that rebuilds every number from free public data with reference values to check against, and an invitation to improve it. Blind rebuild 2026-12-14 (Sonnet subagent; PARTS 1-4 and 6 first, the PART 5 checks only after writing its numbers): 41/41 matched, max relative difference 2.7e-7; re-run of its code by the main session reproduced identical numbers. Afterward five wording clarifications were folded into the prompt, each matching the choice the rebuild made (skip pre-2010-07-18 rows, the %.6g rounding, stop on a missing day, the PART 5 cutoff, the latest year every file covers). -->
 
-*By George Kao. Written with Claude.*
+*By George Kao. Written with my personal AI assistant.*
 
 ![The calculator at $10,000 held 10 years: one row each for Bitcoin, all US stocks, tech stocks, international stocks, gold, US real estate, bonds and cash, each showing a low, middle and high dollar result and a bar of growth per year; Bitcoin's bar is striped because at 10 years it comes from a model of its price trend](images/bitcoin-vs-other-assets.png)
 
