@@ -2,7 +2,8 @@
 
 ## It blends the power-law trend with Bitbo's Cycle Repeat, and it shows its own test record
 
-**Version 1.16 · Last updated December 20, 2026**
+**Version 1.17 · Last updated December 20, 2026**
+<!-- v1.17 (2026-12-20): a link to the new live forecaster page, which uses a separately tested method for each length from 1 day to 10 years; no change to this page's method, numbers or charts (same data, through December 19). -->
 <!-- v1.16 (2026-12-20): rerun on data through December 19, 2026 ($47,070, 31% below the floor): both charts, What it said, growth table, cycle position, the power-law and realized-price comparisons, the ₿ear Power reading and its backtest counts (now three misses at 3 years and two at 5, all ending in December 2026). The cover and the $1 million chart now point to github.com/geokao/bitcoin, and the page links its companion, the Bitcoin vs Other Assets calculator. Work item 11's lows-law ratios are unchanged, since no lower close has printed since December 5. -->
 <!-- v1.15 (2026-12-20): wording only, "AI" instead of one product's name, because I've always used multiple LLMs to create these resources; no change to the method, the numbers or the charts. Until December 2026 the majority of the work was done by Claude, but that is now changing. -->
 <!-- 2026-12-16: moved from github.com/geokao/resources to github.com/geokao/bitcoin, its own repo for the Bitcoin tools. Links only (issues, raw copy, feeds, Watch); no content change, so the version line stays. -->
@@ -21,6 +22,8 @@
 *By George Kao. Written with my personal AI assistant.*
 
 ![Bitcoin Cycle Forecaster: three bars of typical 12-month miss, longest first — the power law on calendar time ×1.59, on protocol time ×1.51, and this forecaster ×1.42, the shortest, over 487 weekly tests since 2016, each rebuilt from that week's data alone; below that, bitcoin's price since 2016 on a log scale against the forecasts it made 12 months ahead (inside their 80% range in 328 of 411 weekly checks since February 2019), today's forecast out to the next cycle top around July 2029, and a table of today, 1 year, the top, 5 years and 10 years, the last two showing the trend line with the cautious line beneath it and how often past outcomes finished above each](images/bitcoin-cycle-forecaster.png)
+
+**Want today's forecast without rebuilding anything?** The [live Bitcoin price forecaster](https://geokao.github.io/bitcoin/) runs in your browser on bitcoin's current price. It picks a separately tested method for each length from 1 day to 10 years, and at 1 year its method counts time in bitcoin blocks, so its 1-year number differs from the one on this page.
 
 **This is a forecasting experiment, not investment advice.** I'm sharing the method and its test record so you can check both. The forecaster runs entirely on free public data, so your AI can rebuild it and check every number.
 
