@@ -2,7 +2,9 @@
 
 *Free Bitcoin tools from George Kao, built on free public data. Each one comes with a prompt your AI can use to rebuild it and check every number.*
 
-**Version 1.2 · Last updated December 20, 2026**
+**Version 1.3 · Last updated December 20, 2026**
+
+<!-- v1.3 (2026-12-20): added the live Bitcoin price forecaster page (geokao.github.io/bitcoin) and its code (docs/ and method/). -->
 
 <!-- v1.2 (2026-12-20): the forecaster's backtest sentence updated to its December 19 refresh (three misses at 3 years and two at 5). -->
 <!-- v1.1 (2026-12-20): this page now says "AI" instead of one product's name, because I've always used multiple LLMs to create these resources. Until December 2026 the majority of the work was done by Claude, but that is now changing. -->
@@ -15,6 +17,16 @@ You don't need to install anything, write code, or make a GitHub account. Each g
 ---
 
 ## The tools
+
+<a href="https://geokao.github.io/bitcoin/"><img src="images/bitcoin-live-forecaster.png" alt="The live Bitcoin price forecaster set to 1 year: a forecast and its range from today's price, how often that range held in past tests, and a note that today's price is further below the trend line than on any past test date." width="640"></a>
+
+### [Bitcoin Price Forecaster (live)](https://geokao.github.io/bitcoin/)
+
+Pick how far ahead you want to look, from 1 day to 10 years, and the page forecasts from bitcoin's current price, right in your browser. Each length uses its own method, chosen by rules fixed before the tests ran, and the page shows how often its range held in tests going back to 2013, 2016, 2019 and 2022. Where a method can't back its range yet, or today's price sits outside anything it was tested on, the page says so. No sign-up, no cookies, no analytics. The full code and the tests are in this repository ([method/](method/)), so you or your AI can rebuild it and rerun every test on free public data. A learning tool, not investment advice.
+
+🔗 Open the forecaster: https://geokao.github.io/bitcoin/
+
+---
 
 <a href="bitcoin-cycle-forecaster.md"><img src="images/bitcoin-cycle-forecaster.png" alt="Bitcoin Cycle Forecaster: its typical 12-month miss against two power-law versions over 487 weekly tests since 2016, above bitcoin's price since 2016 against the forecasts it made a year ahead." width="640"></a>
 
