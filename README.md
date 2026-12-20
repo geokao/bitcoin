@@ -2,7 +2,7 @@
 
 *Free Bitcoin tools from George Kao, built on free public data. Each one comes with a prompt your AI can use to rebuild it and check every number.*
 
-**Version 1.0 · Last updated December 16, 2026**
+**Version 1.1 · Last updated December 20, 2026**
 <!-- v1.0 (2026-12-16): the two Bitcoin guides moved here from github.com/geokao/resources, unchanged apart from their links. The old addresses now hold a short note pointing here. -->
 
 **These are learning tools, not investment advice.** Past results don't promise future ones.
@@ -17,7 +17,7 @@ You don't need to install anything, write code, or make a GitHub account. Each g
 
 ### [A Bitcoin Cycle Forecaster Your AI Can Build and Check](bitcoin-cycle-forecaster.md)
 
-Bitbo's Cycle Repeat chart has been good at timing bitcoin's tops and far off on their prices. Set to the day of the 2021 top, it pointed to the right day for the 2025 top, and said $269K for a top that came in at $125K. This forecaster keeps the timing and allows for each cycle being smaller than the last. It blends the power-law trend with a shrunk replay of the last cycle, and in weekly tests since 2016 its typical miss at 6–12 months was about half of Cycle Repeat's. Getting there took more than 40,000 test forecasts across over 20 models. Claude also searched GitHub, TradingView and X and scored the dated price calls of 12 well-known forecasters, and found none with a better tested record. The prompt has your AI rebuild it from free data, rerun the same tests, show where bitcoin sits in its cycle, and set up a cautious path for planning that I call Bitcoin ₿ear Power 🧸. In a backtest from every week since 2013, the price seven and ten years later was above ₿ear Power every time, and three and five years later in all but one start each. A forecasting experiment, not investment advice. About 32 minutes to read (the prompt for your AI is over a third of that), or one minute to hand over.
+Bitbo's Cycle Repeat chart has been good at timing bitcoin's tops and far off on their prices. Set to the day of the 2021 top, it pointed to the right day for the 2025 top, and said $269K for a top that came in at $125K. This forecaster keeps the timing and allows for each cycle being smaller than the last. It blends the power-law trend with a shrunk replay of the last cycle, and in weekly tests since 2016 its typical miss at 6–12 months was about half of Cycle Repeat's. Getting there took more than 40,000 test forecasts across over 20 models. My AI also searched GitHub, TradingView and X and scored the dated price calls of 12 well-known forecasters, and found none with a better tested record. The prompt has your AI rebuild it from free data, rerun the same tests, show where bitcoin sits in its cycle, and set up a cautious path for planning that I call Bitcoin ₿ear Power 🧸. In a backtest from every week since 2013, the price seven and ten years later was above ₿ear Power every time, and three and five years later in all but one start each. A forecasting experiment, not investment advice. About 32 minutes to read (the prompt for your AI is over a third of that), or one minute to hand over.
 
 🔗 Link to this guide: https://github.com/geokao/bitcoin/blob/main/bitcoin-cycle-forecaster.md
 
