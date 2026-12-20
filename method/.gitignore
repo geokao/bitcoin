@@ -1,0 +1,3 @@
+# downloaded data and test outputs stay local (Coin Metrics data is CC BY-NC 4.0)
+data/
+__pycache__/
