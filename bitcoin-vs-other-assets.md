@@ -3,7 +3,7 @@
 ## Stocks, gold, real estate, bonds and cash over 1 to 20 years, with Bitcoin beside them
 
 **Version 1.1 · Last updated December 20, 2026**
-<!-- v1.1: wording only; no change to the calculator, the prompt or the numbers. -->
+<!-- v1.1 (2026-12-20): wording only, "AI" instead of one product's name, because I've always used multiple LLMs to create these resources; no change to the calculator, the prompt or the numbers. Until December 2026 the majority of the work was done by Claude, but that is now changing. -->
 <!-- 2026-12-16: moved from github.com/geokao/resources to github.com/geokao/bitcoin, its own repo for the Bitcoin tools. Links only (issues, raw copy, feeds, Watch); no content change, so the version line stays. -->
 <!-- v1.0: first release. The live calculator at georgekao.com/btc (an AI-built artifact), a prompt that rebuilds every number from free public data with reference values to check against, and an invitation to improve it. Blind rebuild 2026-12-14 (Sonnet subagent; PARTS 1-4 and 6 first, the PART 5 checks only after writing its numbers): 41/41 matched, max relative difference 2.7e-7; re-run of its code by the main session reproduced identical numbers. Afterward five wording clarifications were folded into the prompt, each matching the choice the rebuild made (skip pre-2010-07-18 rows, the %.6g rounding, stop on a missing day, the PART 5 cutoff, the latest year every file covers). -->
 
