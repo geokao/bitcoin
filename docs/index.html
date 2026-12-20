@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitcoin price forecaster</title>
+<meta name="description" content="A free, open bitcoin price forecaster. For each length of time it uses the method chosen by rules fixed before the tests ran, and shows how often its range held.">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#0e1a22;--mute:#5a6872;--line:#e2e6e9;--panel:#f4f6f7;--orange:#c96a05;--orange-soft:#f6dcc0;--accent:#0e1a22;--warn-bg:#fff4e0;--warn-line:#e0a24a;--trend:#2f6ea5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1418;--ink:#e6edf1;--mute:#9aa8b2;--line:#25323b;--panel:#152027;--orange:#f0901f;--orange-soft:#4a2f12;--accent:#e6edf1;--warn-bg:#2b2111;--warn-line:#8a6424;--trend:#7db3e3}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1418;--ink:#e6edf1;--mute:#9aa8b2;--line:#25323b;--panel:#152027;--orange:#f0901f;--orange-soft:#4a2f12;--accent:#e6edf1;--warn-bg:#2b2111;--warn-line:#8a6424;--trend:#7db3e3}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 32px}
+@media(min-width:700px){.wrap{padding:28px 28px 40px}}
+.by{font-size:13px;color:var(--mute);margin:0 0 6px}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:650}
+.lede{margin:8px 0 0;max-width:60ch;font-size:clamp(16px,1.6vw,18px);color:var(--ink)}
+.live{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:20px 0 0}
+.live .k{font-size:14px;color:var(--mute)}
+.live .v{font-size:clamp(26px,3.4vw,34px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.live .m{font-size:13px;color:var(--mute)}
+.pick{margin:22px 0 0}
+.pick .k{font-size:14px;color:var(--mute);margin:0 0 8px}
+.pick .sub{font-size:14px;color:var(--mute);margin:8px 0 0}
+.hz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(min-width:760px){.hz{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.hz button{font:inherit;font-size:15px;padding:9px 4px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+.hz button:hover{border-color:var(--mute)}
+.hz button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+.main{display:grid;gap:18px 28px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card .when{font-size:15px;color:var(--mute);margin:0}
+.card .price{font-size:clamp(34px,5vw,46px);font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 0;line-height:1.1}
+.card .price.rng{font-size:clamp(26px,3.4vw,34px);line-height:1.2}
+.card .range{font-size:17px;margin:12px 0 0;font-variant-numeric:tabular-nums}
+.card .held{font-size:15px;margin:4px 0 0}
+.card .method{font-size:15px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink)}
+.card .note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.card .plain{font-size:15px;margin:8px 0 0}
+.card .caveat{font-size:15px;margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--warn-line);background:var(--warn-bg);border-radius:4px}
+.chartbox{display:flex;flex-direction:column}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{display:inline-block;width:20px;height:0;border-top:2.5px solid}
+.legend i.f{border-top-style:dashed;border-color:var(--ink)}
+.legend i.p{border-color:var(--orange)}
+.legend i.r{height:10px;border:0;background:var(--orange-soft)}
+.legend i.t{border-color:var(--trend)}
+.legend i.d{width:9px;height:9px;border:0;border-radius:50%;background:var(--ink)}
+.legend i.w{width:3px;height:13px;border:0;background:var(--orange)}
+#chart{position:relative;width:100%}
+#chart svg{display:block;width:100%}
+svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--mute)}
+.g-grid{stroke:var(--line);stroke-width:1}
+.g-price{fill:none;stroke:var(--orange);stroke-width:1.6}
+.g-fc{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:5 4}
+.g-band{fill:var(--orange-soft);stroke:none;opacity:.85}
+.g-trend{fill:none;stroke:var(--trend);stroke-width:1.8}
+.g-whisk{stroke:var(--orange);stroke-width:2.4}
+.g-today{stroke:var(--mute);stroke-width:1;stroke-dasharray:2 3}
+.g-dot{fill:var(--ink)}
+.score{margin-top:26px}
+h2{font-size:clamp(20px,2.4vw,24px);margin:0 0 8px;letter-spacing:-.01em;font-weight:650}
+table{border-collapse:collapse;width:100%;max-width:760px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;padding-right:0;padding-left:10px;white-space:nowrap}
+th.n{white-space:normal}
+tr.me td{font-weight:600}
+.cap{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:70ch}
+.about{margin-top:26px;font-size:14px;color:var(--mute);max-width:75ch}
+.about p{margin:6px 0}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer p{margin:6px 0;max-width:80ch}
+.err{color:var(--ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:10px 12px;margin-top:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="by"><a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a></p>
+    <h1>Bitcoin price forecaster</h1>
+    <p class="lede">Pick how far ahead you want to look. For each choice, the page uses the method chosen by rules fixed before the tests ran, and shows how often its range held.</p>
+  </header>
+
+  <section class="live" aria-live="polite">
+    <span class="k">Bitcoin now</span>
+    <span class="v" id="spot">loading…</span>
+    <span class="m" id="spotmeta"></span>
+  </section>
+
+  <section class="pick">
+    <p class="k">How far ahead?</p>
+    <div class="hz" id="hz" role="group" aria-label="How far ahead"></div>
+    <p class="sub">Each length uses its own method; they don’t join into one path.</p>
+  </section>
+
+  <p class="err" id="err" hidden></p>
+
+  <section class="main">
+    <div class="card" id="card">
+      <p class="when" id="when">&nbsp;</p>
+      <p class="price" id="fc">…</p>
+      <p class="range" id="range"></p>
+      <p class="held" id="held"></p>
+      <p class="held" id="recent" hidden></p>
+      <p class="method" id="method"></p>
+      <p class="caveat" id="caveat" hidden></p>
+      <p class="plain" id="plain" hidden></p>
+      <p class="note" id="note" hidden></p>
+    </div>
+    <div class="chartbox">
+      <div class="legend" id="legend"><span><i class="p"></i><span>Price</span></span><span><i class="f"></i><span>Forecast</span></span><span><i class="r"></i><span id="lgr">Range</span></span></div>
+      <div id="chart"></div>
+    </div>
+  </section>
+
+  <section class="score">
+    <h2>How it did in past tests</h2>
+    <table id="tbl"></table>
+    <p class="cap" id="tblcap" hidden></p>
+    <p class="cap" id="tblnote" hidden></p>
+    <p class="cap" id="tblpick" hidden></p>
+    <p class="cap">Typical miss: in half of the past tests, the real price ended up within this factor of the forecast, above or below. ×1.5 means somewhere between two-thirds of the forecast and one and a half times it. Each test made a forecast using only prices known on that day, then checked it against what actually happened.</p>
+  </section>
+
+  <section class="about">
+    <p id="hist"></p>
+    <p>An 80% range aims to hold 8 times in 10. Where past tests show a range held noticeably more or less often than that, or it could not be measured yet, the page calls it a likely range instead. The page checks the live price every minute, reloads the daily price history every hour, and updates the forecast. All dates are UTC.</p>
+  </section>
+
+  <footer>
+    <p>Price history and daily block counts: <a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener">Coin Metrics Community Network Data</a>, licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Live price: <a href="https://www.coinbase.com/price/bitcoin" target="_blank" rel="noopener">Coinbase</a> (backup: <a href="https://www.kraken.com/prices/bitcoin" target="_blank" rel="noopener">Kraken</a>). Live block count: <a href="https://mempool.space/" target="_blank" rel="noopener">mempool.space</a>.</p>
+    <p>The code: <a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a>. No cookies or analytics. The data sources above see your connection, as any website does.</p>
+    <p>Not investment advice. Past results don't promise future returns.</p>
+  </footer>
+</div>
+<script src="forecaster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
