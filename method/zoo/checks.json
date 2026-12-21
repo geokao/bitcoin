@@ -1,0 +1,117 @@
+{
+ "about": "One published figure per reimplemented model, used by run.py's checks (PROTOCOL § 4, § 9): `figure` is the value the source itself published, `quantity` what it measures, `date` the data end of that figure, `quote` the source's own words. For A-wf entries the reimplementation refit to `date` must reproduce `figure` within the tolerance in the model file; for A-fixed entries the forecast uses the published coefficients and the same comparison is only a data-match diagnostic.",
+ "checks": [
+  {
+   "id": "BAQUERO_ORIGIN_SHIFT",
+   "figure": 6.28,
+   "quantity": "OLS exponent alpha of log10 P on log10(days + 240)",
+   "date": "2026-03-25",
+   "source_url": "https://arxiv.org/pdf/2605.21316",
+   "quote": "but using a non-zero shift of, e.g., s = 240 days — a value motivated in Baquero and Tinoco"
+  },
+  {
+   "id": "BURGER_CORRIDOR",
+   "figure": 5.84509376,
+   "quantity": "OLS slope of log10 P on log10 days, data to the post date",
+   "date": "2019-09-03",
+   "source_url": "https://hcburger.com/blog/powerlaw/",
+   "quote": "with a = -17.01593313 and the slope b = 5.84509376 with d the number of days since 2009"
+  },
+  {
+   "id": "C_LINE",
+   "figure": 5.644,
+   "quantity": "OLS exponent of log10 P on log10(days since 2009-01-03)",
+   "date": "2026-03-25",
+   "source_url": "https://arxiv.org/pdf/2605.21316",
+   "quote": "The slight difference at each endpoint accounts for the ∼0.8% gap between our fitted exponent (ˆα = 5.644) and theirs"
+  },
+  {
+   "id": "DACOINMINSTER",
+   "figure": 5.59806919936792,
+   "quantity": "OLS exponent of a fit ending 2013-02-13 (his Excel power trendline)",
+   "date": "2013-02-13",
+   "source_url": "https://bitcointalk.org/index.php?topic=143833.0",
+   "quote": "The power function was suggested by Excel, and is \"= 4.41877086088824E-17*(X^5.59806919936792)\" where X is days since the Genesis Block"
+  },
+  {
+   "id": "EUTHYMIA",
+   "figure": 226237.0,
+   "quantity": "fan median (USD) for 2028-12-15 from the 2026-10-24 close",
+   "date": "2026-10-24",
+   "source_url": "https://github.com/Euthymia686/my-btc-cycle-model/blob/main/docs/ROBUSTNESS.md",
+   "quote": "Today's fan for Dec 15 2028 (from the 2026-10-24 close): 5%: $77,305 · 25%: $150,038 · median: $226,237"
+  },
+  {
+   "id": "LOGGROWTH_GENERIC",
+   "figure": 0.9522,
+   "quantity": "in-sample R2 of the K = 1 sigmoid on log10 price",
+   "date": "2026-03-25",
+   "source_url": "https://arxiv.org/pdf/2605.21316",
+   "quote": "Cubic 4 0.9559 0.315 −1,509 3,025 3,052 +497 Sigmoid (K=1) 4 0.9522 0.328"
+  },
+  {
+   "id": "LPPL_PERRENOD_M1A",
+   "figure": 2.045,
+   "quantity": "log-periodic spacing lambda of the fundamental mode",
+   "date": "2026-06-01",
+   "source_url": "https://stephenperrenod.substack.com/p/bitcoins-not-so-hidden-structure",
+   "quote": "The fundamental log-periodicity parameter has been repeatedly found to be in the range λ = 2.01 to 2.08 throughout these various tests."
+  },
+  {
+   "id": "LPPL_PERRENOD_M1C",
+   "figure": 2.045,
+   "quantity": "log-periodic spacing lambda of the fundamental mode",
+   "date": "2026-06-01",
+   "source_url": "https://stephenperrenod.substack.com/p/bitcoins-not-so-hidden-structure",
+   "quote": "The fundamental log-periodicity parameter has been repeatedly found to be in the range λ = 2.01 to 2.08 throughout these various tests."
+  },
+  {
+   "id": "MULTI_SIGMOID",
+   "figure": 0.9742,
+   "quantity": "in-sample R2 of the K = 3 multi-sigmoid on log10 price",
+   "date": "2026-03-25",
+   "source_url": "https://arxiv.org/pdf/2605.21316",
+   "quote": "Model params R2 σ log-lik AIC BIC ∆AIC Multi-sigmoid (K=3) 10 0.9742 0.241"
+  },
+  {
+   "id": "PLANC_PERCENTILE",
+   "figure": 90053.0,
+   "quantity": "median-line value in USD on the stated day (log10 tolerance)",
+   "date": "2026-12-02",
+   "source_url": "https://x.com/TheRealPlanC/status/2128251788277023085",
+   "quote": "Bitcoin Percentile Model Today: $90,053 5 yrs: $299K 10 yrs: $808K"
+  },
+  {
+   "id": "RAINBOW_2014",
+   "figure": "2017-11-22",
+   "quantity": "date the line reaches $10,000 (days)",
+   "date": "2014-10-14",
+   "source_url": "https://bitcointalk.org/index.php?topic=831547.0",
+   "quote": "Calculate today's trendline price HERE Projected: 1.000 24-04-2015 10.000 22-11-2017 100.000 16-07-2021 1.000.000 06-09-2026"
+  },
+  {
+   "id": "S2F_PLANB",
+   "figure": 3.3,
+   "quantity": "slope of ln(market value) on ln(SF), monthly",
+   "date": "2019-02-28",
+   "source_url": "https://cryptowords.github.io/modeling-bitcoins-value-with-scarcity",
+   "quote": "The linear regression function: ln(market value) = 3.3 * ln(SF)+14.6 .. can be written as a power law function"
+  },
+  {
+   "id": "S2F_PLANB_FIXED",
+   "figure": 3.3,
+   "quantity": "slope of ln(market value) on ln(SF), monthly (refit to his data end)",
+   "date": "2019-02-28",
+   "source_url": "https://cryptowords.github.io/modeling-bitcoins-value-with-scarcity",
+   "quote": "The linear regression function: ln(market value) = 3.3 * ln(SF)+14.6 .. can be written as a power law function"
+  },
+  {
+   "id": "SANTOSTASI_PL",
+   "figure": 5.69,
+   "quantity": "OLS exponent, window 2010-07-18..2026-02-18 (Santostasi & Perrenod 2026, quoted)",
+   "date": "2026-02-18",
+   "source_url": "https://arxiv.org/pdf/2605.21316",
+   "quote": "Santostasi and Perrenod (2026), who report ˆβ = 5.690 over a comparable window"
+  }
+ ]
+}
