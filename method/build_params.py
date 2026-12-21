@@ -29,6 +29,10 @@ Rules (fixed before any number was read; the page only displays what this file d
   8. "Price stays put" not beaten: where the method's middle is today's price because no challenger passed rule 1.
   9. Excluded but better: a method left out by the "defined on every test date" rule that scored better than the winner on
      the test dates where it is defined (report only; it decides nothing).
+ 10. Case box (added 2026-12-20, after the results): at 1 year, the typical miss of the method shown against the three
+     published models tested the same way on its picking period (the calendar-time power law C-LINE, the block-time power
+     law B-LINE, Cycle Repeat). Asserted: same tests for all four, and the method shown beats each one (else the build stops,
+     since the box would then be false). The count of successful challenges is kept by hand in CHALLENGES below.
 """
 import sys, os, re, json, datetime as dt
 
@@ -51,6 +55,9 @@ MIN_ORIGINS = 52
 HIGH_NOTE, FEW_STRETCHES = 0.70, 3
 LONG_RECENT = 12
 RUNNER_UP = (1826, 3652)
+CASE_H, CASE_RIVALS = 365, ("C-LINE", "B-LINE", "CYCLE REPEAT")     # rule 10: the three published models, in the box's order
+CASE_LITERAL = {"2026-12-19": (493, "B-ENS", (1.36, 1.59, 1.51, 1.80))}  # the figures quoted when the box was written
+CHALLENGES = {"successful": 0, "as_of": "2026-12-20"}                 # hand-kept: update per the README's Refresh section
 TREND = {"PULL_VOL": "calendar", "ENS_VOL": "calendar", "C_LINE": "calendar", "C_PULL": "calendar", "C_ENS": "calendar", "C_K75": "calendar",
          "B_LINE": "block", "B_PULL": "block", "B_ENS": "block"}      # NAIVE / RW_VOL / RW_PLAIN / CYCLE_REPEAT use no trend
 
@@ -119,7 +126,7 @@ def long_recent(es, h, cov):
 def build(PN, RN, PH, RH):
     G = Gaps(os.path.join(DATA, f"coinmetrics-btc-{PN['data_end']}.json"))
     assert str(G.D.days[-1]) == PN["data_end"] and abs(G.D.P[-1] - PN["price_end"]) < 1e-6, "the data file is not the one the tests ran on"
-    out = {"schema": 3, "data_end": PN["data_end"], "show": [str(h) for h in SHOW],
+    out = {"schema": 4, "data_end": PN["data_end"], "show": [str(h) for h in SHOW],
            "nearterm": {"ewma_lambda": PN["lambda"], "seed_returns": 30, "pool_start": PN["pool_start"], "horizons": {}},
            "long": {"horizons": {}}}
     assert PN["data_end"] == RN["data_end"] == RH["meta"]["data_through"] == PH["meta"]["data_through"], "the two tests ran on different data"
@@ -176,7 +183,21 @@ def build(PN, RN, PH, RH):
             "coverage_n": c["checks"], "chosen_on": W["first"], "chosen_origins": W["n"], "high": high, "ran_high": high > HIGH_NOTE,
             "stretches": st, "few_stretches": st < FEW_STRETCHES, "scorecard": sc, "recent": recent, "excluded_better": better,
             "trend": tk, "gap_tested": G.tested(tk, [d for d, _ in es]) if tk else None, "gap_at_data_end": G.at(tk, PN["data_end"]) if tk else None}
+    out["case"] = case_box(RH); out["challenges"] = dict(CHALLENGES)
     return out
+
+
+def case_box(RH):
+    """rule 10: the 1-year typical miss of the method shown vs the three published models, on the picking period's tests"""
+    R = RH["horizons"][str(CASE_H)]; W = R["windows"][R["primary"]]; win = R["winner"]; cand = W["cand"]
+    assert all(cand[m]["n"] == W["n"] for m in (win,) + CASE_RIVALS), "case box: not the same tests for all four"
+    assert all(cand[win]["miss"] < cand[m]["miss"] for m in CASE_RIVALS), "case box: the method shown does not beat all three"
+    lit = CASE_LITERAL.get(RH["meta"]["data_through"])
+    if lit:
+        got = (W["n"], win, tuple(round(cand[m]["miss"], 2) for m in (win,) + CASE_RIVALS))
+        assert got == lit, f"case box: {got} differs from the figures quoted {lit}"
+    return {"h": CASE_H, "from": W["first"], "tests": W["n"], "this": {"id": pid(win), "miss": cand[win]["miss"]},
+            "rivals": [{"id": pid(m), "miss": cand[m]["miss"]} for m in CASE_RIVALS]}
 
 
 # ---------------------------------------------------------------- tables for method/README.md
@@ -290,7 +311,9 @@ def main():
     path = a[a.index("--out") + 1] if "--out" in a else os.path.join(DOCS, "params.json")
     open(path, "w").write(json.dumps(P, indent=1) + "\n")
     print("wrote", os.path.normpath(path))
-    L = P["long"]["horizons"]; g = L["365"]
+    L = P["long"]["horizons"]; g = L["365"]; cb = P["case"]
+    print(f"VERIFIED: case box (1 year, {cb['tests']} weekly tests since {cb['from']}): {cb['this']['id']} ×{cb['this']['miss']:.4f} vs "
+          + ", ".join(f"{r['id']} ×{r['miss']:.4f}" for r in cb["rivals"]) + f"; challenges {P['challenges']}")
     print(f"VERIFIED: block-clock gap on the {P['data_end']} close {g['gap_at_data_end']:+.4f} log10 (price = ×{10 ** g['gap_at_data_end']:.3f} the trend); "
           f"lowest gap at a 1-year test date since {g['chosen_on']}: {g['gap_tested']['min']:+.4f} on {g['gap_tested']['min_date']} ({g['gap_tested']['n']} dates)")
     for h in SHOW:
