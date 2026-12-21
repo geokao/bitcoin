@@ -108,6 +108,14 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
   finished weekly tests, each against the range built only from the errors finished before it, with how many ran high.
 - 6 months and 1 year (B-ENS): a note that part of the method replays the last four years, so the forecast can shift a little
   from one day to the next. The page does not smooth this, so it stays the method that was tested.
+- The box at the top (added after the results): at 1 year, the typical miss of the method shown (B-ENS, ×1.36) against the three
+  published models tested the same way on the same 493 weekly tests since 2016: the power law on calendar time (C-LINE, ×1.59), the
+  power law on block time (B-LINE, ×1.51) and Cycle Repeat (×1.80). `build_params.py` stops if the method shown does not beat all
+  three. The count of successful challenges is kept by hand in `build_params.py` (`CHALLENGES`); a challenge succeeds only if a
+  free, public model beats this one in the same weekly tests.
+- Growth: 1 year and longer, the yearly growth from today's price to the forecast's middle and range ends,
+  (target ÷ today's price)^(365.25 ÷ days) − 1; shorter lengths show the plain change. The growth calculator on the page applies the
+  same formula to a price paid and a start date the reader enters; those numbers stay in the browser (no storage, no requests).
 
 ## The today rule (page and `live_reference.py`)
 
