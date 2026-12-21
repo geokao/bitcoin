@@ -1,0 +1,8 @@
+# Coin Metrics data is CC BY-NC 4.0: never committed here; get_data.py and fetch_extra.py fetch it.
+data/*.json
+cache/
+paths.local.json
+__pycache__/
+# working notes that stay out of the public repo
+ADDITIONS-*.md
+checks-batch*.json
