@@ -1,7 +1,8 @@
 /* app.js — fetching, picker, card, scorecard and chart for the live bitcoin forecaster. All model maths is in forecaster.js.
    Sources: Coin Metrics community API (daily price + block count), Coinbase spot (backup: Kraken), mempool.space tip height
    (backup: last height + 144 per day). If the price history does not load, or ends more than 3 days ago, no forecast is shown.
-   No keys, no cookies, no analytics. All dates are UTC. */
+   No keys, no cookies, no analytics, no storage: the growth calculator's inputs stay in the page. All dates are UTC.
+   Dark colors on load whatever the system setting; the Light/Dark buttons switch for this visit only (not saved). */
 (function () {
   'use strict';
   var F = window.BTCF, DAY = F.DAY, HOUR = 3600000;
@@ -35,8 +36,22 @@
     RW_PLAIN: 'Price stays put, range from all past moves', ENS_VOL: 'Trend pull and cycle echo, jumpiness range', PULL_VOL: 'Trend pull, jumpiness range' };
   var ECHO = { C_ENS: 1, B_ENS: 1, ENS_VOL: 1 };                 // methods with a replay of the last four years in them
   var TREND = { block: ['the block-clock trend line', 'Block-clock trend line'], calendar: ['the long-run trend line', 'Long-run trend line'] };
+  // the case box names the three published models it was tested against (power law = a long-run growth curve)
+  var CASE_NAME = { C_LINE: 'the power law (a long-run growth curve) on calendar time', B_LINE: 'the power law on block time', CYCLE_REPEAT: 'Bitbo’s Cycle Repeat' };
+  var FIRST_PRICE = '2010-07-18';
+  var MSG = {
+    price: 'Enter the average price you paid, in US dollars.',
+    priceBad: 'The price should be a number above zero, like 30000 or 30,000.',
+    date: 'Pick the date to start counting from.',
+    early: 'Pick a date on or after Jul 18, 2010, the first day with a bitcoin price.',
+    late: function (d) { return 'Pick a date before ' + d + ', the date of today’s price.'; },
+    noPrice: 'Today’s price has not loaded yet, so there is nothing to compare with.',
+    useDate: 'Pick a date first, then press the button.',
+    useHist: 'The price history has not loaded, so the page cannot look up that date’s price.',
+    useNone: function (a, b) { return 'There is no daily price for that date. The price history runs from ' + a + ' to ' + b + '.'; }
+  };
   var S = { P: null, rows: null, histSrc: '', histAt: null, histTry: 0, spot: null, spotSrc: '', spotAt: null, tip: null, tipSrc: '',
-    h: 365, calc: null, why: '', lastDay: null, key: '' };
+    h: 365, calc: null, why: '', lastDay: null, key: '', last: null, cuse: '' };
   var $ = function (id) { return document.getElementById(id); };
 
   function get(url, type, fresh) {
@@ -59,6 +74,10 @@
     return '$' + Number(v.toPrecision(3));
   }
   function pct(v) { return Math.round(v * 100) + '%'; }
+  function p1(x) { return Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'; }
+  function pc1(v) { var x = Math.round(v * 1000) / 10; return (x < 0 ? '−' : '') + p1(x); }                       // 12.3%, −4.5%
+  function pcs(v) { var x = Math.round(v * 1000) / 10; return (x > 0 ? '+' : x < 0 ? '−' : '') + p1(x); }      // +12.3%, −4.5%, 0.0%
+  function yearly(end, start, days) { return Math.pow(end / start, 365.25 / days) - 1; }   // compound growth per year
   function unit(z) { return z.label.replace(/s$/, '').replace(' ', '-'); }
   /* fewest decimals (lo..hi) at which values that differ never print the same */
   function places(vals, lo, hi) {
@@ -161,7 +180,7 @@
   }
   function render() {
     [].forEach.call($('hz').children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.h === S.h)); });
-    recompute(); renderSpot(); $('err').hidden = true;
+    recompute(); renderSpot(); $('err').hidden = true; S.last = null; show('growth', '');
     var z = HZ.filter(function (q) { return q.d === S.h; })[0], sp = specFor(S.h), C = S.calc, card = $('card');
     if (!sp) { $('fc').textContent = '—'; return; }
     if (!NAMES[sp.spec.model]) { showErr('Unknown method in the page settings: ' + sp.spec.model); return; }
@@ -186,6 +205,9 @@
         $('range').textContent = rng ? lab + ': ' + rng : 'No tested range for this length of time.';
       }
       show('held', heldText(e, z, f));
+      var base = Math.pow(10, D.y[C.t]), lo = f.lo === null ? null : Math.pow(10, f.lo), hi = f.hi === null ? null : Math.pow(10, f.hi);
+      show('growth', growthText(p, lo, hi, base));
+      S.last = { p: p, lo: lo, hi: hi, target: target, label: z.label, mid: pid === 'NAIVE' && !lead ? whole(p) : money(p, sig) };
     }
     show('recent', recentText(e));
     if (e.trend) card.dataset.gap = F.trendGap(C.c, e.trend).toFixed(4);
@@ -198,6 +220,90 @@
     $('hist').textContent = 'Price history: complete days through ' + fmtDate(F.dayAt(D, C.tc)) + ' (UTC), from ' + S.histSrc + '. ' +
       (C.w.provisional ? 'Today’s live price stands in for today’s close until that close is published. ' : '') + chosenText();
     drawChart(C, sp, f, z, target, lead);
+  }
+  /* 1 year and longer: yearly growth, (target / today's price)^(365.25 / days) - 1; shorter: the plain change (a yearly rate
+     from a day or a month would mislead) */
+  function growthText(p, lo, hi, base) {
+    if (S.h >= 365) {
+      var g = function (v) { return pc1(yearly(v, base, S.h)); };
+      return 'Yearly growth from today’s price: ' + g(p) + ' a year' + (lo !== null ? ' (range: ' + g(lo) + ' to ' + g(hi) + ')' : '');
+    }
+    var c = function (v) { return pcs(v / base - 1); };
+    return 'Change from today’s price: ' + c(p) + (lo !== null ? ' (range ' + c(lo) + ' to ' + c(hi) + ')' : '');
+  }
+  function renderCase() {
+    var c = S.P.case, ch = S.P.challenges, z = c && HZ.filter(function (q) { return q.d === c.h; })[0];
+    if (z && c.rivals && c.rivals.length && c.rivals.every(function (r) { return CASE_NAME[r.id] && r.miss > c.this.miss; })) {
+      var names = c.rivals.map(function (r) { return CASE_NAME[r.id] + ' (×' + r.miss.toFixed(2) + ')'; });
+      var list = names.length > 1 ? names.slice(0, -1).join(', ') + ', and ' + names[names.length - 1] : names[0];
+      show('casetext', 'At ' + z.label + ', this forecaster’s typical miss in ' + c.tests.toLocaleString('en-US') + ' weekly tests since ' + c.from.slice(0, 4) +
+        ' was ×' + c.this.miss.toFixed(2) + '. That’s smaller than all ' + c.rivals.length + ' published models tested the same way: ' + list + '.');
+    }
+    if (ch && typeof ch.successful === 'number') show('casecount', 'Successful challenges so far: ' + ch.successful + ' (as of ' + fmtDate(F.parse(ch.as_of)) + ')');
+  }
+
+  /* ---------- growth calculator (inputs never leave the page: no URL, no storage, no requests) ---------- */
+  function parsePrice(v) { var t = String(v).replace(/[\s$,]/g, ''); if (!/^(\d+\.?\d*|\.\d+)$/.test(t)) return NaN; var x = parseFloat(t); return x > 0 ? x : NaN; }
+  function calcBase() {     // today's price as the forecast uses it: the live price, or the last daily close it starts from
+    if (S.calc) return { v: Math.pow(10, S.calc.D.y[S.calc.t]), day: F.dayAt(S.calc.D, S.calc.t) };
+    if (S.spot) return { v: S.spot, day: F.parse(utcToday()) };
+    return null;
+  }
+  function spanText(end, paid, days) {
+    var tot = pcs(end / paid - 1), yr = pc1(yearly(end, paid, days));
+    if (days >= 365) return tot + ' in total, or ' + yr + ' a year.';
+    return tot + ' in total over ' + days + (days === 1 ? ' day' : ' days') + '. As a yearly rate, that pace would come to ' + yr + ' a year.';
+  }
+  function renderCalc() {
+    var ps = $('cprice').value, ds = $('cdate').value, msg = S.cuse, paid = parsePrice(ps), base = null, start = null;
+    $('cdate').max = utcToday();
+    if (!msg && !ps.trim() && !ds) { show('cmsg', ''); $('cout').hidden = true; return; }
+    if (!msg) {
+      if (!ps.trim()) msg = MSG.price;
+      else if (isNaN(paid)) msg = MSG.priceBad;
+      else if (!/^\d{4}-\d\d-\d\d$/.test(ds)) msg = MSG.date;
+      else if (ds < FIRST_PRICE) msg = MSG.early;
+      else if (!(base = calcBase())) msg = MSG.noPrice;
+      else if ((start = F.parse(ds)) >= base.day) msg = MSG.late(fmtDate(base.day));
+    }
+    show('cmsg', msg); $('cout').hidden = !!msg;
+    if (msg) return;
+    var days = Math.round((base.day - start) / DAY), L = S.last, fut;
+    $('cnow').textContent = 'From ' + fmtDate(start) + ' to today’s price (' + whole(base.v) + ' on ' + fmtDate(base.day) + '): ' + spanText(base.v, paid, days);
+    if (L && S.calc) {
+      var fd = Math.round((L.target - start) / DAY), yr = function (v) { return pc1(yearly(v, paid, fd)); }, ch = function (v) { return pcs(v / paid - 1); };
+      var head = 'In ' + L.label + ', if the forecast’s middle is right (' + L.mid + ' on ' + fmtDate(L.target) + '): ';
+      if (fd >= 365) fut = head + yr(L.p) + ' a year from ' + fmtDate(start) + (L.lo !== null ? ' (range ends: ' + yr(L.lo) + ' to ' + yr(L.hi) + ' a year).' : '.');
+      else fut = head + ch(L.p) + ' in total over ' + fd + ' days from ' + fmtDate(start) + (L.lo !== null ? ' (range ends: ' + ch(L.lo) + ' to ' + ch(L.hi) + ')' : '') +
+        '. As a yearly rate, that pace would come to ' + yr(L.p) + ' a year.';
+    } else fut = 'There is no forecast for this length of time right now, so there is no growth rate to its target date.';
+    $('cfut').textContent = fut;
+  }
+  function usePrice() {
+    var ds = $('cdate').value, row = null, i;
+    S.cuse = '';
+    if (!/^\d{4}-\d\d-\d\d$/.test(ds)) S.cuse = MSG.useDate;
+    else if (!S.rows) S.cuse = MSG.useHist;
+    else {
+      for (i = S.rows.length - 1; i >= 0; i--) if (S.rows[i].time.slice(0, 10) === ds) { row = S.rows[i]; break; }
+      var v = row ? Number(row.PriceUSD) : NaN;
+      if (v > 0) $('cprice').value = v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      else S.cuse = MSG.useNone(fmtDate(F.parse(FIRST_PRICE)), fmtDate(F.parse(S.rows[S.rows.length - 1].time.slice(0, 10))));
+    }
+    renderCalc();
+  }
+  function setupCalc() {
+    ['cprice', 'cdate'].forEach(function (id) { $(id).addEventListener('input', function () { S.cuse = ''; renderCalc(); }); });
+    $('cuse').addEventListener('click', usePrice);
+  }
+  function setupTheme() {      // for this visit only: nothing is saved
+    var bs = [].slice.call($('theme').querySelectorAll('button'));
+    bs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.documentElement.dataset.theme = b.dataset.t;
+        bs.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
   }
   function chosenText() { return 'The methods and test scores were chosen using prices through ' + fmtDate(F.parse(S.P.data_end)) + ' (UTC).'; }
   function noForecast() {
@@ -383,7 +489,7 @@
   }
   function showErr(msg) { $('err').textContent = msg; $('err').hidden = false; }
   function safeRender() {
-    try { render(); }
+    try { render(); renderCalc(); }
     catch (x) { showErr('Something went wrong while drawing the forecast. Please reload the page.'); if (window.console) console.error(x); }
   }
 
@@ -396,12 +502,13 @@
     }).then(safeRender);
   }
   function start() {
+    setupTheme(); setupCalc();
     get('params.json', 'json').then(function (P) { S.P = P; }, function () { showErr('The page settings (params.json) did not load. Please try again later.'); })
       .then(function () {
         if (!S.P) return;
         var hh = fromHash(), shown = S.P.show || [];
         if (hh && (!shown.length || shown.indexOf(String(hh)) >= 0)) S.h = hh;
-        renderButtons();
+        renderButtons(); renderCase();
         return Promise.all([loadHistory().catch(function () {}), refreshLive()]).then(function () {
           safeRender();
           setInterval(tick, 60000);
