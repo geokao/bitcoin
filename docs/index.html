@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,7 +15,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-app
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 32px}
 @media(min-width:700px){.wrap{padding:28px 28px 40px}}
-.by{font-size:13px;color:var(--mute);margin:0 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 6px}
+.by{font-size:13px;color:var(--mute);margin:0}
+.theme{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.theme button{font:inherit;font-size:13px;padding:3px 10px;border:0;background:transparent;color:var(--mute);cursor:pointer}
+.theme button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.case{margin:14px 0 0;max-width:78ch;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px}
+.case p{margin:0}
+.case p+p{margin-top:6px}
+.case .sm{font-size:13px;color:var(--mute)}
 h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:650}
 .lede{margin:8px 0 0;max-width:60ch;font-size:clamp(16px,1.6vw,18px);color:var(--ink)}
 .live{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:20px 0 0}
@@ -41,6 +49,7 @@ h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;letter-spacing:-.02em;margin
 .card .method{font-size:15px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink)}
 .card .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 .card .plain{font-size:15px;margin:8px 0 0}
+.card .growth{font-size:15px;margin:4px 0 0;font-variant-numeric:tabular-nums}
 .card .caveat{font-size:15px;margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--warn-line);background:var(--warn-bg);border-radius:4px}
 .chartbox{display:flex;flex-direction:column}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:0 0 6px}
@@ -63,6 +72,15 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var
 .g-whisk{stroke:var(--orange);stroke-width:2.4}
 .g-today{stroke:var(--mute);stroke-width:1;stroke-dasharray:2 3}
 .g-dot{fill:var(--ink)}
+.calc{margin-top:22px;max-width:760px;border:1px solid var(--line);border-radius:12px;padding:16px}
+.calc .intro{font-size:14px;color:var(--mute);margin:0 0 10px}
+.cf{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.cf label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);flex:1 1 11em;max-width:16em}
+.cf input{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.cf button{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.cf button:hover{border-color:var(--mute)}
+.cmsg{font-size:15px;margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--warn-line);background:var(--warn-bg);border-radius:4px}
+.cout p{font-size:15px;margin:10px 0 0;font-variant-numeric:tabular-nums}
 .score{margin-top:26px}
 h2{font-size:clamp(20px,2.4vw,24px);margin:0 0 8px;letter-spacing:-.01em;font-weight:650}
 table{border-collapse:collapse;width:100%;max-width:760px;font-variant-numeric:tabular-nums}
@@ -83,9 +101,17 @@ footer p{margin:6px 0;max-width:80ch}
 <body>
 <div class="wrap">
   <header>
-    <p class="by"><a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a></p>
+    <div class="top">
+      <p class="by"><a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a></p>
+      <div class="theme" id="theme" role="group" aria-label="Colors"><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="true">Dark</button></div>
+    </div>
     <h1>Bitcoin price forecaster</h1>
     <p class="lede">Pick how far ahead you want to look. For each choice, the page uses the method chosen by rules fixed before the tests ran, and shows how often its range held.</p>
+    <div class="case" id="case">
+      <p id="casetext" hidden></p>
+      <p>Know a free, public model with a better tested record? Show it: <a id="caselink" href="https://github.com/geokao/bitcoin/issues/new?title=Challenge%3A%20" target="_blank" rel="noopener">open an issue on GitHub</a> with the model and its test.</p>
+      <p class="sm" id="casecount" hidden></p>
+    </div>
   </header>
 
   <section class="live" aria-live="polite">
@@ -107,6 +133,7 @@ footer p{margin:6px 0;max-width:80ch}
       <p class="when" id="when">&nbsp;</p>
       <p class="price" id="fc">…</p>
       <p class="range" id="range"></p>
+      <p class="growth" id="growth" hidden></p>
       <p class="held" id="held"></p>
       <p class="held" id="recent" hidden></p>
       <p class="method" id="method"></p>
@@ -118,6 +145,19 @@ footer p{margin:6px 0;max-width:80ch}
       <div class="legend" id="legend"><span><i class="p"></i><span>Price</span></span><span><i class="f"></i><span>Forecast</span></span><span><i class="r"></i><span id="lgr">Range</span></span></div>
       <div id="chart"></div>
     </div>
+  </section>
+
+  <section class="calc" id="calc" aria-labelledby="calch">
+    <h2 id="calch">Your growth rate</h2>
+    <p class="intro">Enter the average price you paid and the date to count from. The page shows your yearly growth so far, and what it would be on the target date if the forecast’s middle is right.</p>
+    <div class="cf">
+      <label for="cprice">Average price paid (US dollars)<input id="cprice" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="30,000"></label>
+      <label for="cdate">Start counting from<input id="cdate" type="date" min="2010-07-18"></label>
+      <button type="button" id="cuse">Use bitcoin’s price on that date</button>
+    </div>
+    <p class="cmsg" id="cmsg" role="status" hidden></p>
+    <div class="cout" id="cout" hidden><p id="cnow"></p><p id="cfut"></p></div>
+    <p class="cap">Your numbers stay on this page; nothing is saved or sent.</p>
   </section>
 
   <section class="score">
