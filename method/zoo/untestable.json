@@ -1,0 +1,1104 @@
+{
+ "about": "Models found in two searches for published bitcoin price models (2026-12-20 and 2026-12-21) that are not registered here. `untestable`: every such model that cannot be tested on free data, listed once, with its author, a public source (or \"no public source located\") and the reason; this is the page's untestable count. `already_listed_untestable`: which of those the second search found again; they are already in `untestable` and are not counted again. `mapped_to_existing`: names found that are the same as a registered model (see zoo/models/<id>.py); they are not counted separately. `first_search`: where each model of the first search went, including the project's own models, which are excluded and never counted.",
+ "untestable": [
+  {
+   "id": "STH_LTH_REALIZED",
+   "name": "Short- and long-term-holder realized price",
+   "author": "Glassnode (R. Schultze-Kraft)",
+   "source": "https://insights.glassnode.com/sth-lth-sopr-mvrv/",
+   "reason": "needs coin ages (UTXO age), not in the free data"
+  },
+  {
+   "id": "ACTIVE_PRICE",
+   "name": "Active price (realized price / liveliness)",
+   "author": "Glassnode / J. Check",
+   "source": "https://studio.glassnode.com/charts/market.PriceRealizedUsd",
+   "reason": "needs coin-days destroyed (liveliness), not in the free data"
+  },
+  {
+   "id": "TRUE_MARKET_MEAN",
+   "name": "True market mean price",
+   "author": "D. Puell (ARK) & J. Check (Glassnode)",
+   "source": "https://ark-invest.com/white-papers/cointime-economics",
+   "reason": "needs liveliness (coin-days destroyed), not in the free data"
+  },
+  {
+   "id": "VAULTED_PRICE",
+   "name": "Vaulted price",
+   "author": "D. Puell & J. Check",
+   "source": "https://get.glassnode.com/cointime-economics/",
+   "reason": "needs coinblocks (vaultedness), not in the free data"
+  },
+  {
+   "id": "COINTIME_PRICE",
+   "name": "Cointime price",
+   "author": "D. Puell & J. Check",
+   "source": "https://ark-invest.com/white-papers/cointime-economics",
+   "reason": "needs coinblocks stored and destroyed, not in the free data"
+  },
+  {
+   "id": "HAYES_COSTPROD",
+   "name": "Cost-of-production model (Hayes)",
+   "author": "A. Hayes",
+   "source": "https://arxiv.org/abs/1805.07610",
+   "reason": "needs electricity price and hardware efficiency histories; only assumed values exist, not free data"
+  },
+  {
+   "id": "S2F_VECM",
+   "name": "Cointegration / error-correction stock-to-flow",
+   "author": "M. Burger (Amdax); N. Emblow",
+   "source": "https://medium.com/swlh/falsifying-stock-to-flow-as-a-model-of-bitcoin-value-b2d9e61f68af",
+   "reason": "a test method; lag order and sampling frequency are not stated, so the formula is incomplete"
+  },
+  {
+   "id": "FIDELITY_DEMAND",
+   "name": "Demand model (Metcalfe + adoption S-curve)",
+   "author": "J. Timmer (Fidelity)",
+   "source": "https://institutional.fidelity.com/app/literature/item/9909562.html",
+   "reason": "coefficients a, b, c not published; non-zero address counts not in the free data"
+  },
+  {
+   "id": "EQ_OF_EXCHANGE",
+   "name": "Equation-of-exchange valuation (MV = PQ)",
+   "author": "W. Bolt & M. van Oordt; C. Burniske",
+   "source": "https://www.bankofcanada.ca/wp-content/uploads/2016/08/swp2016-42.pdf",
+   "reason": "needs adjusted transfer volume (paid data) and an assumed velocity"
+  },
+  {
+   "id": "PAGNOTTA_BURASCHI",
+   "name": "Equilibrium valuation of decentralized networks",
+   "author": "E. Pagnotta & A. Buraschi",
+   "source": "https://ssrn.com/abstract=3142022",
+   "reason": "structural parameters need a calibration that is not published"
+  },
+  {
+   "id": "LOUKAS_4Y",
+   "name": "Four-year cycle timing (Loukas)",
+   "author": "B. Loukas",
+   "source": "https://www.youtube.com/watch?v=ivWdOztDkv4",
+   "reason": "timing windows only; no price rule"
+  },
+  {
+   "id": "PLANB_FLOOR_2021",
+   "name": "Floor model (2021)",
+   "author": "PlanB",
+   "source": "no public source located",
+   "reason": "one dated call (family D); the rule is not public"
+  },
+  {
+   "id": "FINNEY_WEALTH",
+   "name": "World-wealth valuation (Finney)",
+   "author": "H. Finney",
+   "source": "https://www.metzdowd.com/pipermail/cryptography/2009-January/015000.html",
+   "reason": "undated thought experiment (family D)"
+  },
+  {
+   "id": "JPM_GOLD_PARITY",
+   "name": "Volatility-adjusted gold parity",
+   "author": "N. Panigirtzoglou (JPMorgan)",
+   "source": "no public source located",
+   "reason": "needs private gold holdings and gold volatility histories, not in the free data"
+  },
+  {
+   "id": "VANECK_2050",
+   "name": "2050 valuation scenarios",
+   "author": "M. Sigel & P. Bush (VanEck)",
+   "source": "https://www.vaneck.com/us/en/blogs/digital-assets/matthew-sigel-bitcoin-2050-valuation-scenarios-global-medium-of-exchange-and-reserve-asset/",
+   "reason": "dated 2050 scenarios (family D), unresolved"
+  },
+  {
+   "id": "PREDICTION_MKTS",
+   "name": "Prediction-market implied distributions",
+   "author": "Polymarket / Kalshi / Metaculus",
+   "source": "https://polymarket.com/",
+   "reason": "contract price histories are not in the free data"
+  },
+  {
+   "id": "BITBO_ADV_CYCLE_REPEAT",
+   "name": "Advanced Cycle Repeat",
+   "author": "Bitbo",
+   "source": "https://charts.bitbo.io/advanced-cycle-repeat/",
+   "reason": "formula not published"
+  },
+  {
+   "id": "PLANC_LOWS5",
+   "name": "Power Law of Lows (five cycle lows, block height and calendar)",
+   "author": "PlanC",
+   "source": "https://x.com/TheRealPlanC/status/2127880109147172997",
+   "reason": "fitted to the cycle lows themselves; only three later lows (2018, 2022, 2026) to test on, too few for a test"
+  },
+  {
+   "id": "BTCPL_FLOOR",
+   "name": "The Floor (power-law floor)",
+   "author": "Bitcoin Observatory; TradingView script by LongTermSignalZen",
+   "source": "https://btcpowerlaw.nl/floor/",
+   "reason": "a floor rather than a forecast, and its published constants were fitted with data after the dates they would forecast"
+  },
+  {
+   "id": "SMINSTON_DECAY",
+   "name": "Decay Channel",
+   "author": "Sminston With",
+   "source": "https://www.sminstonwith.com/chart/decay-channel",
+   "reason": "exact constants are behind a paywall"
+  },
+  {
+   "id": "TV_COMPRESS_CHANNEL",
+   "name": "Compressing Power Law Channel",
+   "author": "AppTradingRobots (TradingView)",
+   "source": "https://www.tradingview.com/script/F6xGCbGB-Bitcoin-Compressing-Power-Law-Channel/",
+   "reason": "defines only the channel width, with hand-set parameters"
+  },
+  {
+   "id": "TV_CYCLE_ANCHORS",
+   "name": "Cycle Anchors power-law channel",
+   "author": "BOLDUC333 (TradingView)",
+   "source": "https://www.tradingview.com/script/x0Yr5p4S/",
+   "reason": "anchored to cycle tops and bottoms that are known only afterwards (uses future data)"
+  },
+  {
+   "id": "LPPLS_SORNETTE",
+   "name": "Generalized Metcalfe's law + LPPLS bubble model",
+   "author": "S. Wheatley, D. Sornette et al.",
+   "source": "https://arxiv.org/abs/1803.05663",
+   "reason": "fit windows and the Metcalfe component are not stated; the plain LPPL form is registered as LPPL_PERRENOD_M1A / M1C"
+  },
+  {
+   "id": "LPPLS_SHU",
+   "name": "LPPLS confidence indicator",
+   "author": "M. Shu & W. Zhu",
+   "source": "https://arxiv.org/abs/1905.09647",
+   "reason": "a bubble-warning indicator, not a price forecast"
+  },
+  {
+   "id": "NVPL",
+   "name": "Naive-power-law blend",
+   "author": "M. Baquero & G. Tinoco",
+   "source": "https://zenodo.org/records/20937229",
+   "reason": "blend weights not published"
+  },
+  {
+   "id": "MOLNAR_CLOCK",
+   "name": "Bitcoin Runs on a Clock",
+   "author": "J. Molnar",
+   "source": "https://arxiv.org/abs/2607.26188",
+   "reason": "a timing rule for cycle peaks and lows, not a price level; three cycles to test on"
+  },
+  {
+   "id": "LINGERIE",
+   "name": "Lingerie Model",
+   "author": "Bitcoin-Lebowski",
+   "source": "https://github.com/Bitcoin-Lebowski/lingerie_model",
+   "reason": "published coefficients were fitted with later data; a refit would no longer be the author's model"
+  },
+  {
+   "id": "XAVION_HALVING",
+   "name": "Halving Cycle Analyzer",
+   "author": "XavionM",
+   "source": "https://github.com/XavionM/Bitcoin-Halving-Cycle-Analyzer",
+   "reason": "its settings were chosen on altcoin prices, which are not in the free data"
+  },
+  {
+   "id": "ROMERO_HARMONIC",
+   "name": "Harmonic Time Model",
+   "author": "RomeroQuant",
+   "source": "https://github.com/RomeroQuant/bitcoin-harmonic-time-model",
+   "reason": "the full formula is only in a whitepaper PDF and has not been transcribed here"
+  },
+  {
+   "id": "GANTZ_GBQ",
+   "name": "Gradient-boosting quantile model",
+   "author": "Gantz117",
+   "source": "https://github.com/Gantz117/btc-model",
+   "reason": "published only as code; this harness rebuilds models from stated formulas and never runs outside code"
+  },
+  {
+   "id": "GABREMOKU_ANALOG",
+   "name": "Statistical Forecaster + power law",
+   "author": "Gabremoku (TradingView)",
+   "source": "https://www.tradingview.com/script/bfVCcMhL/",
+   "reason": "published only as TradingView Pine code, with no stated formula"
+  },
+  {
+   "id": "KARTHICK_TIMEXER",
+   "name": "TimeXer with global M2",
+   "author": "S. Karthick et al.",
+   "source": "https://arxiv.org/abs/2512.22326",
+   "reason": "a deep network evaluated on one train/test split; global M2 is not in the free data"
+  },
+  {
+   "id": "LIEFSUN_MSVAR",
+   "name": "Markov-switching VAR",
+   "author": "liefsun",
+   "source": "https://github.com/liefsun/bitcoin-regime-switching",
+   "reason": "a regime model, not a price-level forecast"
+  },
+  {
+   "id": "BAYES_TS",
+   "name": "Bayesian structural time series, ridge, LASSO, gradient boosting and random forest (18 specifications)",
+   "author": "M. Baquero & G. Tinoco",
+   "source": "https://zenodo.org/records/20937229",
+   "reason": "the specifications are not published"
+  },
+  {
+   "id": "LOGGROWTH_DTW",
+   "name": "Logarithmic Growth Curve",
+   "author": "Dave the Wave",
+   "source": "https://davethewave.substack.com/p/a-review-of-the-long-term-lgc-theory",
+   "reason": "no equation published"
+  },
+  {
+   "id": "COWEN_BANDS",
+   "name": "Log-regression bands (top = prior top minus 2.5 bands)",
+   "author": "B. Cowen",
+   "source": "https://dailyhodl.com/2023/11/13/heres-a-potential-bitcoin-price-target-for-late-2025-according-to-crypto-analyst-benjamin-cowen/",
+   "reason": "band rule not fully specified"
+  },
+  {
+   "id": "COWEN_RISK",
+   "name": "Risk Metric",
+   "author": "B. Cowen",
+   "source": "https://benjamincowen.com/reports/bitcoin-letters-2020",
+   "reason": "formula not public"
+  },
+  {
+   "id": "RAINBOW_V2_DYN",
+   "name": "Rainbow chart v2 (dynamic power-law regression since 2012)",
+   "author": "Blockchaincenter",
+   "source": "https://www.blockchaincenter.net/en/bitcoin-rainbow-chart/",
+   "reason": "coefficients not published; the form is a calendar power law, as C_LINE"
+  },
+  {
+   "id": "HPR_RAINBOW",
+   "name": "Halving Price Regression rainbow",
+   "author": "Bitbo",
+   "source": "https://charts.bitbo.io/rainbow/",
+   "reason": "fitted through the third halving (2020-05-11), so only later forecast dates are out of sample, too few to score"
+  },
+  {
+   "id": "BITBO_REALIZED_PROJ",
+   "name": "Realized Price Projection",
+   "author": "Bitbo",
+   "source": "https://charts.bitbo.io/realized-price-projection/",
+   "reason": "needs a 10-year moving average (forecast dates from 2019 only) and the lower band is not stated"
+  },
+  {
+   "id": "CVDD",
+   "name": "CVDD (Cumulative Value Days Destroyed) floor",
+   "author": "W. Woo",
+   "source": "https://woobull.com/experiments-on-cumulative-destruction/",
+   "reason": "needs coin-days destroyed, not in the free data"
+  },
+  {
+   "id": "TERMINAL_PRICE",
+   "name": "Terminal Price",
+   "author": "W. Woo",
+   "source": "https://www.bitcoinmagazinepro.com/charts/bitcoin-cycle-master/",
+   "reason": "needs coin-days destroyed, not in the free data"
+  },
+  {
+   "id": "BALANCED_PRICE",
+   "name": "Balanced Price",
+   "author": "W. Woo",
+   "source": "https://x.com/AdamBLiv/status/2127441171178013096",
+   "reason": "needs coin-days destroyed, not in the free data"
+  },
+  {
+   "id": "PI_CYCLE_PRED",
+   "name": "Pi Cycle Top Prediction (cross-date extrapolation)",
+   "author": "LookIntoBitcoin / Bitcoin Magazine Pro",
+   "source": "https://www.lookintobitcoin.com/charts/pi-cycle-top-prediction/",
+   "reason": "extrapolation rule not published; about four past events"
+  },
+  {
+   "id": "CAPRIOLE_MACRO",
+   "name": "Bitcoin Macro Index",
+   "author": "Capriole (C. Edwards)",
+   "source": "https://capriole.com/the-capriole-macro-index/",
+   "reason": "inputs are mostly paid data"
+  },
+  {
+   "id": "PETERSON_METCALFE",
+   "name": "Metcalfe's law with Gompertz adoption",
+   "author": "T. Peterson",
+   "source": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3356098",
+   "reason": "Gompertz parameters not public; account counts not in the free data"
+  },
+  {
+   "id": "PETERSON_LPF",
+   "name": "Lowest Price Forward",
+   "author": "T. Peterson",
+   "source": "https://cointelegraph.com/markets/bitcoin-price-metric-called-2020-bull-run-69k-new-bottom",
+   "reason": "the floor is the minimum of FUTURE prices, so it is not a forecast"
+  },
+  {
+   "id": "NVT_PRICE",
+   "name": "NVT / NVT signal price",
+   "author": "W. Woo, D. Kalichkin",
+   "source": "https://charts.bitbo.io/nvt/",
+   "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ"
+  },
+  {
+   "id": "HODL_ROOT",
+   "name": "Rational Root HODL model",
+   "author": "Bitcoin Magazine Pro",
+   "source": "no public source located",
+   "reason": "needs supply by coin age (paid data)"
+  },
+  {
+   "id": "EDWARDS_ENERGY",
+   "name": "Energy Value",
+   "author": "C. Edwards",
+   "source": "https://capriole.com/bitcoin-energy-value-equivalence",
+   "reason": "needs mining-hardware efficiency (joules per hash), not in the free data"
+  },
+  {
+   "id": "EDWARDS_PRODCOST",
+   "name": "Production (electrical) cost floor",
+   "author": "C. Edwards",
+   "source": "https://capriole.com/bitcoins-production-cost/",
+   "reason": "needs electricity-cost and hardware inputs that are not in the free data"
+  },
+  {
+   "id": "BEAM",
+   "name": "BEAM (Bitcoin Economics Adaptive Multiple)",
+   "author": "Bitbo",
+   "source": "https://charts.bitbo.io/beam/",
+   "reason": "averaging window not published"
+  },
+  {
+   "id": "CYCLE_LOW_MULT",
+   "name": "Cycle Low Multiple",
+   "author": "Bitbo",
+   "source": "https://charts.bitbo.io/cycle-low-multiple/",
+   "reason": "three cycles only"
+  },
+  {
+   "id": "ETF_FLOWS",
+   "name": "ETF flows and holdings",
+   "author": "Bitbo",
+   "source": "https://charts.bitbo.io/etf-flows-vs-new-btc/",
+   "reason": "history starts 2024-01-11, too short to test"
+  },
+  {
+   "id": "FUTURES_BASIS",
+   "name": "Futures basis and funding rates",
+   "author": "market data (no single author)",
+   "source": "no public source located",
+   "reason": "futures basis and funding histories are not in the free data"
+  },
+  {
+   "id": "OPTIONS_DENSITY",
+   "name": "Option-implied price density",
+   "author": "market data (no single author)",
+   "source": "no public source located",
+   "reason": "option-chain histories are not in the free data"
+  },
+  {
+   "id": "STANCHART",
+   "name": "Standard Chartered: $200k by end-2025",
+   "author": "Standard Chartered",
+   "source": "https://www.fxstreet.com/cryptocurrencies/news/standard-chartered-tips-200k-bitcoin-by-late-2025-if-etfs-approved-202401090605",
+   "reason": "one dated call (family D)"
+  },
+  {
+   "id": "BITWISE",
+   "name": "Bitwise: $200k in 2025",
+   "author": "Bitwise",
+   "source": "https://bitwiseinvestments.com/crypto-market-insights/the-year-ahead-10-crypto-predictions-for-2025",
+   "reason": "one dated call (family D)"
+  },
+  {
+   "id": "VANECK",
+   "name": "VanEck: $180k by end-2025",
+   "author": "VanEck",
+   "source": "https://crypto.news/bitcoin-price-will-hit-180000-by-the-year-end-vaneck-report-suggests/",
+   "reason": "one dated call (family D)"
+  },
+  {
+   "id": "ARK_2030",
+   "name": "ARK Big Ideas: $1.36M by 2030",
+   "author": "ARK Invest",
+   "source": "https://dailyhodl.com/2022/01/26/cathie-woods-ark-invest-makes-massive-2030-prediction-for-bitcoin-btc-and-ethereum-eth-heres-their-target/",
+   "reason": "one dated 2030 call (family D), unresolved"
+  },
+  {
+   "id": "WOO_CALLS",
+   "name": "Woo: $200k by Dec 2021; $12k by Nov 2022",
+   "author": "W. Woo",
+   "source": "https://cointelegraph.com/markets/bitcoin-hitting-200k-by-december-2021-is-now-conservative-willy-woo",
+   "reason": "dated calls (family D)"
+  },
+  {
+   "id": "TIMMER_CHANNEL",
+   "name": "Power-law channel ($300k by 2029)",
+   "author": "J. Timmer (Fidelity)",
+   "source": "no public source located",
+   "reason": "no dated public source found for the channel or its call"
+  },
+  {
+   "id": "SANTOSTASI_CALL",
+   "name": "Santostasi February 2024 dated peak and trough",
+   "author": "G. Santostasi",
+   "source": "https://decrypt.co/215484/bitcoin-power-law-predicts-1-million-btc-price-2033-heres-how-it-works",
+   "reason": "dated calls (family D); the power law itself is registered as SANTOSTASI_PL"
+  },
+  {
+   "id": "MONSTER_BITCOIN24",
+   "name": "Bitcoin24 growth-rate schedule",
+   "author": "listed on monstermodels.live",
+   "source": "https://monstermodels.live/",
+   "reason": "a growth-rate schedule, not a fitted model with a stated formula"
+  },
+  {
+   "id": "MONSTER_COMPOSITE",
+   "name": "Composite scenario builder",
+   "author": "listed on monstermodels.live",
+   "source": "https://monstermodels.live/",
+   "reason": "a scenario builder, not a fitted model"
+  },
+  {
+   "id": "DIFF_REGRESSION",
+   "name": "Difficulty Regression price",
+   "author": "Checkonchain (J. Check)",
+   "source": "https://charts.checkonchain.com/",
+   "reason": "constants not public; the stated form is unconfirmed"
+  },
+  {
+   "id": "SUPPLY_PROFIT",
+   "name": "Supply in profit (%)",
+   "author": "on-chain metric (shown by BGeometrics, ChainExposed)",
+   "source": "https://charts.bitbo.io/supply-in-profit/",
+   "reason": "needs each coin's last-moved price (UTXO-level data); Coin Metrics community data has no such series (its free btc catalog, read 2026-12-21, lists 31 metrics and none for profit, SOPR or coin age; PriceUSD and CapMVRVCur are listed); the free sources found in the first search serve only the last four years or stopped updating on 2026-01-06"
+  },
+  {
+   "id": "LTH_SOPR",
+   "name": "Long-term-holder SOPR",
+   "author": "on-chain metric (shown by ChainExposed, BGeometrics)",
+   "source": "https://charts.bitbo.io/lth-sopr/",
+   "reason": "needs the age and creation price of every spent output (coin ages, UTXO-level data); Coin Metrics community data has no such series (its free btc catalog, read 2026-12-21, lists 31 metrics and none for profit, SOPR or coin age; PriceUSD and CapMVRVCur are listed); the free full-history source found in the first search stopped updating on 2026-01-06"
+  }
+ ],
+ "already_listed_untestable": [
+  {
+   "id": "CVDD",
+   "reason": "needs coin-days destroyed, not in the free data"
+  },
+  {
+   "id": "BALANCED_PRICE",
+   "reason": "needs coin-days destroyed, not in the free data"
+  },
+  {
+   "id": "TERMINAL_PRICE",
+   "reason": "needs coin-days destroyed, not in the free data"
+  },
+  {
+   "id": "NVT_PRICE",
+   "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ"
+  },
+  {
+   "id": "DIFF_REGRESSION",
+   "reason": "constants not public; the stated form is unconfirmed"
+  },
+  {
+   "id": "EDWARDS_PRODCOST",
+   "reason": "needs electricity-cost and hardware inputs that are not in the free data"
+  },
+  {
+   "id": "EDWARDS_ENERGY",
+   "reason": "needs mining-hardware efficiency (joules per hash), not in the free data"
+  },
+  {
+   "id": "RAINBOW_V2_DYN",
+   "reason": "coefficients not published; the form is a calendar power law, as C_LINE"
+  },
+  {
+   "id": "LOGGROWTH_DTW",
+   "reason": "no equation published"
+  },
+  {
+   "id": "COWEN_BANDS",
+   "reason": "band rule not fully specified"
+  },
+  {
+   "id": "PETERSON_LPF",
+   "reason": "the floor is the minimum of FUTURE prices, so it is not a forecast"
+  },
+  {
+   "id": "PETERSON_METCALFE",
+   "reason": "Gompertz parameters not public; account counts not in the free data"
+  },
+  {
+   "id": "LPPLS_SORNETTE",
+   "reason": "fit windows and the Metcalfe component are not stated; the plain LPPL form is registered as LPPL_PERRENOD_M1A / M1C"
+  },
+  {
+   "id": "ARK_2030",
+   "reason": "one dated 2030 call (family D), unresolved"
+  },
+  {
+   "id": "OPTIONS_DENSITY",
+   "reason": "option-chain histories are not in the free data"
+  },
+  {
+   "id": "FUTURES_BASIS",
+   "reason": "futures basis and funding histories are not in the free data"
+  }
+ ],
+ "mapped_to_existing": [
+  {
+   "id": "REALIZED_PRICE",
+   "maps_to": "REALIZED_PRICE",
+   "note": "same anchor"
+  },
+  {
+   "id": "MVRV_BAND",
+   "maps_to": "MVRV, R1, R2",
+   "note": "MVRV < 1 and high-MVRV thresholds: the same series as the log-MVRV signal and the two regime rules"
+  },
+  {
+   "id": "MVRV_Z",
+   "maps_to": "MVRV_Z",
+   "note": "same signal"
+  },
+  {
+   "id": "THERMOCAP",
+   "maps_to": "THERMOCAP",
+   "note": "same anchor (the bands are constant multiples)"
+  },
+  {
+   "id": "DELTA_CAP",
+   "maps_to": "DELTA_CAP",
+   "note": "same anchor (the 7x top is a constant multiple)"
+  },
+  {
+   "id": "TOP_CAP",
+   "maps_to": "TOP_CAP",
+   "note": "same anchor; its average-cap component is registered as AVG_PRICE"
+  },
+  {
+   "id": "PUELL",
+   "maps_to": "PUELL",
+   "note": "same signal"
+  },
+  {
+   "id": "RAINBOW_2014",
+   "maps_to": "RAINBOW_2014",
+   "note": "same coefficients and origin"
+  },
+  {
+   "id": "BURGER_CORRIDOR",
+   "maps_to": "BURGER_CORRIDOR",
+   "note": "same coefficients"
+  },
+  {
+   "id": "SANTOSTASI_PL",
+   "maps_to": "SANTOSTASI_PL",
+   "note": "same model"
+  },
+  {
+   "id": "B_LINE",
+   "maps_to": "B_LINE",
+   "note": "same block-height power law"
+  },
+  {
+   "id": "SANTOSTASI_QUANTILE_GH / PLANC_T1",
+   "maps_to": "SANTOSTASI_QUANTILE_GH, PLANC_T1",
+   "note": "same quantile regression"
+  },
+  {
+   "id": "S2F_PLANB",
+   "maps_to": "S2F_PLANB, S2F_PLANB_FIXED",
+   "note": "same coefficients (3.3, 14.6)"
+  },
+  {
+   "id": "S2FX",
+   "maps_to": "S2FX",
+   "note": "registered in batch 2 from coefficients given by a secondary description (source_verified=False)"
+  },
+  {
+   "id": "METCALFE_ADDR",
+   "maps_to": "METCALFE_ADDR",
+   "note": "same idea (value ~ active addresses squared)"
+  },
+  {
+   "id": "MA200W",
+   "maps_to": "MA200W",
+   "note": "same anchor"
+  },
+  {
+   "id": "MAYER",
+   "maps_to": "MAYER",
+   "note": "same anchor (bands are constant multiples)"
+  },
+  {
+   "id": "PI_CYCLE",
+   "maps_to": "PI_CYCLE",
+   "note": "registered in batch 2 (signal form)"
+  },
+  {
+   "id": "GOLDEN_RATIO",
+   "maps_to": "GOLDEN_RATIO",
+   "note": "same anchor (bands are constant multiples)"
+  },
+  {
+   "id": "CYCLE_REPEAT / HALVING_ANALOG",
+   "maps_to": "CYCLE_REPEAT, HALVING_GEOMEAN",
+   "note": "the halving-anchored geometric-mean path is registered in batch 2 as HALVING_GEOMEAN"
+  },
+  {
+   "id": "M2_TILT",
+   "maps_to": "M2",
+   "note": "US M2 only; global M2 is not in the free data"
+  },
+  {
+   "id": "DVOL",
+   "maps_to": "DVOL",
+   "note": "same rule"
+  },
+  {
+   "id": "BITBO_PL_RAINBOW",
+   "maps_to": "C_LINE",
+   "note": "first search: Bitbo's long-term power law (support and resistance from a log-log regression of price) is the calendar power law registered as C_LINE"
+  },
+  {
+   "id": "MVRV_REG",
+   "maps_to": "MVRV",
+   "note": "first search: an idea raised in this project's own review (h-day return regressed on log MVRV), not a published model; § 5 tests a signal with the B-signal rule, and log MVRV under that rule is the registered MVRV entry"
+  }
+ ],
+ "first_search": {
+  "about": "Every model found in the first search (2026-12-20), in that search's order, with where it went: `registered` (a model file under its own id, or under the ids in `as`), `untestable` (in `untestable` above), `mapped` (in `mapped_to_existing`, the registered ids in `as`), `shipped_baseline` (the shipped rows named in `as`, the control rows of every length) or `own` (the project's own models and variants: excluded, never rivals). run.py checks on every run that each row sits in exactly one of these (Amendment A2 (c)).",
+  "rows": [
+   {
+    "id": "NAIVE",
+    "placed": "shipped_baseline",
+    "as": [
+     "RW_VOL"
+    ],
+    "note": "price unchanged: the point of the shipped RW_VOL row"
+   },
+   {
+    "id": "RW_VOL",
+    "placed": "shipped_baseline",
+    "as": [
+     "RW_VOL"
+    ],
+    "note": "the shipped baseline at 1, 30 and 90 days"
+   },
+   {
+    "id": "CYCLE_REPEAT",
+    "placed": "registered"
+   },
+   {
+    "id": "BITBO_ADV_CYCLE_REPEAT",
+    "placed": "untestable"
+   },
+   {
+    "id": "C_LINE",
+    "placed": "registered"
+   },
+   {
+    "id": "B_LINE",
+    "placed": "registered"
+   },
+   {
+    "id": "PLANC_T1",
+    "placed": "registered"
+   },
+   {
+    "id": "PLANC_T3",
+    "placed": "registered"
+   },
+   {
+    "id": "PLANC_T4",
+    "placed": "registered"
+   },
+   {
+    "id": "PLANC_LOWS5",
+    "placed": "untestable"
+   },
+   {
+    "id": "PLANC_PERCENTILE",
+    "placed": "registered"
+   },
+   {
+    "id": "SANTOSTASI_PL",
+    "placed": "registered"
+   },
+   {
+    "id": "SANTOSTASI_QUANTILE_GH",
+    "placed": "registered"
+   },
+   {
+    "id": "DACOINMINSTER",
+    "placed": "registered"
+   },
+   {
+    "id": "BURGER_CORRIDOR",
+    "placed": "registered"
+   },
+   {
+    "id": "BTCPL_FLOOR",
+    "placed": "untestable"
+   },
+   {
+    "id": "BEAR_POWER",
+    "placed": "own",
+    "note": "the project's own floor model: not a rival, excluded"
+   },
+   {
+    "id": "SMINSTON_DECAY",
+    "placed": "untestable"
+   },
+   {
+    "id": "TV_COMPRESS_CHANNEL",
+    "placed": "untestable"
+   },
+   {
+    "id": "TV_CYCLE_ANCHORS",
+    "placed": "untestable"
+   },
+   {
+    "id": "LPPL_PERRENOD",
+    "placed": "registered",
+    "as": [
+     "LPPL_PERRENOD_M1A",
+     "LPPL_PERRENOD_M1C"
+    ]
+   },
+   {
+    "id": "LPPLS_SORNETTE",
+    "placed": "untestable"
+   },
+   {
+    "id": "LPPLS_SHU",
+    "placed": "untestable"
+   },
+   {
+    "id": "NVPL",
+    "placed": "untestable"
+   },
+   {
+    "id": "BAQUERO_ORIGIN_SHIFT",
+    "placed": "registered"
+   },
+   {
+    "id": "MOLNAR_CLOCK",
+    "placed": "untestable"
+   },
+   {
+    "id": "EUTHYMIA",
+    "placed": "registered"
+   },
+   {
+    "id": "LINGERIE",
+    "placed": "untestable"
+   },
+   {
+    "id": "XAVION_HALVING",
+    "placed": "untestable"
+   },
+   {
+    "id": "ROMERO_HARMONIC",
+    "placed": "untestable"
+   },
+   {
+    "id": "GANTZ_GBQ",
+    "placed": "untestable"
+   },
+   {
+    "id": "GABREMOKU_ANALOG",
+    "placed": "untestable"
+   },
+   {
+    "id": "KARTHICK_TIMEXER",
+    "placed": "untestable"
+   },
+   {
+    "id": "LIEFSUN_MSVAR",
+    "placed": "untestable"
+   },
+   {
+    "id": "BAYES_TS",
+    "placed": "untestable"
+   },
+   {
+    "id": "MULTI_SIGMOID",
+    "placed": "registered"
+   },
+   {
+    "id": "LOGGROWTH_DTW",
+    "placed": "untestable"
+   },
+   {
+    "id": "LOGGROWTH_GENERIC",
+    "placed": "registered"
+   },
+   {
+    "id": "COWEN_BANDS",
+    "placed": "untestable"
+   },
+   {
+    "id": "COWEN_RISK",
+    "placed": "untestable"
+   },
+   {
+    "id": "S2F_PLANB",
+    "placed": "registered"
+   },
+   {
+    "id": "S2FX",
+    "placed": "registered"
+   },
+   {
+    "id": "S2I",
+    "placed": "registered"
+   },
+   {
+    "id": "RAINBOW_2014",
+    "placed": "registered"
+   },
+   {
+    "id": "RAINBOW_V2_DYN",
+    "placed": "untestable"
+   },
+   {
+    "id": "HPR_RAINBOW",
+    "placed": "untestable"
+   },
+   {
+    "id": "BITBO_PL_RAINBOW",
+    "placed": "mapped",
+    "as": [
+     "C_LINE"
+    ]
+   },
+   {
+    "id": "BITBO_REALIZED_PROJ",
+    "placed": "untestable"
+   },
+   {
+    "id": "CVDD",
+    "placed": "untestable"
+   },
+   {
+    "id": "TERMINAL_PRICE",
+    "placed": "untestable"
+   },
+   {
+    "id": "BALANCED_PRICE",
+    "placed": "untestable"
+   },
+   {
+    "id": "REALIZED_PRICE",
+    "placed": "registered"
+   },
+   {
+    "id": "MVRV_REG",
+    "placed": "mapped",
+    "as": [
+     "MVRV"
+    ]
+   },
+   {
+    "id": "MVRV_Z",
+    "placed": "registered"
+   },
+   {
+    "id": "MVRV_BAND",
+    "placed": "mapped",
+    "as": [
+     "MVRV",
+     "R1",
+     "R2"
+    ]
+   },
+   {
+    "id": "MAYER",
+    "placed": "registered"
+   },
+   {
+    "id": "MA200W",
+    "placed": "registered"
+   },
+   {
+    "id": "MA4Y",
+    "placed": "registered"
+   },
+   {
+    "id": "PI_CYCLE",
+    "placed": "registered"
+   },
+   {
+    "id": "PI_CYCLE_PRED",
+    "placed": "untestable"
+   },
+   {
+    "id": "GOLDEN_RATIO",
+    "placed": "registered"
+   },
+   {
+    "id": "PUELL",
+    "placed": "registered"
+   },
+   {
+    "id": "HASH_RIBBONS",
+    "placed": "registered"
+   },
+   {
+    "id": "DIFF_REGRESSION",
+    "placed": "untestable"
+   },
+   {
+    "id": "SUPPLY_PROFIT",
+    "placed": "untestable"
+   },
+   {
+    "id": "LTH_SOPR",
+    "placed": "untestable"
+   },
+   {
+    "id": "CAPRIOLE_MACRO",
+    "placed": "untestable"
+   },
+   {
+    "id": "METCALFE_ADDR",
+    "placed": "registered"
+   },
+   {
+    "id": "PETERSON_METCALFE",
+    "placed": "untestable"
+   },
+   {
+    "id": "PETERSON_LPF",
+    "placed": "untestable"
+   },
+   {
+    "id": "THERMOCAP",
+    "placed": "registered"
+   },
+   {
+    "id": "DELTA_CAP",
+    "placed": "registered"
+   },
+   {
+    "id": "TOP_CAP",
+    "placed": "registered"
+   },
+   {
+    "id": "NVT_PRICE",
+    "placed": "untestable"
+   },
+   {
+    "id": "HODL_ROOT",
+    "placed": "untestable"
+   },
+   {
+    "id": "EDWARDS_ENERGY",
+    "placed": "untestable"
+   },
+   {
+    "id": "EDWARDS_PRODCOST",
+    "placed": "untestable"
+   },
+   {
+    "id": "M2_TILT",
+    "placed": "mapped",
+    "as": [
+     "M2"
+    ]
+   },
+   {
+    "id": "FEAR_GREED",
+    "placed": "registered"
+   },
+   {
+    "id": "TECH_OSC",
+    "placed": "registered",
+    "as": [
+     "RSI_14",
+     "MACD_12_26_9",
+     "BOLLINGER_PB",
+     "MA_50_200"
+    ]
+   },
+   {
+    "id": "BEAM",
+    "placed": "untestable"
+   },
+   {
+    "id": "CYCLE_LOW_MULT",
+    "placed": "untestable"
+   },
+   {
+    "id": "ETF_FLOWS",
+    "placed": "untestable"
+   },
+   {
+    "id": "FUTURES_BASIS",
+    "placed": "untestable"
+   },
+   {
+    "id": "DVOL",
+    "placed": "registered"
+   },
+   {
+    "id": "OPTIONS_DENSITY",
+    "placed": "untestable"
+   },
+   {
+    "id": "STANCHART",
+    "placed": "untestable"
+   },
+   {
+    "id": "BITWISE",
+    "placed": "untestable"
+   },
+   {
+    "id": "VANECK",
+    "placed": "untestable"
+   },
+   {
+    "id": "ARK_2030",
+    "placed": "untestable"
+   },
+   {
+    "id": "WOO_CALLS",
+    "placed": "untestable"
+   },
+   {
+    "id": "TIMMER_CHANNEL",
+    "placed": "untestable"
+   },
+   {
+    "id": "SANTOSTASI_CALL",
+    "placed": "untestable"
+   },
+   {
+    "id": "MONSTER_BITCOIN_COM",
+    "placed": "registered"
+   },
+   {
+    "id": "MONSTER_FAIRPRICE",
+    "placed": "registered"
+   },
+   {
+    "id": "MONSTER_BITCOIN24",
+    "placed": "untestable"
+   },
+   {
+    "id": "MONSTER_COMPOSITE",
+    "placed": "untestable"
+   },
+   {
+    "id": "HALVING_ANALOG",
+    "placed": "registered"
+   },
+   {
+    "id": "EXTRA_ADVISOR_C1_C7",
+    "placed": "own",
+    "note": "variants of the project's own models from its own review round: excluded"
+   }
+  ]
+ }
+}
