@@ -147,7 +147,7 @@ function specFor(P, h) {   // = app.js specFor
 }
 const tested = h => { if (h <= 90) { const r = PN.ranges_end[String(h)]; return [r.point, r.low, r.high]; }
   const r = PH.horizons[String(h)].today_reference; return [r.point, r.lo, r.hi].map(v => Math.round(v)); };
-check(PJ.schema === 3 && !('mock' in PJ) && JSON.stringify(PJ.show) === JSON.stringify(SHOWN.map(String)), `docs/params.json is the real one (schema ${PJ.schema}) with exactly the 8 shown lengths (${PJ.show})`);
+check(PJ.schema === 4 && !('mock' in PJ) && JSON.stringify(PJ.show) === JSON.stringify(SHOWN.map(String)), `docs/params.json is the real one (schema ${PJ.schema}) with exactly the 8 shown lengths (${PJ.show})`);
 check(SHOWN.every(h => LITERAL[h].every((v, j) => v === null || v === tested(h)[j])),
   `the tests' printed figures equal the literal list: ${SHOWN.map(h => h + 'd ' + tested(h).join('/')).join(' · ')}`);
 function pageFigures(rowsIn) {
