@@ -275,7 +275,7 @@
         $('range').textContent = lab + ': ' + vsToday(lo, hi, base) + '.';
       } else {
         $('fc').textContent = pid === 'NAIVE' ? whole(p) : money(p, sig);
-        if (lead) $('range').textContent = lab + ': ' + rng + (e.text ? '.' : ', based on how far off our test forecasts were.');
+        if (lead) $('range').textContent = lab + ': ' + rng + (e.text ? '.' : ', based on how far off our test forecasts were.' + leanText(e, z));
         else if (r50) { $('range').textContent = '50% range: ' + r50 + '.' + held50; show('range2', held80); }
         else $('range').textContent = rng ? lab + ': ' + rng : 'No tested range for this length of time.';
       }
@@ -922,6 +922,14 @@
     else if (miss > 0 && r.above * 3 >= miss * 2) t2 = '; most misses were prices rising above the range';
     return 'Recent record since ' + fmtDate(F.parse(r.from)) + ': ' + (name === 'range' ? '' : 'the ' + name + ' ') + 'held in ' + pct(r.held) + ' of ' + r.n + ' tests' + t2 + '.';
   }
+  /* 5 and 10 years: why the range reaches further one way than the other (its ends come from this forecast's own past misses) */
+  function leanText(e, z) {
+    if (S.h < LEAD || e.text) return '';
+    var lo = -e.band_log10[0], hi = e.band_log10[1];
+    if (e.ran_high && lo > hi) return ' The range reaches lower because the price ended below this forecast in ' + pct(e.high) + ' of past ' + unit(z) + ' tests.';
+    if (!e.ran_high && hi > 1.5 * lo) return ' The range reaches higher because, in past ' + unit(z) + ' tests, bitcoin’s biggest surprises were on the upside.';
+    return '';
+  }
   function caveats(e, z, C) {
     var out = [];
     if (e.trend && e.gap_tested) {
@@ -931,7 +939,7 @@
         out.push('Today’s price is ' + n + '% ' + dir + ' ' + name + ', further ' + dir + ' than on any of our test dates since ' + monthYear(e.gap_tested.first) + '.');
       }
     }
-    if (e.ran_high) out.push('In past ' + unit(z) + ' tests, the price ended below this forecast ' + pct(e.high) + ' of the time.');
+    if (e.ran_high && !leanText(e, z)) out.push('In past ' + unit(z) + ' tests, the price ended below this forecast ' + pct(e.high) + ' of the time.');
     return out.join(' ');
   }
   /* rival models at this length (build_params.py rule 13): counts, bins, the rivals that scored lower (named), parts of ours */
