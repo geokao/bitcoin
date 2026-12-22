@@ -178,7 +178,10 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
   (2015-08-30) and the 1-week calendar gap at a test date reached −0.503 (2026-12-06), so on that close there is no note at those
   two lengths; the page re-checks with the live price.
 - Where the method's forecast was above the real price in more than 70% of the tests it was picked on, the card says so as a
-  record (10 years: 81%). Where those tests span fewer than 3 separate stretches of that length (5 and 10 years), the rebuild notes
+  record (10 years: 81%). At 5 and 10 years the range line says why the range reaches further one way than the other: its two ends come
+  from the forecast's own past misses, so it is not centered on the forecast. At 10 years that sentence carries the 81%; at 5 years (upper
+  end more than 1.5 times as far away as the lower, on a log scale) it says the biggest surprises were on the upside: of the 50 largest
+  misses in 285 tests, the price ended above the forecast in 44. Where those tests span fewer than 3 separate stretches of that length (5 and 10 years), the rebuild notes
   say so.
 - The 1-year line on chance (rule 16, in the rebuild notes): the number of the 2,000 simulated prices whose best of 8 methods led steady growth by at
   least the page's own 1-year lead, from `random_price_test.json`.
