@@ -1,9 +1,10 @@
 # How the live forecaster's choices were tested
 
-The page in `../docs/` forecasts the bitcoin price 1 day, 1 week, 1 month, 3 months, 6 months, 1 year, 5 years and 10 years ahead.
-For each length of time it uses the method chosen by rules fixed before the tests ran, and it prints how often that method's range held.
-At 1 day, 1 month and 3 months no method beat simply assuming today's price by enough to pass those rules; there, the useful part
-is the range. This folder holds the tests, the two specifications they implement, the code that turns their results into
+The page in `../docs/` forecasts the bitcoin price 1 day, 1 week, 1 month, 3 months, 6 months, 1 year, 5 years and 10 years ahead,
+plus an untested 20-year row. Each tested length's method was picked by scoring forecasts made on past dates, and the page prints
+how often that method's range held wherever that can be measured. Six of the eight methods were picked by rules written down before the
+first results. The methods at 1 month and 3 months replaced the first ones on December 21, 2026, after those results and on the same
+price history (`UPDATE-2026-12-21.md`). At 1 day, 1 month and 3 months the middle is today's price and the page leads with the range. This folder holds the tests, the three specifications they implement, the code that turns their results into
 `../docs/params.json`, and the twin test showing the page computes exactly what the tests computed. All of it is CC0, like the rest of
 this repository. The data is not: see Data below.
 
@@ -16,9 +17,24 @@ cd method
 python3 get_data.py --end 2026-12-19      # Coin Metrics community data, 2009-01-03 .. 2026-12-19, into data/; prints its sha256
 python3 test_nearterm.py                  # 1 day .. 3 months, about 15 s; writes data/params-nearterm.json, data/nearterm/results.json
 python3 test_horizons.py                  # 6 months .. 10 years, about 10 s; writes data/params-horizons.json, data/horizons/results.json
-python3 build_params.py --out /tmp/params.json
+python3 y20.py data/coinmetrics-btc-2026-12-19.json   # 20 years (untested), controls C0-C8; writes data/y20/results.json
+python3 build_params.py --out /tmp/params.json     # also reads zoo/results.json, near_update.json and gate_audit.json (all committed)
 cmp /tmp/params.json ../docs/params.json && echo "identical to the page's settings"
 node twin_test.mjs                        # the page's maths (docs/forecaster.js) = live_reference.py, to 1e-9 and to the dollar
+```
+
+To re-create the committed files too, run the zoo first (`zoo/CONTRIBUTING.md`), then:
+
+```
+python3 near_update.py                    # the 1-month and 3-month method and every version tried; writes near_update.json
+python3 gate_audit.py                     # how strict the first run's bar was; writes gate_audit.json
+python3 challenge_gate.py                 # the bar from now on, with planted good and bad challengers
+python3 near_grid.py 30                   # 125 settings of the 1-month method, and again with 90; writes near_grid-30.json, near_grid-90.json
+python3 random_price_test.py 2000         # could chance produce these leads? writes random_price_test.json
+python3 growth_curves.py gompertz 365     # each curve and length in turn (docstring), then with no arguments; writes growth_curves.json
+python3 ema100_test.py score              # the 100-week average cycle map at six lengths; writes ema100_test.json
+python3 range_test.py                     # twelve ways to size the 6-month and 1-year range, and the 50% range; writes range_test.json
+python3 range_robust.py                   # the 13th version (used since December 21, 2026), window lengths, seven start days; writes range_robust.json
 ```
 
 Downloaded on 2026-12-20, `get_data.py --end 2026-12-19` wrote `coinmetrics-btc-2026-12-19.json` with sha256
@@ -45,6 +61,21 @@ The rules were written down before any result: `PREREG-nearterm-2026-12-20.md` a
 people's names, AI tool names and private file references removed). Additions made after the first results are labelled post-hoc
 in the specs, in the scripts' output and in the tables below.
 
+**1 month and 3 months, since December 21, 2026** (`near_update.py`, `UPDATE-2026-12-21.md`). RW-TERM: today's price; the jumpiness σ²
+(EWMA, λ = 0.94) is moved toward the mean squared daily log10 return of the last 365 days, v = slow + k·(σ² − slow) with
+k = (1 − 0.94^h) ÷ (0.06·h), and s = √(h·v). Range = today's price moved by s times the 10th and 90th percentiles of past moves ÷ s,
+from the last 1,461 days with an outcome known at the test date. k is an assumed fade: the variance is taken to move toward the one-year
+average by a factor of 0.94 a day, the same constant that smooths σ². On the same weekly tests its score is 0.3408 against 0.3827 for the
+first method at 1 month (10.9% better, held 78.4%) and 0.6230 against 0.7717 at 3 months (19.3% better, held 75.8%; over all seven weekday starts 75.8% on average, 74.6% at the lowest). It was chosen
+after seeing results on this history; `UPDATE-2026-12-21.md` lists every other version tried and what could be wrong with the choice.
+Both methods are scored at every data refresh, on test dates after December 19, 2026; once 26 weekly tests have finished at a length, the first
+method returns there if its average score is better. What follows is the first test, as run.
+
+**The 6-month and 1-year range, and the 50% range, since December 21, 2026** (`range_test.py`, `range_robust.py`; `build_params.py`
+rule 18). The middles did not change. The upper end now comes from the errors of the last four years; the lower end is the lower of that
+pool's 10th percentile and the one since 2016. This came after the first results, on the same history. The section "Tighter ranges
+(December 21, 2026)" below has all thirteen versions, what passed, and what could be wrong with the choice.
+
 **1 day to 3 months** (`test_nearterm.py`). Weekly test dates from 2016-07-10, scored again from 2019-01-06 and 2022-01-02, plus a
 "recent record" of every daily test date from 2026-10-01 whose outcome is known (the recent record never picks anything). Each model
 gives a middle forecast and an 80% range:
@@ -64,7 +95,19 @@ Score: the 80% interval score in log10, (U − L) + 10·[(L − y)⁺ + (y − U
 labelled as such: a walk-forward version of the fixed band (N2-WF; it could only replace the chosen model with a better score,
 an interval below zero and 75–85% coverage; it replaced nothing), RW-VOL with moves pooled from 2016 (N0-P16; reported, never
 picks) and the 1-day length. Only PULL-VOL at 1 week passed the rule; at 1 day, 1 month and 3 months some challengers had a lower
-mean score, but not by enough to pass it, so RW-VOL stays.
+mean score, but not by enough to pass it, so RW-VOL was used there (at 1 month and 3 months until December 21, 2026).
+
+**20 years** (`y20.py`, `PREREG-20y-2026-12-21.md`, frozen and published before any matched-set result; copied here unedited,
+and `y20.py` stops unless the file's sha256 is `0b94f55b8b72ffea8d36fcc8b721d06ea5c82a54228103813d188f89a6984655`). No 20-year
+outcome exists, so this row is untested. Middle = B-LINE (below) at 7,305 days. Range: past B-LINE forecasts from weekly test dates
+since 2013-01-06, at lengths of 1, 2, 3, 4, 5, 7 and 10 years, matched to today's 20-year reach in three ways, each kept within
+0.70 to 1.30 times today's value: e = log10((H_t + 144·h) ÷ H_t) ÷ log10(H_t ÷ H_0), the step Δx = log10((H_t + 144·h) ÷ H_t),
+and r = h ÷ days of price history at t (H = block height, H_0 = the height on 2010-07-18); every 10-year test is a fourth set. A
+matched set with fewer than 104 distinct test dates, or whose outcomes span less than its longest length, is dropped. With error =
+forecast − actual in log10, range = middle × 10^(−highest 90th percentile) to × 10^(−lowest 10th percentile) across the sets.
+Matched middle = middle × 10^(−median error) over the three matched sets; the page also says how often those forecasts ran high
+and how many separate stretches of history they cover. The page's 20-year sentences are the spec's section 6, filled from
+`data/y20/results.json`; the matched middle and the gold comparison are refilled from the live price with the frozen multipliers.
 
 **6 months to 10 years** (`test_horizons.py`). Weekly test dates from 2013-01-06; the method is picked on the tests since 2016-07-10
 (since 2013-01-06 for 7 and 10 years, where too few later outcomes exist). Nine candidates: price stays put, Cycle Repeat, and three
@@ -81,41 +124,125 @@ Winner = lowest median |log10 error| on the picking period; methods within 0.004
 (price stays put < line < cautious line < pull < average). A method must be defined on every finished test date of that period.
 One consequence, at 5 years: B-PULL scored ×1.31 against the winner's ×1.40 on 284 of the 285 test dates, but it is undefined on
 the first one (2016-07-10: fewer than 365 past pairs), so the rule left it out. That is reported on the page and below, and decides
-nothing. Range = the 10th to 90th percentiles of the winner's errors there. "Range held" = walk-forward coverage: at each test date
+nothing. Range = the 10th to 90th percentiles of the winner's errors there (at 6 months and 1 year, until December 21, 2026). "Range held" = walk-forward coverage: at each test date
 with at least 30 earlier finished errors, does the outcome fall in the range built from those earlier errors? At 5 and 10 years no
 test date has 30 earlier finished errors, so coverage cannot be measured yet.
 
 ## How the page uses the results (`build_params.py`)
 
-- "80% range" only where the measured share of tests the range held is 75–85%; otherwise "Likely range" with the measured share,
-  and the page says why it is not called an 80% range. At 5 and 10 years it says there are too few past outcomes to measure it.
-- 1 day, 1 month and 3 months: the line "No method beat simply assuming today's price by enough to pass the rule fixed before the
-  tests; the useful part here is the range."
-- Scorecard, 1 day to 3 months: on the weekly tests since 2016 (the ones the pick used), the range score (mean interval score),
+- The page body gives the forecast, the range, the tested share, the recent record and one line on the method. Every detail behind those
+  lines is in the fold-out at the bottom, "The fine print: how to rebuild or beat this forecast (for people and AI)"; this file calls
+  it the rebuild notes. Its first part, "Past tests at this length, in full", follows the length chosen at the top.
+- "80% range" where the measured share of tests the range held is 75–85%, "Likely range" where it is outside that, and "Range" at 5, 10
+  and 20 years, where it cannot be measured. The card prints the measured share; at 5 and 10 years it gives the number of past tests
+  whose misses the range comes from (the middle 80% of them).
+- 50% range (rule 18): shown where it held in 45% to 55% of the weekly tests: 1 week, 1 month, 3 months and 6 months. It held in 39.6% at
+  1 day and 65.0% at 1 year, so it is left out there. At 1 week, 1 month and 3 months the card leads with it, then gives the 80% range
+  with its share. At 6 months and longer the card leads with the forecast.
+- Wherever the method's middle is today's price (1 day, 1 month and 3 months; read from `params.json`), the card gives a range and says
+  why: the share of all start days since 2016 with a higher close that much later, each between 40% and 60% (rule 19; the build stops
+  outside that). The rebuild notes state that the forecast is today's price.
+- The counts (rule 19): "more accurate than", "scored better than" and "beat" count every model and indicator scored at that length with
+  a worse score than the page's method, close calls included. The generated section "The counts and shares in the page's short
+  sentences" below has them per length. "Each one beat at least 3 out of 4 rival models" stops the build when it is not true.
+- 20 years (rule 11): the growth curve's value, the range (labelled "Range"), the yearly growth, the gold multiple stated from the live
+  curve (k to two significant figures), the lowest and highest of the 2046 listing (all of it is in the rebuild notes) and no scorecard. The five sentences of `PREREG-20y-2026-12-21.md` section 6
+  are in the rebuild notes, verbatim, filled at the 2026-12-19 close. `twin_test.mjs` checks the page's 20-year point, range,
+  matched middle and gold multiple on the 2026-12-19 close against `data/y20/results.json`.
+- "How long past bear markets stayed below the realized price" (rule 12, report only; it decides nothing and was written before any count).
+  Realized price = PriceUSD ÷ CapMVRVCur, so a day is below when CapMVRVCur < 1. Below-days less than 365 days apart form one
+  stretch; a stretch still open at the data's last day is today's run; a finished stretch with at least 30 below-days is a bear
+  (shorter ones are listed separately). Per bear: first and last day below, days below (a count of days, not the calendar span),
+  lowest CapMVRVCur and its date, days from the first day below to that low, and the price 90, 180 and 365 days after the bear's
+  n-th day below (n = today's count) as a multiple of the price that day. On the 2026-12-19 data: 152, 304, 140 and 179 days below;
+  the 2018–20 stretch includes 6 days in March 2020, 346 days after its previous day below, which the page names. Four bears are
+  too few to forecast from (said in the rebuild notes). The zoo's rules file (`zoo/PROTOCOL.md`) joined spells less than 120 days
+  apart, which gives 134 days for that bear; the page's 365-day rule gives 140.
+- The fine print, from "Data" on: the data fetch, the notation (day 0 =
+  2010-07-18; H = end-of-day running total of BlkCnt; one percentile rule for the page's figures, element ⌊p·(N − 1)⌋ of the
+  ascending list), the today
+  rule and its failure cases, each length's formula and parameters (generated from `params.json`, printed at full precision), how
+  each length was tested, the 20-year and realized-price rules in full, the files to run in order, and how to send a challenge. A
+  literal reading of it, with no code, reproduces every figure on the page to the dollar (checked 2026-12-21).
+- The page shows a short table: this method, the range from all past moves and Cycle Repeat at 1 day to 3 months, every row at 6 months
+  and longer. The full scorecard is in the rebuild notes. 1 day to 3 months: on the weekly tests since 2016 (the ones the pick used), the range score (mean interval score),
   the share of tests the range held and the typical miss (10^median |log10 error| of the middle), for the method shown, the other
-  three candidates and Cycle Repeat. 6 months to 10 years: per test period with at least 52 test dates, the typical miss of the
+  three candidates and Cycle Repeat; at 1 month and 3 months also the first method, labelled "First method (until Dec 21, 2026)". 6 months to 10 years: per test period with at least 52 test dates, the typical miss of the
   method shown, the runner-up (5 and 10 years), Cycle Repeat (where it is defined) and "price stays put"; at 5 years, the B-PULL note.
 - Trend gap. For a method built on a trend (PULL-VOL: calendar; B-ENS, B-LINE: block clock), `build_params.py` stores the lowest and
   highest gap to that trend (log10 price minus the trend fitted on data up to that day) over the test dates of the period the method
-  was picked on. The page computes today's gap live; outside that span it says "This method has never been tested from here." On
+  was picked on. The page computes today's gap live; outside that span the card says today's price is further from the line than on
+  any weekly test date since the month that method's tests start (July 2016, or January 2013 at 10 and 20 years), and the rebuild notes say the method has never been tested from there. On
   the 2026-12-19 close the block-clock gap is −0.441 (price about 0.36 times the trend), below the lowest tested gap at 6 months and
   1 year (−0.369, 2023-01-01) and at 5 years (−0.296), so the note shows there. The 10-year tests (since 2013) reached −0.543
   (2015-08-30) and the 1-week calendar gap at a test date reached −0.503 (2026-12-06), so on that close there is no note at those
   two lengths; the page re-checks with the live price.
-- A note where the method's forecast was above the real price in more than 70% of the tests it was picked on (10 years: 81%),
-  and where those tests span fewer than 3 separate stretches of that length (5 and 10 years).
+- Where the method's forecast was above the real price in more than 70% of the tests it was picked on, the card says so as a
+  record (10 years: 81%). Where those tests span fewer than 3 separate stretches of that length (5 and 10 years), the rebuild notes
+  say so.
+- The 1-year line on chance (rule 16, in the rebuild notes): the number of the 2,000 simulated prices whose best of 8 methods led steady growth by at
+  least the page's own 1-year lead, from `random_price_test.json`.
+- "This range held in X% of N weekly tests on past dates": weekly tests overlap, so at 1 year the 389 tests cover about seven separate
+  years. The rebuild notes add that 58 of the 59 misses at 1 year were prices below the range.
 - Recent record: 1 day to 1 month, every daily test date since 2026-10-01 whose outcome is known; 6 months and 1 year, the last 12
-  finished weekly tests, each against the range built only from the errors finished before it, with how many ran high.
-- 6 months and 1 year (B-ENS): a note that part of the method replays the last four years, so the forecast can shift a little
-  from one day to the next. The page does not smooth this, so it stays the method that was tested.
-- The box at the top (added after the results): at 1 year, the typical miss of the method shown (B-ENS, ×1.36) against the three
-  published models tested the same way on the same 493 weekly tests since 2016: the power law on calendar time (C-LINE, ×1.59), the
-  power law on block time (B-LINE, ×1.51) and Cycle Repeat (×1.80). `build_params.py` stops if the method shown does not beat all
-  three. The count of successful challenges is kept by hand in `build_params.py` (`CHALLENGES`); a challenge succeeds only if a
-  free, public model beats this one in the same weekly tests.
+  finished weekly tests, each against the range built only from the errors finished before it. The card gives the share, with the start
+  date and how far bitcoin fell since it at 1 day to 1 month; the rebuild notes give the counts, the dates and how many ran high.
+- 6 months and 1 year (B-ENS): a note that part of the method replays the last four years, so the forecast updates each day as
+  that window moves. The page does not smooth this, so it stays the method that was tested.
+- The box at the top (rules 10, 13 and 19, added after the results; reworded 2026-12-21) gives two counts: 52 at 1 year, and 51 at 1 month
+  and at 3 months. Behind them, in the rebuild notes: at 1 year, none of the 52 bitcoin
+  price models and indicators scored on the page's weekly tests since 2016 beat the method shown (36 clearly worse, 16 too close to
+  call, 0 lower). The 6 that count (4 distinct ideas; each rebuilt from its formula and matched to a figure its own source
+  published) all scored clearly worse than the method shown (B-ENS, typical miss ×1.36 on the 493 weekly tests since 2016). The
+  notes also say that at 1 month and 3 months 51 of the 53 scored did clearly worse (against RW-TERM, from `near_update.json`). The box links
+  the full list of 125 (`zoo/RESULTS.md`), and the notes link the 68 that could not be tested (`zoo/untestable.json`, with each reason).
+  The 52 include this project's own regime rules (family R) and public indicators run through this project's correction rule
+  (family B), so the box says "models and indicators", not "public models". In the rebuild notes, each length gets one line from
+  the same results: 1 day to 1 year, how many count, how many scored clearly worse, how many were too close to call, and which
+  counted rivals scored lower, by name (DVOL, the options market's volatility gauge, on its dates from 2022, at 1 day to 3 months;
+  EUTHYMIA at 1 day), with "Both leads are too small to call" at 1 day, "Its lead is too small to call" at 1 week (every one of those 90% intervals
+  includes zero), and at 1 month and 3 months also "and its data terms don't allow a public page to use it"; 5 and 10 years,
+  how many scored worse and lower (LPPL_PERRENOD_M1A at 10 years). The rebuild notes list what other public models give for 2046
+  and how each MVRV and realized-price entry scored; the page body gives the range of the first and one sentence on the second. All of it is read from `zoo/results.json` by
+  `build_params.py` (rule 13), and from `near_update.json` at 1 month and 3 months (rule 15); the scoring rules are `zoo/PROTOCOL.md`, the full tables `zoo/RESULTS.md`, and how to test another model
+  `zoo/CONTRIBUTING.md`. The count of successful challenges is kept by hand in `build_params.py` (`CHALLENGES`; 0 as of
+  2026-12-21); a challenge succeeds when a model passes all seven rules of `CHALLENGE-RULES.md` (version 1.2). That bar replaced the first
+  run's (`zoo/PROTOCOL.md` § 7.1), whose luck test let rivals that score far worse drown out a real improvement.
+- How strict the first run's bar was (rule 14, report only, added after the scoring): `gate_audit.py` recomputes, from the zoo's own per-date
+  losses, the reality check (it must equal `zoo/results.json`), the lead a rival on every test date needs for p < 0.05, the
+  reality check over each lower rival alone, and a studentized version; `build_params.py` copies `gate_audit.json` into
+  `params.json` and the page's rebuild notes print it ("Rival tests in full"). Its figures at 1 month and 3 months are against the first method. The bar's reality check is diluted by the far-worse
+  counted rivals: at 1 day, 1 week and 1 year the lead it needs exceeds the method's own whole score, so no rival could pass there;
+  alone, DVOL gives p 0.0045 and EUTHYMIA 0.0255 at 1 month; studentized, p is 0.0115 at 1 month, 0.069 after a Bonferroni
+  correction over all 6 decided lengths. Under that rule no rival replaced a method in the first run. This weakness was found
+  after the scoring.
 - Growth: 1 year and longer, the yearly growth from today's price to the forecast's middle and range ends,
   (target ÷ today's price)^(365.25 ÷ days) − 1; shorter lengths show the plain change. The growth calculator on the page applies the
   same formula to a price paid and a start date the reader enters; those numbers stay in the browser (no storage, no requests).
+
+## Presentation notes (2026-12-21, at the owner's request; no frozen rule or result changed)
+
+- `zoo/PROTOCOL.md` § 7.3 places a rival that scored lower in the case box. The box now covers 1 year, where none scored lower, and the
+  count that did clearly worse at 1 month and 3 months;
+  the counted rivals that scored lower at other lengths are named in the rebuild notes.
+  PROTOCOL.md is unedited.
+- `zoo/PROTOCOL.md` § 10 gives the line "the middle is today's price: no tested method beat 'no change' at this length". At 1 month
+  EUTHYMIA and DVOL scored lower than the first method's "no change" with 90% intervals below zero (DVOL also at 3 months), so that
+  line was not true of the rival models; the card gives a range around today's price and says why.
+- The 20-year card's wording differs from `PREREG-20y-2026-12-21.md` § 6: it states the forecast, the range and the gold multiple
+  with one plain line ("Bitcoin has no 20-year record to test this on yet, so this extends the 10-year forecast's growth curve.") in place
+  of the § 6 sentences, and labels the range "Range". The § 6 sentences appear verbatim in the rebuild notes (20 years).
+  The spec is unedited.
+- Two notes on that spec's § 6 wording and set, also in the rebuild notes: 100 of the 207 past 10-year forecasts match today on none
+  of the three measures (reach, step, ratio). They are in because the full 10-year record is a set of its own, so that the 20-year range
+  can't be narrower than the 10-year one. The low end of the range comes from that record.
+- The card body states figures without caveats; every caveat it used to carry is in the rebuild notes ("Limits of the tests",
+  "20 years", "Rival tests in full"), complete.
+- DVOL's lower score at 1 day is not an established lead: its 90% interval reaches zero, and its sign changes when the weekly
+  tests start on other weekdays (`gate_audit.json`, `weekday`). The rebuild notes say so.
+- `PREREG-20y-2026-12-21.md` is published unedited, because `y20.py` and `stage_repo.py` pin its sha256. Its § 1 (what was known
+  before freezing) cites an earlier working file that is not in this repository (RESULTS-longrun-2026-12-02) and says "my own
+  blind draft", in its author's voice. Sections 2 to 7, the rules themselves, run on the public data and code here.
 
 ## The today rule (page and `live_reference.py`)
 
@@ -126,7 +253,7 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
    day j of g gets int(B·j/g) − int(B·(j−1)/g).
 4. If the price history does not load, or ends more than 3 days ago, the page shows "Price history unavailable right now" and no
    forecast. If the live price fails, the forecast starts from the last daily close only when that close is yesterday's; otherwise
-   no forecast is shown.
+   no forecast is shown. A live price counts as failed once it is over 10 minutes old or from an earlier UTC day.
 5. Jumpiness σ uses complete days only. The page reloads the price history every hour.
 
 ## Files
@@ -134,13 +261,31 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
 - `get_data.py` downloads the data. `core.py` data loading, calendar trend, pull, echo, Cycle Repeat.
   `test_planc_trend.py` block-clock functions (an earlier trend test; its own main run is not needed here).
 - `PREREG-nearterm-2026-12-20.md`, `PREREG-horizons-2026-12-20.md` the specifications, written before any result.
+  `PREREG-20y-2026-12-21.md` the 20-year specification (unedited) and `y20.py` its run.
 - `test_nearterm.py`, `test_horizons.py` the two tests. `build_params.py` results → `../docs/params.json`, and the tables below.
 - `live_reference.py` the page's maths in Python (with the today rule). `twin_test.mjs` page = Python, to the dollar.
+- `zoo/` the rival-model tests (the "model zoo"): `PROTOCOL.md` (the rules, frozen before any rival was scored), `CONTRIBUTING.md`
+  (how to submit, run or add a model), `run.py` and `models/` (one file per model), and the scoring run the page reads,
+  `results.json` with `RESULTS.md` (`page_counts.py` adds the page counts). `build_params.py` reads `zoo/results.json` (rule 13).
+- `CHALLENGE-RULES.md` what a challenger has to pass, and `challenge_gate.py`, which tests it (run after `zoo/run.py`).
+- `UPDATE-2026-12-21.md` the new method at 1 month and 3 months, `near_update.py` its test, and `near_update.json` its output, which
+  `build_params.py` reads (rule 15).
+- `near_grid.py`, `near_grid-30.json`, `near_grid-90.json` 125 settings of the 1-month and 3-month method.
+- `ema100_test.py` and `ema100_test.json`: a published cycle-low tracker, tested after the first list was scored.
+- `range_test.py` and `range_robust.py`, each with its `.json` output: the tighter ranges and the 50% range. `build_params.py` reads them (rule 18).
+- `random_price_test.py` and `growth_curves.py`, each with its `.json` output: the two checks under "Could chance produce these leads?"
+  and "Growth that levels off" below. `build_params.py` reads them (rule 16).
+- `forecast-log.csv` every forecast, from the stored close at each data refresh (`added` is the UTC date the row was written). Old rows
+  are never edited, and anyone can score them later. `python3 build_params.py --log forecast-log.csv` appends to it, and stops if a line
+  was changed or removed since the last append (`forecast-log.check.json` holds the row count and sha256). Rows whose note says replaced hold the ranges used before the changes of 2026-12-21.
+  The log has no 50% range: its columns were fixed at the first row, and a new column would change every old row.
+- `gate_audit.py` how strict the first run's bar was (rule 14; run after `zoo/run.py`, it reads `zoo/cache/`), and its output
+  `gate_audit.json`, which `build_params.py` reads.
 
 ## Results
 
 <!-- tables:start -->
-Generated by `build_params.py --tables` from `data/nearterm/results.json` and `data/horizons/results.json` (data through 2026-12-19, last close $47,070).
+Generated by `build_params.py --tables` from `data/nearterm/results.json`, `data/horizons/results.json`, `data/y20/results.json` and the data file (data through 2026-12-19, last close $47,070).
 
 ### 1 day to 3 months: what the page uses
 
@@ -148,8 +293,8 @@ Generated by `build_params.py --tables` from `data/nearterm/results.json` and `d
 |---|---|---|---|---|---|
 | 1 day | RW_VOL | 73.4% of 545 | Likely range | 77.2% of 79 (missed below 15, above 3) | $47,070 ($45,018 – $49,485) on 2026-12-20 |
 | 1 week | PULL_VOL | 82.7% of 544 | 80% range | 71.2% of 73 (missed below 21, above 0) | $48,195 ($41,203 – $55,729) on 2026-12-26 |
-| 1 month | RW_VOL | 79.9% of 541 | 80% range | 20.0% of 50 (missed below 40, above 0) | $47,070 ($35,245 – $80,501) on 2027-01-18 |
-| 3 months | RW_VOL | 83.3% of 533 | 80% range | — (none finished yet) | $47,070 ($29,131 – $156,568) on 2027-03-19 |
+| 1 month | RW_TERM | 78.4% of 541 | 80% range | 22.0% of 50 (missed below 39, above 0) | $47,070 ($37,823 – $65,339) on 2027-01-18 |
+| 3 months | RW_TERM | 75.8% of 533 | 80% range | — (none finished yet) | $47,070 ($34,497 – $77,581) on 2027-03-19 |
 
 **1 day: every model, weekly tests since 2016-07-10** (interval score: lower is better; it charges for width and 10× for a miss)
 
@@ -187,7 +332,8 @@ their own stricter rule, and none did.
 
 | model | tests | interval score | range held | typical range width | typical miss of the middle |
 |---|---|---|---|---|---|
-| RW-VOL: price stays put, range sized to recent jumpiness (EWMA) **(used)** | 541 | 0.3827 | 79.9% | ×1.787 | ×1.132 |
+| RW-TERM: price stays put, range from the last four years of swings, sized to recent and one-year jumpiness **(used since 2026-12-21)** | 541 | 0.3408 | 78.4% | ×1.640 | ×1.132 |
+| RW-VOL: price stays put, range sized to recent jumpiness (EWMA) **(first method, until 2026-12-21)** | 541 | 0.3827 | 79.9% | ×1.787 | ×1.132 |
 | RW-PLAIN: price stays put, range from all past same-length moves | 541 | 0.3602 | 90.0% | ×1.999 | ×1.132 |
 | ENS-VOL: trend pull + cycle echo, jumpiness-sized range | 541 | 0.4131 | 88.5% | ×2.032 | ×1.147 |
 | PULL-VOL: trend pull, jumpiness-sized range | 541 | 0.3802 | 86.1% | ×1.867 | ×1.126 |
@@ -197,13 +343,14 @@ their own stricter rule, and none did.
 | RW-VOL with moves pooled from 2016 (post-hoc, never picks) | 536 | 0.3740 | 74.4% | ×1.651 | ×1.132 |
 
 Post-hoc rows were added after the first results (labelled so in the test output); they could not change the pick unless they passed
-their own stricter rule, and none did.
+their own stricter rule, and none did. RW-TERM came later, also after the results: see `UPDATE-2026-12-21.md`.
 
 **3 months: every model, weekly tests since 2016-07-10** (interval score: lower is better; it charges for width and 10× for a miss)
 
 | model | tests | interval score | range held | typical range width | typical miss of the middle |
 |---|---|---|---|---|---|
-| RW-VOL: price stays put, range sized to recent jumpiness (EWMA) **(used)** | 533 | 0.7717 | 83.3% | ×3.661 | ×1.289 |
+| RW-TERM: price stays put, range from the last four years of swings, sized to recent and one-year jumpiness **(used since 2026-12-21)** | 533 | 0.6230 | 75.8% | ×2.872 | ×1.289 |
+| RW-VOL: price stays put, range sized to recent jumpiness (EWMA) **(first method, until 2026-12-21)** | 533 | 0.7717 | 83.3% | ×3.661 | ×1.289 |
 | RW-PLAIN: price stays put, range from all past same-length moves | 533 | 0.7202 | 91.2% | ×4.249 | ×1.289 |
 | ENS-VOL: trend pull + cycle echo, jumpiness-sized range | 533 | 0.7676 | 93.8% | ×4.178 | ×1.250 |
 | PULL-VOL: trend pull, jumpiness-sized range | 533 | 0.8100 | 92.5% | ×4.529 | ×1.273 |
@@ -213,11 +360,61 @@ their own stricter rule, and none did.
 | RW-VOL with moves pooled from 2016 (post-hoc, never picks) | 520 | 0.7784 | 72.7% | ×2.780 | ×1.291 |
 
 Post-hoc rows were added after the first results (labelled so in the test output); they could not change the pick unless they passed
-their own stricter rule, and none did.
+their own stricter rule, and none did. RW-TERM came later, also after the results: see `UPDATE-2026-12-21.md`.
+
+### How often the price ended outside the range, per tested length
+
+Weekly tests overlap when the length is over a week, so they cover far fewer separate stretches than tests.
+
+| length | tests with a range | ended below | ended above | separate stretches |
+|---|---|---|---|---|
+| 1 day | 545 | 76 (13.9%) | 69 (12.7%) | 545.0 |
+| 1 week | 544 | 52 (9.6%) | 42 (7.7%) | 544.0 |
+| 1 month | 541 | 66 (12.2%) | 51 (9.4%) | 126.2 |
+| 3 months | 533 | 70 (13.1%) | 59 (11.1%) | 41.5 |
+| 6 months | 443 | 37 (8.4%) | 23 (5.2%) | 17.2 |
+| 1 year | 389 | 58 (14.9%) | 1 (0.3%) | 7.5 |
+
+6 months and 1 year: the range used since 2026-12-21 (section "Tighter ranges" below).
+
+### The counts and shares in the page's short sentences (`build_params.py` rule 19)
+
+"More accurate than" and "beat" count every model and indicator scored at that length (published models, public indicators run through this
+project's correction rule, this project's own regime rules, and parts of the page's method scored alone) with a worse score than the page's method
+on the test dates both have, close calls included. The page's own method is left out where the zoo lists it (B_LINE at 5 and 10 years).
+
+| length | others scored | page's method scored better than | of those, clearly | too close to call | scored lower than the page's method |
+|---|---|---|---|---|---|
+| 1 day | 56 | 44 | 39 | 5 | 12: AHR999, BOLLINGER_PB, BPT_BANDS, DVOL, EUTHYMIA, FEAR_GREED, HASH_RIBBONS, MACD_12_26_9, PI_CYCLE, PI_CYCLE_BOTTOM, PUELL, R1 |
+| 1 week | 56 | 49 | 43 | 6 | 7: DVOL, FEAR_GREED, MACD_12_26_9, MA_50_200, PUELL, R1, R2 |
+| 1 month | 53 | 51 | 51 | 0 | 2: DVOL, R2 |
+| 3 months | 53 | 51 | 51 | 0 | 2: DVOL, R2 |
+| 6 months | 52 | 49 | 36 | 13 | 3: FEAR_GREED, HASH_RIBBONS, MACD_12_26_9 |
+| 1 year | 52 | 52 | 36 | 16 | 0 |
+| 5 years | 19 | 19 | 18 | 1 | 0 |
+| 10 years | 16 | 13 | 13 | 0 | 3: DACOINMINSTER, LPPL_PERRENOD_M1A, PLANC_T4 |
+
+Share of all start days since 2016-07-10 on which the close was higher later: 1 day 52.5% of 3,814 (about 3,814 separate stretches), 1 month 56.0% of 3,785 (about 126 separate stretches), 3 months 58.6% of 3,725 (about 41 separate stretches). At these three lengths the middle forecast is today's price, because no method that moved it scored better by enough to pass the rule in use.
+From the 2026-10-01 close to the 2026-12-19 close bitcoin changed by -44.5%.
+
+The realized price and MVRV were tested in 9 ways: MVRV, MVRV_Z, MVRV_EXTREME_BANDS, REALIZED_PRICE, DELTA_CAP, TOP_CAP, INVESTOR_PRICE, R1, R2. Scored clearly lower than the page's method: R1 at 1 week on 46 tests. R1 keeps today's price as the middle and takes its range from past days on the same side of the realized price; it is scored on days below it: 1 day D -0.0002 [-0.0017, +0.0019], 47 tests, 3.62 blocks; 1 week D -0.0085 [-0.0162, -0.0002], 46 tests, 3.54 blocks; 1 month D +0.0875 [+0.0521, +0.1321], 45 tests, 3.46 blocks; 3 months D +0.2304 [+0.0101, +0.6327], 45 tests, 1.73 blocks; 6 months D +0.1341 [+0.0719, +0.1787], 45 tests, 1.73 blocks; 1 year D +0.1844 [+0.0531, +0.3057], 45 tests, 0.85 blocks. Too few separate blocks to decide, and the rule was written after its outcomes were known, so it never counts.
+
+### The well-known models in the page's short table (`build_params.py` rule 19)
+
+Typical miss as a percentage: "off by 36%" = ×1.36, so in half of the tests the higher of the forecast and the real price was at most 36% above the lower. Same test dates in every row of a column.
+
+| model | 6 months (520 tests) | 1 year (493 tests) | 5 years (285 tests) | 10 years (207 tests) |
+|---|---|---|---|---|
+| the page's method | 31% | 36% | 40% | 49% |
+| C_LINE | 57% | 59% | 70% | 178% |
+| CYCLE_REPEAT | 62% | 80% | not scored on these dates | not scored on these dates |
+| RAINBOW_2014 | 463% | 469% | 653% | not scored on these dates |
+
+C_LINE = the calendar power law, refitted on every test date; CYCLE_REPEAT = a replay of the last 210,000 blocks; RAINBOW_2014 = the original 2014 rainbow regression with its published constants. Later published versions (such as SANTOSTASI_PL) are scored only from their publication on, so they are in the full list, not here. Stock-to-flow is left out of this table because the rebuild here does not reproduce its author's published slope.
 
 ### 6 months to 10 years: every length tested (the page shows 6 months, 1 year, 5 years, 10 years)
 
-| length | chosen on (tests) | winner | typical miss | Cycle Repeat | price stays put | range held | forecast above outcome | separate stretches | from the last close |
+| length | chosen on (tests) | winner | typical miss | Cycle Repeat | price stays put | first range held | forecast above outcome | separate stretches | from the last close (first range) |
 |---|---|---|---|---|---|---|---|---|---|
 | 6 months | since 2016-07-10 (520) | B-ENS | ×1.314 | ×1.621 | ×1.482 | 82.6% of 465 | 56% | 20.18 | $86,480 ($55,663 – $186,303) on 2027-06-17 |
 | 1 year | since 2016-07-10 (493) | B-ENS | ×1.358 | ×1.802 | ×1.874 | 79.3% of 411 | 55% | 9.44 | $142,264 ($90,410 – $378,527) on 2027-12-19 |
@@ -279,6 +476,51 @@ Report only, decides nothing: B-PULL scored ×1.314 against the winner's ×1.397
 
 Not eligible here: CYCLE REPEAT, C-PULL, C-ENS, B-PULL, B-ENS (undefined on some test dates: too little history before them, or longer than the four-year replay).
 
+### Tighter ranges (December 21, 2026)
+
+Rule 18 of `build_params.py`; `range_test.py` (the twelve versions) and `range_robust.py` (the 13th version and the report-only checks), each with its `.json` output. A test ends below or above the range; "held" = the share that ended inside it.
+
+| Past errors, size, shape | 6 months: score | held | p | 1 year: score | held | p |
+|---|---|---|---|---|---|---|
+| test dates since July 2016, as they are, 10th to 90th percentile (the first range) | 0.6905 | 85.1% | — | 0.8196 | 78.7% | — |
+| test dates since July 2016, as they are, narrowest 80% | 0.6460 | 87.6% | 0.0785 | 0.8000 | 76.3% | 0.3295 |
+| test dates since July 2016, scaled by jumpiness, 10th to 90th percentile | 0.7056 | 79.5% | 1.0000 | 0.8808 | 74.8% | 1.0000 |
+| test dates since July 2016, scaled by jumpiness, narrowest 80% | 0.6691 | 84.2% | 0.6835 | 0.7442 | 83.8% | 0.4695 |
+| test dates since January 2013, as they are, 10th to 90th percentile | 0.8259 | 99.1% | 1.0000 | 0.9980 | 99.5% | 1.0000 |
+| test dates since January 2013, as they are, narrowest 80% | 0.8137 | 97.3% | 1.0000 | 0.9381 | 99.0% | 1.0000 |
+| test dates since January 2013, scaled by jumpiness, 10th to 90th percentile | 0.7506 | 93.5% | 1.0000 | 0.8120 | 97.7% | 0.9335 |
+| test dates since January 2013, scaled by jumpiness, narrowest 80% | 0.7150 | 90.7% | 1.0000 | 0.7700 | 98.5% | 0.7780 |
+| last four years, as they are, 10th to 90th percentile | 0.6329 | 86.2% | 0.0455 | 0.7140 | 84.6% | 0.0380 |
+| last four years, as they are, narrowest 80% | 0.6272 | 84.7% | 0.4280 | 0.6790 | 84.6% | 0.0630 |
+| last four years, scaled by jumpiness, 10th to 90th percentile | 0.6708 | 83.7% | 0.7670 | 0.7494 | 84.1% | 0.6765 |
+| last four years, scaled by jumpiness, narrowest 80% | 0.6692 | 78.1% | 0.7955 | 0.7351 | 80.5% | 0.6255 |
+| 13th version: upper end from the last four years, lower end the lower of two 10th percentiles | 0.6320 | 86.5% | — | 0.7139 | 84.8% | — |
+
+- **What changed:** the range at 6 months and 1 year, and a 50% range at 1 week, 1 month, 3 months and 6 months. No middle changed. From the 2026-12-19 close, 6 months was $55,663 to $186,303 and is now $55,614 to $118,517; 1 year was $90,410 to $378,527 and is now $90,001 to $201,909.
+- **When:** after the first results, on the same price history, because the first ranges were too wide to be useful. The twelve versions and the rule for replacing the first range were written down before those twelve were scored (range_test.py).
+- **The rule:** err = actual − forecast (log10) at the weekly test dates. Upper end = Q_0.9 of the errors from test dates in the last 1,461 days. Lower end = the lower of two values: Q_0.1 of those same errors, and Q_0.1 of the errors from test dates since 2016-07-10. Range = middle + [lower end, upper end]. A past test uses only errors finished by its date and needs 52 or more in each pool.
+- **The twelve versions:** three sets of past errors × two sizes × two shapes, in the table, on 443 weekly tests at 6 months and 389 at 1 year. Score = the mean 80% interval score, lower is better. Scaled by jumpiness = each error divided by the average daily swing of the year before its test date, times today’s. p = the luck test of challenge_gate.py with all twelve versions in the pool. To replace the first range, a version needed a lower score, a lower score on the later half too, a held share of 75% to 85%, and p below 0.05.
+- **What passed:** at 1 year, one version: the last four years of errors, as they are, 10th to 90th percentile (0.7140 against 0.8196, held 84.6%, 59 misses below and 1 above, p 0.0380). At 6 months, none: the same version scored 0.6329 against 0.6905 with p 0.0455, but it held in 86.2%, above the written limit of 85%.
+- **The 13th version:** the rule in use came from an independent review, after the twelve were scored. It keeps the lower end from rising when the last four years were kind. At 1 year it scored 0.7139 and held in 84.8% of 389 tests; at 6 months 0.6320 and 86.5% of 443. It wasn’t in the luck test, so it has no p of its own.
+- **6 months missed the written limit:** the range held in 86.5% of its tests (37 misses below, 23 above), over the 85% limit. It is used anyway because it held more often than the 80% it is built for. Its label is “Likely range”, by the page’s own 75% to 85% rule.
+- **What could be wrong at 1 year:** 58 of the 59 misses were prices below the range. The 156 test dates in the last four years cover only 3.0 separate years. Today’s range (high ÷ low ×2.24) is slightly narrower than the narrowest one tested (×2.29). In the tests started in 2021 it held in only 27% of 52. The p of 0.038 clears 0.05, not the 0.0083 that CHALLENGE-RULES.md asks of a challenger.
+- **Seven start days (report only):** the weekly tests started on each of the seven days. 6 months: the score changed by −0.059 to −0.074 and the range held in 84.6% to 86.5%. 1 year: the score changed by −0.106 to −0.122 and the range held in 82.8% to 86.6%.
+- **Other window lengths (report only):** 10th to 90th percentile of the errors from the last 2, 3, 4, 5 and 6 years. 6 months: 2 years 0.7566 (held 70.0%), 3 years 0.7104 (held 80.4%), 4 years 0.6329 (held 86.2%), 5 years 0.7034 (held 86.9%), 6 years 0.7352 (held 89.4%). 1 year: 2 years 1.0460 (held 44.7%), 3 years 0.7296 (held 68.6%), 4 years 0.7140 (held 84.6%), 5 years 0.7804 (held 85.1%), 6 years 0.7733 (held 92.8%). Four years scored best at both lengths.
+- **The 50% range:** Q_0.25 and Q_0.75 in place of Q_0.1 and Q_0.9, from the same past errors (at 6 months and 1 year, the last four years). Share of tests it held: 1 day 39.6%, 1 week 51.3%, 1 month 49.7%, 3 months 46.7%, 6 months 53.5%, 1 year 65.0%. One rule decides: the page shows it where that share is 45% to 55%, so not at 1 day and 1 year.
+- **2 years and longer:** no tighter range and no 50% range. At 2 and 3 years the first range’s rule held in only 48% of 307 and 26% of 203 tests, so a narrower range at 5, 10 or 20 years would not be true.
+- **A detail for rebuilders:** in these two scripts 0.1 is computed as (1 − 0.8) ÷ 2, which a computer stores as 0.09999999999999998. Where N − 1 is a multiple of 10 it picks the error one place lower. With an exact 0.1 the 6-month score of the 13th version is 0.6321 instead of 0.6320; the tests held and today's ranges are the same.
+
+The 50% range from the last close:
+
+| length | 50% range | held (weekly tests) | ended below | ended above | on the page |
+|---|---|---|---|---|---|
+| 1 day | $46,287 – $48,143 | 39.6% of 545 | 165 | 164 | no |
+| 1 week | $44,471 – $50,926 | 51.3% of 544 | 122 | 143 | yes |
+| 1 month | $43,462 – $54,770 | 49.7% of 541 | 140 | 132 | yes |
+| 3 months | $40,889 – $64,189 | 46.7% of 533 | 145 | 139 | yes |
+| 6 months | $65,126 – $104,223 | 53.5% of 443 | 103 | 103 | yes |
+| 1 year | $114,180 – $161,359 | 65.0% of 389 | 90 | 46 | no |
+
 ### Today's gap to the trend vs the tested gaps
 
 Gap = log10 price minus the trend fitted on data up to that day (block clock for the B- methods, calendar for PULL-VOL), at every
@@ -294,12 +536,102 @@ test date of the period the method was picked on. The page warns when today's ga
 
 ### Recent record, 6 months and 1 year
 
-The last 12 finished weekly tests on the picking period, each against the range built only from the errors finished before it.
+The last 12 finished weekly tests on the picking period, each against the range built only from the errors finished before it (the range used since 2026-12-21).
 
 | length | tests started | range held | missed below | missed above | forecast above the outcome |
 |---|---|---|---|---|---|
 | 6 months | 2026-04-05 to 2026-06-21 | 9 of 12 | 3 | 0 | 7 of 12 |
-| 1 year | 2025-09-28 to 2025-12-14 | 10 of 12 | 2 | 0 | 7 of 12 |
+| 1 year | 2025-09-28 to 2025-12-14 | 11 of 12 | 1 | 0 | 7 of 12 |
+
+### 20 years (untested; `PREREG-20y-2026-12-21.md`, `y20.py`)
+
+B-LINE extended to 7,305 days from the last close: $7,074,770 on 2046-12-19; range $2,181,872 – $18,280,082 (× 10^-0.5109 to × 10^+0.4123: the lowest 10th and highest 90th percentile of the errors in the four sets below). Matched middle $6,336,018 (ran high 58%); at the trend line all bitcoin = 4.95 × above-ground gold at today's value.
+
+| set | pairs | test dates | lengths (days) | started | outcomes | separate stretches | ran high | its own range |
+|---|---|---|---|---|---|---|---|---|
+| S_10 (sets the low end) | 207 | 207 | 3652 | 2013-01-06 to 2016-12-18 | 2023-01-06 to 2026-12-18 | 1.39 | 81% | $2,181,872 – $8,369,489 |
+| S_dx | 664 | 310 | 1095, 1461, 1826, 2557, 3652 | 2013-01-06 to 2018-12-09 | 2016-01-06 to 2026-12-18 | 1.99 | 55% | $3,091,376 – $14,085,051 |
+| S_e (sets the high end) | 738 | 363 | 730, 1095, 1461, 1826, 2557 | 2013-01-06 to 2019-12-15 | 2015-01-06 to 2026-12-15 | 2.79 | 55% | $2,607,303 – $18,280,082 |
+| S_r | 513 | 300 | 1095, 1461, 1826, 2557, 3652 | 2013-01-06 to 2018-09-30 | 2016-01-06 to 2026-12-18 | 2.79 | 58% | $2,417,457 – $14,125,201 |
+
+### Could chance produce these leads? (`random_price_test.py`, report only)
+
+2,000 simulated prices keep bitcoin's own fading growth (the block-clock line fitted to all the data) and the real size of every daily move around that line. A fair coin flips the direction of each 30-day block of moves, so drops and rallies last, nothing pulls the price back to the line, and the four-year cycle is gone. Each one goes through the page's own weekly tests. p = the share of simulated prices that give a lead at least as large as the real one. Lead = the comparison's typical miss minus the method's, in log10.
+
+| | 6 months | 1 year | 5 years | 10 years |
+|---|---|---|---|---|
+| weekly tests | 520 | 493 | 285 | 207 |
+| typical miss, the page's method | ×1.314 | ×1.358 | ×1.399 | ×1.488 |
+| price stays put | ×1.482 | ×1.874 | ×7.340 | ×201.836 |
+| steady growth, no pull | ×1.456 | ×1.727 | ×2.176 | ×2.092 |
+| p against price stays put | 0.0195 | 0.0240 | 0.2295 | 0.1785 |
+| p against steady growth | 0.0015 | 0.0010 | 0.0825 | 0.1455 |
+| p against price stays put, best of 8 | 0.0385 | 0.0515 | — | — |
+| p against steady growth, best of 8 | 0.0040 | 0.0035 | — | — |
+
+Steady growth = the line's own growth added to the price on the test date. Best of 8 = each simulated price also picks its best of 8 methods: the calendar and block-clock versions of the line, the pull, the echo and their average. Six of those 8 are among the nine candidates the page's own pick chose from. The best-of-8 comparison was added after the first run.
+
+- At 6 months and 1 year the lead over steady growth is hard to get by chance (0.0040 and 0.0035 with the best-of-8 pick). Against "price stays put" it is 0.0385 and 0.0515.
+- At 5 and 10 years a price with no pull at all gives leads this big fairly often (p 0.0825 and 0.1455 against steady growth, 0.2295 and 0.1785 against "price stays put"), so those records don't show a pull back to the line.
+- The test is weak: when a real pull with a one-year half-life was built in, it saw it at most 9% of the time. So a high p isn't evidence against a pull.
+- A good fit alone proves little. A straight line in log time fits these random prices almost as well (R² median 0.934, 5th to 95th percentile 0.683 to 0.981) as the real one (0.965).
+
+### Growth that levels off (`growth_curves.py`, report only)
+
+QFILABS, ["A good fit is not a law"](https://qfilabs.ai/research/a-good-fit-is-not-a-law) (December 2026), shows that a Gompertz and a logistic curve, whose growth levels off, fit the past almost as well as a power law. Both were refitted at every weekly test date on the prices known then.
+
+| curve | length | tests | typical miss | the page's method | difference in log10 [90% interval] | tests too low |
+|---|---|---|---|---|---|---|
+| Gompertz | 1 year | 493 | ×1.709 | ×1.358 | +0.0998 [+0.0312, +0.2186] | 82% |
+| Gompertz | 5 years | 285 | ×4.795 | ×1.399 | +0.5350 (no usable interval) | 99% |
+| Gompertz | 10 years | 207 | ×78.008 | ×1.488 | +1.7196 (no usable interval) | 73% |
+| Logistic | 1 year | 493 | ×1.714 | ×1.358 | +0.1010 [+0.0307, +0.2224] | 82% |
+| Logistic | 5 years | 285 | ×4.851 | ×1.399 | +0.5400 (no usable interval) | 99% |
+| Logistic | 10 years | 207 | ×89.962 | ×1.488 | +1.7815 (no usable interval) | 73% |
+| Metcalfe | 1 year | 341 | ×20.191 | ×1.315 | +1.1862 [+0.9720, +1.4946] | 100% |
+| Metcalfe | 5 years | 133 | ×44.471 | ×1.396 | +1.5032 (no usable interval) | 100% |
+
+At 5 and 10 years the tests cover under two separate stretches, too few for a bootstrap interval.
+
+- Refitted on the data through 2026-12-19, the curves level off at about $181,000 (Gompertz) and $174,000 (logistic). They give about $176,000 and $170,000 in 20 years, against $7,074,770 on the page's 20-year trend line. The fits are loosely pinned: an independent refit of the Gompertz curve levelled off between $184,000 and $193,000.
+- They forecast far too low in past tests. They remain the clearest way the 5-, 10- and 20-year figures could be far too high.
+- Metcalfe row: `zoo/untestable.json` says the Metcalfe part of Wheatley, Sornette and others is "not stated". It is stated: ln(market cap) = 1.51 + 1.69 ln(active addresses) ([paper](https://doi.org/10.1098/rsos.180538)). Scored on test dates after its publication (2019-06-05), with addresses held flat, its typical miss is ×20.191 at 1 year and ×44.471 at 5 years.
+- All three were scored here after the first run. The Gompertz curve and this Metcalfe formula aren't among the 52 scored or the 125 listed on the page; the paper behind the formula is listed as untestable (LPPLS_SORNETTE). The logistic curve is the formula the first run scored as LOGGROWTH_GENERIC, fitted here with other fitting steps, so its figures differ a little.
+
+### The 100-week average cycle map (`ema100_test.py`, report only)
+
+PlanC's [cycle map](https://x.com/TheRealPlanC/status/2135139616042709447) (December 21, 2026) tracks cycle lows with a 100-week exponential average, a line 50% below it and a progress gauge. It states no price forecast. So the average was tested as an anchor and as a signal, and the gauge as a signal, with the rules this project uses for every average and indicator. The rules were written before scoring, but not registered here first. It isn't among the 52 scored or the 125 listed on the page.
+
+| length | tests | the page's method | average as anchor | average as signal | gauge as signal (tests; the page's method on them) |
+|---|---|---|---|---|---|
+| 1 day | 545 | 0.0587 | 0.3323 (clearly worse) | 0.0587 (lower) | 0.0569 (lower; 393; 0.0571) |
+| 1 week | 544 | 0.1480 | 0.3662 (clearly worse) | 0.1510 (tied) | 0.1361 (tied; 391; 0.1349) |
+| 1 month | 541 | 0.3408 | 0.5175 (clearly worse) | 0.3965 (clearly worse) | 0.3535 (clearly worse; 381; 0.2984) |
+| 3 months | 533 | 0.6230 | 0.8996 (clearly worse) | 0.7870 (clearly worse) | 0.7671 (clearly worse; 356; 0.5299) |
+| 6 months | 520 | ×1.31 | ×1.72 (clearly worse) | ×1.33 (tied) | ×1.29 (tied; 371; ×1.27) |
+| 1 year | 493 | ×1.36 | ×2.49 (clearly worse) | ×1.39 (tied) | ×1.35 (tied; 318; ×1.32) |
+
+1 day to 3 months: 80% interval score. 6 months and 1 year: typical miss. Lower is better.
+
+- As an anchor it did clearly worse at every length. From 1 week on, no version scored lower than the page's method. At 1 day the signal versions scored lower by less than 0.0003, and every interval includes zero.
+- The rebuild matches 14 averages printed in the source's video to within 0.1%, and its depth at all four lows (51.9%, 44.9%, 48.3% and 44.5% below).
+- 100 weeks isn't special. Of 90 exponential averages from 30 to 208 weeks, it ranks 14th for the steadiest depth, and every length from 82 to 150 weeks is within one point of the best. Four lows can't separate them.
+- The gauge in the source uses the average length of all three finished cycles, also on dates when they hadn't finished. The version scored here uses only cycles finished by each date.
+- On 2026-12-19 the average was $76,100, the line 50% below it $38,000, and the price 38% below the average.
+
+### How long past bear markets stayed below the realized price (report only; `build_params.py` rule 12)
+
+Realized price = PriceUSD ÷ CapMVRVCur. Below-days less than 365 days apart are one episode; a bear = a finished episode with at least 30 below-days. Price multiples run from each bear's 16th below-day (today's count), 90, 180, 365 days later.
+
+| bear | first day below | last day below | days below | lowest price ÷ realized price (date) | days to that low | ×price +90 d | ×price +180 d | ×price +365 d | longest gap inside |
+|---|---|---|---|---|---|---|---|---|---|
+| 2011–12 | 2011-09-09 | 2012-04-08 | 152 | 0.387 (2011-10-19) | 40 | ×0.74 | ×0.88 | ×2.27 | 42 d (then 38 days from 2012-02-14) |
+| 2014–15 | 2014-10-04 | 2015-10-22 | 304 | 0.564 (2015-01-14) | 102 | ×0.77 | ×0.77 | ×1.43 | 43 d (then 294 days from 2014-12-17) |
+| 2018–20 | 2018-11-19 | 2020-03-18 | 140 | 0.690 (2018-12-15) | 26 | ×0.95 | ×2.25 | ×1.85 | 346 d (then 6 days from 2020-03-12) |
+| 2022–23 | 2022-06-13 | 2023-01-12 | 179 | 0.754 (2022-11-09) | 149 | ×0.95 | ×0.83 | ×1.49 | 24 d (then 142 days from 2022-08-19) |
+| now (data end 2026-12-19) | 2026-12-04 | 2026-12-19 | 16 so far | 0.827 (2026-12-05) | — | — | — | — | price ÷ realized price on 2026-12-19: 0.946 |
+
+Shorter finished episodes (under the bear minimum): none.
 
 <!-- tables:end -->
 

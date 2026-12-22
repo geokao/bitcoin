@@ -13,8 +13,43 @@
   var TIP = 'https://mempool.space/api/blocks/tip/height';
   var HZ = [{ d: 1, label: '1 day', hist: 90 }, { d: 7, label: '1 week', hist: 90 }, { d: 30, label: '1 month', hist: 365 },
     { d: 90, label: '3 months', hist: 365 }, { d: 180, label: '6 months', hist: 1096 }, { d: 365, label: '1 year', hist: 1096 },
-    { d: 1826, label: '5 years', hist: 2192 }, { d: 3652, label: '10 years', hist: 2922 }];
-  var LEAD = 1826;                    // from 5 years on, the card leads with the range and the chart shows the trend line
+    { d: 1826, label: '5 years', hist: 2192 }, { d: 3652, label: '10 years', hist: 2922 }, { d: 7305, label: '20 years', hist: 4383 }];
+  var LEAD = 1826;                    // from 5 years on, the card leads with the trend line's value and the chart shows the trend line
+  // where the method's middle is today's price (point NAIVE, read from params via RANGE_POINT), and at 1 week, the card leads with a range: the 50% range where
+  // build_params.py rule 18 stores one (entry.half), else the 80% range.
+  // The card and the short sections say little; every detail behind them is in the fold-out fine print (renderFull, renderRebuild)
+  var STAYS = 'The forecast is today’s price. The range comes from past price swings, sized to how jumpy the price has been lately.';
+  var FADES = 'The forecast is today’s price. The ranges come from past price swings, sized to how jumpy the price has been lately and over the past year.';
+  var KEPT = 'This page’s method stays, by the rule set before the tests.';
+  // true only while DVOL is the one counted rival that scored lower and its interval includes zero (renderZoo checks it)
+  var KEPT_DVOL = 'Its lead is too small to call, and its data terms don’t allow a public page to use it.';
+  // true only while every counted rival that scored lower has an interval that includes zero (renderZoo checks it)
+  var KEPT_ONE = 'Its lead is too small to call.', KEPT_TWO = 'Both leads are too small to call.';
+  // the card and scorecard sentences that depend on the length, in one place (a method swap edits its row here).
+  // range: what the range is built from when the middle is today's price (fine print) · kept: after the rivals that scored lower (fine print) · plain: the card's own line
+  var LINES = {
+    1: { range: STAYS, kept: KEPT_TWO }, 7: { kept: KEPT_ONE }, 30: { range: FADES, kept: KEPT_DVOL }, 90: { range: FADES, kept: KEPT_DVOL }, 3652: { kept: KEPT },
+    7305: { plain: 'Bitcoin has no 20-year record to test this on yet, so this extends the 10-year forecast’s growth curve.' }
+  };
+  function line(h, k) { return (LINES[h] && LINES[h][k]) || ''; }
+  /* the card's method line, in plain words, per method (NAMES below has the longer wording, for the fine print) */
+  var BLOCKS = ' Time is counted in bitcoin blocks (about 144 a day), because bitcoin’s halvings are set by block count, not by the calendar.';
+  var CURVE = 'bitcoin’s long-run growth curve, whose yearly growth slows as bitcoin gets older.' + BLOCKS;
+  var LATELY = ' wider when the price has been jumpy lately and narrower when it has been calm.';
+  var METHOD = {
+    RW_VOL: function (z) { return 'the range comes from bitcoin’s past ' + moves(z) + '. It gets' + LATELY; },
+    PULL_VOL: function () { return 'the forecast moves today’s price part of the way back toward bitcoin’s long-run trend line, at the pace it has moved back before. The range gets' + LATELY; },
+    RW_TERM: function (z) { return 'the range comes from the last four years of ' + moves(z) + '. It gets wider when the price has been jumpy, lately and over the past year, and narrower when it has been calm.'; },
+    // gap_left (build_params.py rule 19): below zero, past gaps have on average ended on the other side of the curve after this long
+    B_ENS: function (z) {
+      var past = S.P.front.replay[String(z.d)].gap_left < 0;
+      return 'the average of two forecasts. One ' + (past ? 'expects today’s gap from bitcoin’s long-run growth curve to close within ' + (z.d === 365 ? 'a year' : z.label) + ', as past gaps have on average.'
+        : 'moves today’s price back toward bitcoin’s long-run growth curve, at the pace it has moved back before.') + ' The other replays the last four years, with milder swings.' + BLOCKS;
+    },
+    B_LINE: function () { return CURVE; }
+  };
+  function moves(z) { return (z.d === 1 ? 'one-day' : unit(z)) + ' moves'; }
+  function methodText(m, z) { return METHOD[m] ? METHOD[m](z) : NAMES[m].charAt(0).toLowerCase() + NAMES[m].slice(1); }
   var NAMES = {
     NAIVE: 'Price stays put: today’s price is the forecast.',
     CYCLE_REPEAT: 'Cycle Repeat: the last four years of price moves, replayed from today.',
@@ -26,6 +61,7 @@
     B_PULL: 'Block-clock trend pull: the long-run growth curve with time counted in bitcoin blocks (about 144 a day) instead of calendar days, and today’s gap to it closing at the pace such gaps have closed before.',
     B_ENS: 'Block-clock pull and cycle echo, averaged: time is counted in bitcoin blocks (about 144 a day) instead of calendar days; today’s gap to that long-run curve closes at its past pace, blended with a replay of the last four years, scaled down as the swings of recent cycles have grown milder.',
     RW_VOL: 'Price stays put, with a range sized to how jumpy the price has been lately.',
+    RW_TERM: 'Price stays put, with a range built from the last four years of price swings. It is sized to recent jumpiness, fading toward the one-year average.',
     RW_PLAIN: 'Price stays put, with a range taken from all past moves over the same length of time.',
     ENS_VOL: 'Trend pull and cycle echo, averaged, with a range sized to how jumpy the price has been lately.',
     PULL_VOL: 'Trend pull: the long-run trend line, with today’s gap to it closing at the pace such gaps have closed before; the range is sized to how jumpy the price has been lately.'
@@ -33,11 +69,11 @@
   var ROWNAME = { NAIVE: 'Price stays put', CYCLE_REPEAT: 'Cycle Repeat (replay the last four years)', C_LINE: 'Long-run trend line',
     C_PULL: 'Trend pull', C_ENS: 'Trend pull and cycle echo', C_K75: 'Cautious trend line', B_LINE: 'Block-clock trend line',
     B_PULL: 'Block-clock trend pull', B_ENS: 'Block-clock pull and cycle echo', RW_VOL: 'Price stays put, range from recent jumpiness',
-    RW_PLAIN: 'Price stays put, range from all past moves', ENS_VOL: 'Trend pull and cycle echo, jumpiness range', PULL_VOL: 'Trend pull, jumpiness range' };
+    RW_TERM: 'Price stays put, range from recent and one-year jumpiness', RW_PLAIN: 'Price stays put, range from all past moves', ENS_VOL: 'Trend pull and cycle echo, jumpiness range', PULL_VOL: 'Trend pull, jumpiness range' };
   var ECHO = { C_ENS: 1, B_ENS: 1, ENS_VOL: 1 };                 // methods with a replay of the last four years in them
-  var TREND = { block: ['the block-clock trend line', 'Block-clock trend line'], calendar: ['the long-run trend line', 'Long-run trend line'] };
-  // the case box names the three published models it was tested against (power law = a long-run growth curve)
-  var CASE_NAME = { C_LINE: 'the power law (a long-run growth curve) on calendar time', B_LINE: 'the power law on block time', CYCLE_REPEAT: 'Bitbo’s Cycle Repeat' };
+  var TREND = { block: ['that growth curve', 'Long-run growth curve'], calendar: ['that trend line', 'Long-run trend line'] };      // [in the highlighted note, in the legend]
+  // rival models (build_params.py rule 13, from the model zoo's results): the three bins in plain words
+  var BIN = { 'clearly worse': 'clearly worse', tied: 'too close to call', lower: 'lower' };
   var FIRST_PRICE = '2010-07-18';
   var MSG = {
     price: 'Enter the average price you paid, in US dollars.',
@@ -63,6 +99,7 @@
   }
   function utcToday() { return new Date().toISOString().slice(0, 10); }
   function fmtDate(ms) { return new Date(ms).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }); }
+  function monthYear(d) { return new Date(F.parse(d)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }); }
   function whole(v) { return '$' + Math.round(v).toLocaleString('en-US'); }
   function money(v, sig) {
     if (v >= 1e6) return '$' + Number((v / 1e6).toPrecision(3)).toLocaleString('en-US') + ' million';
@@ -73,10 +110,27 @@
     if (v >= 1e3) return '$' + Number((v / 1e3).toPrecision(3)) + 'K';
     return '$' + Number(v.toPrecision(3));
   }
+  function big(v) {        // 3 significant figures in millions, billions or trillions; whole dollars below a million
+    var u = [[1e12, ' trillion'], [1e9, ' billion'], [1e6, ' million']].filter(function (x) { return v >= x[0]; })[0];
+    return u ? '$' + Number((v / u[0]).toPrecision(3)).toLocaleString('en-US') + u[1] : whole(v);
+  }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function and(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]; }
+  /* a paragraph of text and links: parts = strings or {a: text, href: url}; every link opens in a new tab */
+  function rich(id, parts) {
+    var x = $(id); x.textContent = '';
+    parts.forEach(function (p) {
+      if (typeof p === 'string') { x.appendChild(document.createTextNode(p)); return; }
+      var a = document.createElement('a'); a.href = p.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p.a; x.appendChild(a);
+    });
+    x.hidden = !parts.length;
+  }
   function pct(v) { return Math.round(v * 100) + '%'; }
   function p1(x) { return Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'; }
   function pc1(v) { var x = Math.round(v * 1000) / 10; return (x < 0 ? '−' : '') + p1(x); }                       // 12.3%, −4.5%
   function pcs(v) { var x = Math.round(v * 1000) / 10; return (x > 0 ? '+' : x < 0 ? '−' : '') + p1(x); }      // +12.3%, −4.5%, 0.0%
+  function vs(v) { var x = Math.round(Math.abs(v) * 1000) / 10; return x ? p1(x) + (v < 0 ? ' below' : ' above') : '0%'; }      // 4.2% below, 4.9% above
+  function vsToday(lo, hi, base) { return vs(lo / base - 1) + ' to ' + vs(hi / base - 1) + ' today’s price'; }
   function yearly(end, start, days) { return Math.pow(end / start, 365.25 / days) - 1; }   // compound growth per year
   function unit(z) { return z.label.replace(/s$/, '').replace(' ', '-'); }
   /* fewest decimals (lo..hi) at which values that differ never print the same */
@@ -107,19 +161,27 @@
       S.rows = rows; S.histSrc = 'Coin Metrics'; S.histAt = utcToday();
     });
   }
+  /* the live price is dropped when its last success is over 10 minutes old or from an earlier UTC day; the forecast then follows
+     the no-live-price rule (last complete close, or none). Returns true when it dropped one. */
+  var SPOT_MAX = 10 * 60000;
+  function dropOldSpot() {
+    if (!S.spot || (Date.now() - S.spotAt.getTime() <= SPOT_MAX && S.spotAt.toISOString().slice(0, 10) === utcToday())) return false;
+    S.spot = null; S.spotSrc = ''; S.spotAt = null; return true;
+  }
   function refreshLive() {
     var spot = get(COINBASE, 'json', true).then(function (j) { return { v: Number(j.data.amount), src: 'Coinbase' }; })
       .catch(function () { return get(KRAKEN, 'json', true).then(function (j) { var k = Object.keys(j.result)[0]; return { v: Number(j.result[k].c[0]), src: 'Kraken' }; }); })
       .then(function (r) { if (r.v > 0) { S.spot = r.v; S.spotSrc = r.src; S.spotAt = new Date(); } }).catch(function () {});
     var tip = get(TIP, 'text', true).then(function (t) { var n = parseInt(t, 10); if (n > 0) { S.tip = n; S.tipSrc = 'mempool.space'; } })
       .catch(function () { S.tip = null; S.tipSrc = ''; });
-    return Promise.all([spot, tip]);
+    return Promise.all([spot, tip]).then(dropOldSpot);
   }
 
   /* ---------- maths ---------- */
   /* No forecast unless it can start from today: history must end at most 3 days ago (the today rule), and without the live
      price the last daily close must be yesterday's. S.why says which condition failed. */
   function recompute() {
+    dropOldSpot();                      // also between refreshes: a click or a resize never draws from an old price
     var today = utcToday(), key = [S.rows ? S.rows.length : 0, S.histAt, S.spot, S.tip, today].join('|');
     if (key === S.key) return;
     S.key = key; S.calc = null; S.why = ''; S.lastDay = null;
@@ -134,8 +196,10 @@
   }
   function specFor(h) {
     var k = String(h), P = S.P, n = P.nearterm && P.nearterm.horizons && P.nearterm.horizons[k], l = P.long && P.long.horizons && P.long.horizons[k];
-    if (n) return { entry: n, lam: P.nearterm.ewma_lambda, spec: { model: n.model, band: n.q ? { type: n.q_kind === 'return' ? 'return' : 'z', q: n.q } : null } };
-    if (l) return { entry: l, lam: null, spec: { model: l.model, band: l.band_log10 ? { type: 'error', log10: l.band_log10 } : null } };
+    if (n) return { entry: n, lam: P.nearterm.ewma_lambda, spec: { model: n.model, band: n.q ? { type: n.q_kind === 'term' ? 'term' : n.q_kind === 'return' ? 'return' : 'z', q: n.q, slow: P.nearterm.term.slow, half: n.half && n.half.q } : null } };
+    if (l) return { entry: l, lam: null, spec: { model: l.model, band: l.band_log10 ? { type: 'error', log10: l.band_log10, half: l.half && l.half.log10 } : null } };
+    var y = P.y20;                      // the untested 20-year row (build_params.py rule 11)
+    if (y && y.h === h) return { entry: y, lam: null, spec: { model: y.model, band: { type: 'error', log10: y.band_log10 } } };
     return null;
   }
   function pathFor(c, model, h) {
@@ -168,7 +232,7 @@
     } else { $('spot').textContent = '—'; $('spotmeta').textContent = 'the live price did not load'; }
   }
   function show(id, text) { $(id).textContent = text || ''; $(id).hidden = !text; }
-  function legend(lead, kind, lab) {
+  function legend(lead, kind, lab, half, stays) {
     var box = $('legend'); box.textContent = '';
     function item(cls, text, id) {
       var s = document.createElement('span'), i = document.createElement('i'), t = document.createElement('span');
@@ -176,19 +240,21 @@
     }
     item('p', 'Price');
     if (lead) { item('t', TREND[kind || 'block'][1]); item('d', 'Forecast'); item('w', lab, 'lgr'); }
-    else { item('f', 'Forecast'); item('r', lab, 'lgr'); }
+    else { item('f', stays ? 'Today’s price' : 'Forecast'); if (half) item('h', '50% range', 'lgh'); item('r', lab, 'lgr'); }
   }
+  /* the wide range's name inside a sentence: named where the card shows two ranges, plain “range” where it shows one */
+  function wide(e) { var lab = e.range_label || 'Likely range'; return !e.half ? 'range' : lab === '80% range' ? lab : lab.toLowerCase(); }
   function render() {
     [].forEach.call($('hz').children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.h === S.h)); });
-    recompute(); renderSpot(); $('err').hidden = true; S.last = null; show('growth', '');
+    recompute(); renderSpot(); $('err').hidden = true; S.last = null; ['growth', 'range2', 'mid'].forEach(function (id) { show(id, ''); });
     var z = HZ.filter(function (q) { return q.d === S.h; })[0], sp = specFor(S.h), C = S.calc, card = $('card');
     if (!sp) { $('fc').textContent = '—'; return; }
     if (!NAMES[sp.spec.model]) { showErr('Unknown method in the page settings: ' + sp.spec.model); return; }
     var e = sp.entry, pid = F.RANGE_POINT[sp.spec.model] || sp.spec.model, lead = S.h >= LEAD, lab = e.range_label || 'Likely range';
-    renderTable(sp, z, pid);
-    $('method').textContent = 'Method: ' + NAMES[sp.spec.model];
+    renderTests(sp, z); renderTable(sp, z, pid); renderFull(e, z, pid, null);
+    $('method').textContent = 'Method: ' + methodText(sp.spec.model, z);
     card.dataset.gap = ''; card.dataset.gapmin = e.gap_tested ? e.gap_tested.min.toFixed(4) : ''; card.dataset.gapmax = e.gap_tested ? e.gap_tested.max.toFixed(4) : '';
-    legend(lead, e.trend, lab);
+    legend(lead, e.trend, lab, e.half, pid === 'NAIVE');
     if (!C) { noForecast(); return; }
     var D = C.D, origin = F.dayAt(D, C.t), target = origin + S.h * DAY, f = F.forecast(C.c, sp.spec, S.h, sp.lam), sig = S.h <= 90 ? 4 : 3;
     $('when').textContent = 'In ' + z.label + ': ' + fmtDate(target) + ' (UTC)';
@@ -197,49 +263,531 @@
       $('fc').textContent = '—'; $('range').textContent = 'This method cannot reach that far from today.'; show('held', '');
     } else {
       var p = Math.pow(10, f.point), rng = f.lo === null ? '' : money(Math.pow(10, f.lo), sig) + ' to ' + money(Math.pow(10, f.hi), sig);
-      if (lead && rng) {
+      var r50 = f.lo50 === null ? '' : money(Math.pow(10, f.lo50), sig) + ' to ' + money(Math.pow(10, f.hi50), sig);
+      var held50 = r50 ? ' It held in ' + pct(e.half.held) + ' of past ' + unit(z) + ' tests.' : '', held80 = lab + ': ' + rng + '. It held in ' + pct(e.coverage) + ' of those tests.';
+      var base = Math.pow(10, D.y[C.t]), lo = f.lo === null ? null : Math.pow(10, f.lo), hi = f.hi === null ? null : Math.pow(10, f.hi);
+      if (r50 && S.h <= 90) {                       // 1 week to 3 months: the 50% range leads, then the 80% range
+        $('fc').textContent = r50; $('fc').className = 'price rng';
+        $('range').textContent = '50% range: ' + vsToday(Math.pow(10, f.lo50), Math.pow(10, f.hi50), base) + '.' + held50;
+        show('range2', held80);
+      } else if (pid === 'NAIVE' && rng) {          // 1 day: the 80% range leads
         $('fc').textContent = rng; $('fc').className = 'price rng';
-        $('range').textContent = lab + '. Middle forecast: ' + money(p, sig) + '.';
+        $('range').textContent = lab + ': ' + vsToday(lo, hi, base) + '.';
       } else {
         $('fc').textContent = pid === 'NAIVE' ? whole(p) : money(p, sig);
-        $('range').textContent = rng ? lab + ': ' + rng : 'No tested range for this length of time.';
+        if (lead) $('range').textContent = lab + ': ' + rng + (e.text ? '.' : ', based on how far off our test forecasts were.');
+        else if (r50) { $('range').textContent = '50% range: ' + r50 + '.' + held50; show('range2', held80); }
+        else $('range').textContent = rng ? lab + ': ' + rng : 'No tested range for this length of time.';
       }
-      show('held', heldText(e, z, f));
-      var base = Math.pow(10, D.y[C.t]), lo = f.lo === null ? null : Math.pow(10, f.lo), hi = f.hi === null ? null : Math.pow(10, f.hi);
-      show('growth', growthText(p, lo, hi, base));
-      S.last = { p: p, lo: lo, hi: hi, target: target, label: z.label, mid: pid === 'NAIVE' && !lead ? whole(p) : money(p, sig) };
+      show('held', !r50 && e.coverage_kind === 'measured' && rng ? 'This range held in ' + pct(e.coverage) + ' of past ' + unit(z) + ' tests.' : '');
+      show('mid', S.h > 90 ? '' : pid === 'NAIVE' ? whyText(S.h) : 'Middle forecast: ' + money(p, sig) + ', ' + (vs(p / base - 1) === '0%' ? 'level with' : vs(p / base - 1)) + ' today’s price.');
+      show('growth', S.h > 90 ? growthText(p, lo, hi, base, wide(e)) : '');
+      renderFull(e, z, pid, { p: p, lo: lo, hi: hi, base: base });
+      S.last = { p: p, lo: lo, hi: hi, target: target, label: z.label, wide: wide(e), stays: pid === 'NAIVE', mid: pid === 'NAIVE' && !lead ? whole(p) : money(p, sig) };
     }
-    show('recent', recentText(e));
+    show('recent', recentLine(e, wide(e)));
     if (e.trend) card.dataset.gap = F.trendGap(C.c, e.trend).toFixed(4);
     show('caveat', caveats(e, z, C));
-    show('plain', e.naive_unbeaten ? 'No method beat simply assuming today’s price by enough to pass the rule fixed before the tests; the useful part here is the range.' : '');
+    show('plain', [line(S.h, 'plain'), goldText(e, f)].filter(Boolean).join(' '));
+    show('others', S.h === (S.P.y20 && S.P.y20.h) ? othersLine() : '');
     var notes = [];
     if (!C.w.provisional && !S.spot) notes.push('The live price did not load, so this forecast starts from the last daily close.');
-    if (ECHO[sp.spec.model]) notes.push('Part of this method replays the last four years, so the forecast can shift a little from one day to the next.');
+    if (ECHO[sp.spec.model]) notes.push('Part of this method replays the last four years, so the forecast updates each day as those four years roll forward.');
     show('note', notes.join(' '));
-    $('hist').textContent = 'Price history: complete days through ' + fmtDate(F.dayAt(D, C.tc)) + ' (UTC), from ' + S.histSrc + '. ' +
-      (C.w.provisional ? 'Today’s live price stands in for today’s close until that close is published. ' : '') + chosenText();
+    $('hist').textContent = 'Prices are daily closes from ' + S.histSrc + ' through ' + fmtDate(F.dayAt(D, C.tc)) + (C.w.provisional ? ', plus today’s live price' : '') + '. ' + CHECKS;
     drawChart(C, sp, f, z, target, lead);
+  }
+  var CHECKS = 'The page checks the live price every minute and updates the forecast. All dates are UTC.';
+  /* 1 day, 1 month, 3 months: why the card gives a range around today's price (shares from build_params.py rule 19) */
+  function whyText(h) {
+    var U = S.P.front.updown, x = U.lengths[String(h)], up = Math.round(x.up * 100);
+    return 'Since ' + U.from.slice(0, 4) + ', bitcoin has been higher ' + (h === 1 ? 'a day' : h === 30 ? 'a month' : labelOf(h)) + ' later ' + up + '% of the time and lower ' + (100 - up) +
+      '%. In our tests, guessing the direction didn’t reliably improve the forecast, so this one is a range around today’s price.';
+  }
+  /* 20 years, on the card: the lowest and highest of the other models' values, and the growth curves among them (the full list is in the fine print) */
+  function othersLine() {
+    var Y = S.P.zoo && S.P.zoo.y2046;
+    if (!Y) return '';
+    var all = [].concat.apply([], Y.groups.map(function (g) { return g.usd; })), g = Y.groups.filter(function (x) { return x.key === 'trend'; })[0], v = g.usd;
+    return 'Other published models for ' + fmtDate(F.parse(Y.date)) + ' run from ' + big(Math.min.apply(null, all)) + ' to ' + big(Math.max.apply(null, all)) + '. The ' + v.length + ' ' + g.many + ' among them: ' + big(v[0]) + ' to ' + big(v[v.length - 1]) + '.';
   }
   /* 1 year and longer: yearly growth, (target / today's price)^(365.25 / days) - 1; shorter: the plain change (a yearly rate
      from a day or a month would mislead) */
-  function growthText(p, lo, hi, base) {
-    if (S.h >= 365) {
-      var g = function (v) { return pc1(yearly(v, base, S.h)); };
-      return 'Yearly growth from today’s price: ' + g(p) + ' a year' + (lo !== null ? ' (range: ' + g(lo) + ' to ' + g(hi) + ')' : '');
-    }
-    var c = function (v) { return pcs(v / base - 1); };
-    return 'Change from today’s price: ' + c(p) + (lo !== null ? ' (range ' + c(lo) + ' to ' + c(hi) + ')' : '');
+  /* 20 years: what other public models give for the same date, from the same close (report only; build_params.py rule 13) */
+  function othersText() {
+    var Y = S.P.zoo && S.P.zoo.y2046;
+    if (!Y) return '';
+    var gs = Y.groups.map(function (g) {
+      var v = g.usd, n = v.length, amt = n === 1 ? big(v[0]) : n === 2 ? big(v[0]) + ' and ' + big(v[1]) : big(v[0]) + ' to ' + big(v[n - 1]);
+      return (n === 1 ? g.one : n + ' ' + g.many) + ', ' + amt;
+    });
+    return 'Other public models, extended from the ' + fmtDate(F.parse(S.P.data_end)) + ' close to ' + fmtDate(F.parse(Y.date)) + ': ' + gs.join('; ') +
+      '. This page’s trend line from the same close: ' + money(Y.ours, 3) + '.';
   }
+  function growthText(p, lo, hi, base, name) {
+    if (S.h < 365) return changeText(p, lo, hi, base, name);
+    var g = function (v) { return pc1(yearly(v, base, S.h)); };
+    return 'Yearly growth from today’s price: ' + g(p) + ' a year' + (lo !== null ? ' (' + name + ': ' + g(lo) + ' to ' + g(hi) + ')' : '');
+  }
+  function changeText(p, lo, hi, base, name) {
+    var c = function (v) { return pcs(v / base - 1); };
+    return 'Change from today’s price: ' + c(p) + (lo !== null ? ' (' + name + ': ' + c(lo) + ' to ' + c(hi) + ')' : '');
+  }
+  /* a rival named on the page: ID, plain name, and, for a rival whose data starts later, the dates it was compared on */
+  function rival(x) { return x.id + ', ' + x.name + (x.own_dates ? ', on its dates from ' + x.start.slice(0, 4) + ' on' : ''); }
+  function rivals(lo) { return lo.length < 2 ? lo.map(rival).join('') : lo.slice(0, -1).map(rival).join('; ') + '; and ' + rival(lo[lo.length - 1]); }
+  function labelOf(h) { return HZ.filter(function (z) { return String(z.d) === String(h); })[0].label; }
   function renderCase() {
-    var c = S.P.case, ch = S.P.challenges, z = c && HZ.filter(function (q) { return q.d === c.h; })[0];
-    if (z && c.rivals && c.rivals.length && c.rivals.every(function (r) { return CASE_NAME[r.id] && r.miss > c.this.miss; })) {
-      var names = c.rivals.map(function (r) { return CASE_NAME[r.id] + ' (×' + r.miss.toFixed(2) + ')'; });
-      var list = names.length > 1 ? names.slice(0, -1).join(', ') + ', and ' + names[names.length - 1] : names[0];
-      show('casetext', 'At ' + z.label + ', this forecaster’s typical miss in ' + c.tests.toLocaleString('en-US') + ' weekly tests since ' + c.from.slice(0, 4) +
-        ' was ×' + c.this.miss.toFixed(2) + '. That’s smaller than all ' + c.rivals.length + ' published models tested the same way: ' + list + '.');
+    var c = S.P.case, ch = S.P.challenges, Z = S.P.zoo, hd = Z && c && Z.lengths[String(c.h)];
+    if (hd && hd.counted && hd.bins_all) {
+      var lab = labelOf(c.h), nl = hd.bins_all.lower;
+      var first = nl ? 'At ' + lab + ', ' + nl + ' of the ' + hd.scored + ' bitcoin price models and indicators we scored beat this page’s forecast.'
+        : 'At ' + lab + ', none of the ' + hd.scored + ' bitcoin price models and indicators we scored beat this page’s forecast.';
+      var second = hd.worse === hd.counted ? 'The ' + hd.counted + ' we rebuilt and matched to a figure their own source published all did clearly worse.'
+        : 'Of the ' + hd.counted + ' we rebuilt and matched to a figure their own source published, ' + hd.worse + ' did clearly worse.';
+      // the lengths whose method was updated: every row scored there against the new method
+      var ups = HZ.filter(function (q) { return S.P.update && S.P.update.lengths[String(q.d)]; }).map(function (q) { var L = Z.lengths[String(q.d)]; return [q.label, L.bins_all['clearly worse'], L.scored]; });
+      var same = ups.every(function (x) { return x[1] === ups[0][1] && x[2] === ups[0][2]; });
+      if (ups.length) second += ' At ' + (same ? and(ups.map(function (x) { return x[0]; })) + ', ' + ups[0][1] + ' of the ' + ups[0][2] + ' we scored did clearly worse.'
+        : ups.map(function (x, i) { return x[0] + ', ' + x[1] + ' of the ' + x[2] + (i ? '' : ' we scored') + ' did clearly worse'; }).join('; at ') + '.');
+      var u1 = lab.replace(' ', '-');
+      show('casetext', 'Our ' + u1 + ' forecast, backtested, has been more accurate than ' + S.P.front.counts[String(c.h)].better + ' other bitcoin price models and indicators we studied. Our ' +
+        and(ups.map(function (x) { return x[0].replace(' month', '-month').replace('months', 'month'); })) + ' forecasts are more accurate than ' + ups[0][1] + ' of the models we studied.');
+      rich('caselist', ['See ', { a: 'the full list and results', href: Z.results_url }, '.']);
+      show('fcase', first + ' ' + second + ' The ' + u1 + ' forecast’s typical miss: ×' + c.this.miss.toFixed(2) + '.');
+      rich('flist', [Z.listed + ' models listed: ', { a: 'the full list and results', href: Z.results_url }, ' · ', { a: 'why ' + Z.untestable + ' couldn’t be tested', href: Z.untestable_url }]);
     }
     if (ch && typeof ch.successful === 'number') show('casecount', 'Successful challenges so far: ' + ch.successful + ' (as of ' + fmtDate(F.parse(ch.as_of)) + ')');
+  }
+
+  /* ---------- realized-price table (build_params.py rule 12; report only, frozen to the data the choices used) ---------- */
+  var NUMW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+  function renderRealized() {
+    var R = S.P.realized;
+    if (!R || !R.bears || !R.bears.length) { $('rp').hidden = true; return; }
+    var T = R.today, end = fmtDate(F.parse(R.data_end)), n = T.days, ks = R.rule.after, tb = $('rptbl');
+    var d = function (x) { return x ? fmtDate(F.parse(x)) : '—'; }, two = function (v) { return typeof v === 'number' ? v.toFixed(2) : '—'; };
+    var since = function (a, b) { return Math.round((F.parse(b) - F.parse(a)) / DAY); };
+    var now = n ? 'Through ' + end + ', the price had been below it for ' + n + (n === 1 ? ' day' : ' days') + ', since ' + d(T.start) +
+      (T.last !== R.data_end ? ' (the last day below was ' + d(T.last) + ')' : '') + '.' : 'On ' + end + ', the price was above it.';
+    show('rpintro', 'The realized price is the average of what each bitcoin was worth when it was last sent. ' + now);
+    renderBears(R, n, end);
+    var heads = ['Bear', 'First day below', 'Last day below', 'Days below', 'Lowest price ÷ realized price', 'Days to that low']
+      .concat(ks.map(function (k) { return k + ' days later'; }));
+    tb.textContent = '';
+    var hr = tb.createTHead().insertRow(), body = tb.createTBody();
+    heads.forEach(function (h, i) { var x = document.createElement('th'); x.textContent = h; if (i >= 3) x.className = 'n'; hr.appendChild(x); });
+    function row(cells, me) {
+      var tr = body.insertRow(); if (me) tr.className = 'me';
+      cells.forEach(function (v, i) { var td = tr.insertCell(); td.textContent = v; td.dataset.l = heads[i]; if (i >= 3) td.className = 'n'; });
+    }
+    R.bears.forEach(function (b) {
+      row([b.name, d(b.first), d(b.last), String(b.days), two(b.low) + ' (' + d(b.low_date) + ')', String(b.to_low)]
+        .concat(ks.map(function (k) { var v = b.after[String(k)]; return typeof v === 'number' ? '×' + v.toFixed(2) : '—'; })));
+    });
+    if (n) row(['Now', d(T.start), T.last === R.data_end ? 'still below' : d(T.last), n + ' so far', two(T.low) + ' (' + d(T.low_date) + ')',
+      String(since(T.start, T.low_date))].concat(ks.map(function () { return '—'; })), true);
+    show('rpcols', n ? 'The ' + (NUMW[ks.length] || String(ks.length)).toLowerCase() + ' “days later” figures: each bear’s price ' + ks.slice(0, -1).join(', ') + ' and ' + ks[ks.length - 1] +
+      ' days after its ' + n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th') + ' day below (today’s count), as a multiple of the price that day; ×0.74 means 26% lower.' : '');
+    var notes = R.bears.filter(function (b) { return b.gap >= R.rule.note_gap; }).map(function (b) {
+      return b.name + ' includes ' + b.gap_then + ' days from ' + d(b.gap_from) + ', ' + b.gap + ' days after the previous day below; without them it had ' + (b.days - b.gap_then) + '.';
+    });
+    notes.push(R.short.length ? 'Shorter stretches below (under ' + R.rule.bear + ' days): ' + R.short.map(function (x) { return d(x.first) + ' (' + x.days + (x.days === 1 ? ' day' : ' days') + ')'; }).join('; ') + '.'
+      : 'No shorter stretch below it (under ' + R.rule.bear + ' days) happened outside these.');
+    show('rpnote', 'Counted on daily closes from Coin Metrics through ' + end + ': a day counts when the close is under the realized price; days below that are less than ' +
+      R.rule.gap + ' days apart form one stretch, and a bear is a stretch with at least ' + R.rule.bear + ' of them. ' + notes.join(' '));
+    renderHelp();
+  }
+  /* the short table on the page; the full one, with every date, is in the fine print. One year later = 365 days after the day matching today's count */
+  function renderBears(R, n, end) {
+    var off = function (v) { return pct(1 - v) + ' below'; }, y = R.bears.map(function (b) { return b.after['365']; }), W = S.P.front.rp_ways, words = function (k) { return NUMW[k] || String(k); };
+    grid('btbl', ['Bear market', 'Days below', 'Lowest point', 'One year later'], R.bears.map(function (b) {
+      var v = b.after['365']; return [b.name, String(b.days), off(b.low), typeof v === 'number' ? (v < 1 ? '−' : '+') + pct(Math.abs(v - 1)) : '—'];
+    }).concat(n ? [['Now', n + ' so far', off(R.today.low), '—']] : []));
+    if (n) $('btbl').tBodies[0].lastChild.className = 'me';
+    [].forEach.call($('btbl').rows, function (r) { [].forEach.call(r.cells, function (c, i) { if (i) c.className = 'n'; }); });
+    show('bnote', 'Lowest point is measured against the realized price.' + (n ? ' One year later counts from day ' + n + ' of each bear market, where this one stood on ' + end + '.' : '') +
+      (y.every(function (v) { return v > 1; }) ? ' Bitcoin was higher a year later in all ' + words(y.length).toLowerCase() + '.' : ''));
+    show('bhelp', 'We tested the realized price and MVRV (price ÷ realized price) in ' + W.n + ' ways. ' + 'None earned a place in this page’s forecasts.');
+  }
+  /* "Does it help forecast?": the MVRV and realized-price entries of the model zoo (shown only, never counted) and R2 (report only) */
+  function binsText(b) {        // {"1": "tied", "7": "clearly worse", ...} -> "too close to call at 1 day and 6 months, clearly worse at ..."
+    var hs = Object.keys(b).sort(function (x, y) { return x - y; }), by = {}, order = [];
+    hs.forEach(function (h) { var k = b[h]; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(labelOf(h)); });
+    var name = function (k) { return k === 'lower' ? 'lower than this page' : BIN[k]; };
+    if (order.length === 1) return name(order[0]) + ' at every length';
+    var big1 = order.filter(function (k) { return by[k].length === hs.length - 1; })[0];
+    if (big1) { var o = order.filter(function (k) { return k !== big1; })[0]; return name(big1) + ' at every length except ' + by[o][0] + ' (' + name(o) + ')'; }
+    return order.map(function (k) { return name(k) + ' at ' + and(by[k]); }).join('; ');
+  }
+  /* the 1-year line from the random-price test (build_params.py rule 16), in the fine print */
+  function chanceText() {
+    var C = S.P.chance;
+    return 'Checked against chance: we made ' + C.paths.toLocaleString('en-US') + ' random price histories with bitcoin’s growth and swings, but no pull back to trend and no four-year cycle. Of those, ' + C.card.count + ' gave a ' + labelOf(C.card.h).replace(' ', '-') + ' lead this large over steady growth from today’s price.';
+  }
+  function renderHelp() {
+    var Z = S.P.zoo;
+    if (!Z || !Z.mvrv || !Z.mvrv.length) { $('rphh').hidden = true; show('rphelp', ''); show('rpr2', ''); return; }
+    var hs = Object.keys(Z.mvrv[0].bins).sort(function (x, y) { return x - y; }), r = Z.r2, y1 = r.y1, k = Z.head;
+    var worse = Z.mvrv.every(function (g) { return Object.keys(g.bins).every(function (h) { return g.bins[h] !== 'lower'; }); });
+    $('rphh').hidden = false;
+    show('rphelp', (worse ? 'MVRV: no. ' : '') + 'MVRV is the price ÷ the realized price. On this page’s weekly tests, ' + labelOf(hs[0]) + ' to ' + labelOf(hs[hs.length - 1]) + ': ' +
+      Z.mvrv.map(function (g) { return g.label + ': ' + binsText(g.bins) + '.'; }).join(' '));
+    var lo = Object.keys(r.bins).filter(function (h) { return r.bins[h] === 'lower'; }).sort(function (x, y) { return x - y; }), at = function (l) { return and(l.map(labelOf)); };
+    var small = lo.filter(function (h) { return r.ci90[h][1] >= 0; }), clear = lo.filter(function (h) { return r.ci90[h][1] < 0; }), rest = [];
+    ['clearly worse', 'tied'].forEach(function (b) { var l = Object.keys(r.bins).filter(function (h) { return r.bins[h] === b; }).sort(function (x, y) { return x - y; }); if (l.length) rest.push(BIN[b] + ' at ' + at(l)); });
+    var said = [];
+    if (small.length) said.push('it scored lower than this page’s method at ' + at(small) + ' (lower is better), by too little to call');
+    if (clear.length) said.push('it scored clearly lower than this page’s method at ' + at(clear) + ' (lower is better)');
+    if (rest.length) said.push((lo.length ? 'It' : 'it') + ' was ' + and(rest));
+    show('rpr2', 'One rule of this project’s own works from days below the realized price: from today’s price, it applies the middle change seen that many days after past days below, with a range from the same changes. ' +
+      'On its ' + r.n[0] + ' to ' + r.n[1] + ' weekly test dates below the realized price, ' + said.join('. ') + '. ' + (r.active ? 'Today the price is below the realized price (MVRV ' + r.mvrv.toFixed(3) + '), so the rule applies: its ' + labelOf(k).replace(' ', '-') +
+      ' forecast from the ' + fmtDate(F.parse(r.origin)) + ' close is ' + whole(y1.point) + ' (range ' + whole(y1.low) + ' to ' + whole(y1.high) + '), shown for comparison and not this page’s method.'
+      : 'Today the price is above the realized price (MVRV ' + r.mvrv.toFixed(3) + '), so the rule does not apply.'));
+    var R1 = S.P.front.rp_ways.r1, k1 = Object.keys(R1).sort(function (x, y) { return x - y; }), pick = function (f) { return k1.filter(f); }, ns = k1.map(function (h) { return R1[h].n; }), eb = k1.map(function (h) { return R1[h].eff_blocks; });
+    var cl = pick(function (h) { return R1[h].bin === 'lower' && R1[h].ci90[1] < 0; }), sm = pick(function (h) { return R1[h].bin === 'lower' && R1[h].ci90[1] >= 0; }), ti = pick(function (h) { return R1[h].bin === 'tied'; }), wo = pick(function (h) { return R1[h].bin === 'clearly worse'; }), o1 = [];
+    if (cl.length) o1.push('clearly lower than this page’s method at ' + cl.map(function (h) { return labelOf(h) + ' (D ' + d4(R1[h].diff) + ', 90% interval ' + ci4(R1[h].ci90) + ', ' + R1[h].n + ' tests)'; }).join(', '));
+    if (sm.length) o1.push('lower by too little to call at ' + at(sm)); if (ti.length) o1.push('too close to call at ' + at(ti)); if (wo.length) o1.push('clearly worse at ' + at(wo));
+    show('fr1', 'A second rule of this project’s own, R1, keeps today’s price as the middle and takes its range from past days on the same side of the realized price. On its ' + Math.min.apply(null, ns) + ' to ' + Math.max.apply(null, ns) +
+      ' weekly test dates below the realized price it scored ' + o1.join('; ') + ' (lower is better). Those dates make ' + num(Math.min.apply(null, eb)) + ' to ' + num(Math.max.apply(null, eb)) +
+      ' separate blocks, too few to decide, and both rules were written after their outcomes were known, so neither ever counts. The ' + S.P.front.rp_ways.n + ' ways on the page: ' + S.P.front.rp_ways.ids.join(', ') + '.');
+  }
+
+  /* ---------- "Rebuild or improve this": the method lines come from params.json, so they cannot drift from what the page runs.
+     Every rule here was read from forecaster.js / core.py / test_planc_trend.py / test_horizons.py / y20.py / build_params.py. ---------- */
+  function full(v) { return (v < 0 ? '-' : '+') + String(Math.abs(v)); }            // full precision, ASCII sign (copyable)
+  function num(v) { return String(v); }
+  var DEFS = [
+    ['Calendar line (C)', 'T_t(i) = a + n·log10 D(i), with a and n from least squares of y_i on log10 D(i) over i = 0 … t; ahead: T_t(t + h) = a + n·log10(D(t) + h). Residuals e_i = y_i − T_t(i), i = 0 … t.'],
+    ['Block-clock line (B)', 'L_t(H) = a + b·log10 H, with a and b from least squares of y_i on log10 H_i over i = 0 … t; the height h days ahead = H_t + 144·h; ahead: L_t(H_t + 144·h). Residuals e_i = y_i − L_t(H_i), i = 0 … t.'],
+    ['Pull ratio', 'ρ_h = (Σ e_i·e_(i+h)) ÷ (Σ e_i²), both sums over the same i = 0 … t − h (i = 0 is 2010-07-18), so t − h + 1 pairs; ρ_h = 0 if the lower sum is 0. A C method uses the calendar residuals, a B method the block-clock ones. Pull = line ahead + e_t·ρ_h. The C-PULL and B-PULL methods are undefined when t − h + 1 < 365 pairs; the near-term ENS-VOL and PULL-VOL use the pull without that rule.'],
+    ['Replay start s', 's = 1 + the last day i ≤ t with H_i ≤ H_t − 210,000, i.e. the first day with H_s > H_t − 210,000 (strictly greater). On the 2026-12-19 data, s = 2023-01-07. Replay length R = t − s. Before 2014-01-06 a full 210,000-block replay does not exist, so no day i qualifies and the code starts the replay at the first price (s = 1, i.e. 2010-07-19, the first day with a daily change). That affects only the “Since 2013” column of the score tables.'],
+    ['Echo and k', 'echo = line ahead + e_t + k·(e_(s+h) − e_s), defined only for h ≤ R. Halving cycles are fixed calendar spans, each halving day starting the next one: [2010-07-18, 2012-11-28), [2012-11-28, 2016-07-09), [2016-07-09, 2020-05-11), [2020-05-11, 2024-04-20); a cycle is finished when its end day is at or before t. k = (largest minus smallest e_i over the days of the last finished cycle) ÷ (the same over the cycle before), then kept within 0.25 to 1; k = 1 with fewer than two finished cycles. e and k come from the same line as the method (calendar for C, block clock for B), fitted at t.'],
+    ['Average (ENS)', 'middle = (pull + echo) ÷ 2. No fallback: if the pull is undefined (fewer than 365 pairs) or h > R, the method is undefined and the page shows no forecast at that length. At today’s start neither binds (on 2026-12-19 there are 5,819 pairs at 6 months and R = 1,442 days).'],
+    ['Jumpiness σ', 'r_i = y_i − y_(i−1). Seed at i = 30 (2010-08-17): v_30 = (1/30)·Σ (r_i − r̄)² over i = 1 … 30, the population variance (divided by 30, mean r̄ removed). Then v_i = λ·v_(i−1) + (1 − λ)·r_i² for i ≥ 31, and σ_i = √v_i, taken at day c.'],
+    ['Jumpiness s (1 month and 3 months)', 's_i = √(h·w_i), w_i = slow_i + k·(σ_i² − slow_i), slow_i = the mean of r_j² over the 365 days j = i − 364 … i (mean not removed), k = (1 − λ^h) ÷ (h·(1 − λ)), λ = 0.94, σ_i as above; defined from i = 365, taken at day c. k is an assumption, not a forecast: the variance is taken to move from σ_i² toward slow_i by a factor of λ a day, the same constant that smooths σ_i.']
+  ];
+  function middleText(id) {
+    switch (id) {
+      case 'NAIVE': case 'RW_VOL': case 'RW_PLAIN': case 'RW_TERM': return 'middle = y_t (today’s price).';
+      case 'CYCLE_REPEAT': return 'middle = y_t + (y_(s+h) − y_s), defined for h ≤ R.';
+      case 'C_LINE': return 'middle = T_t(t + h).';
+      case 'C_PULL': return 'middle = the calendar pull, T_t(t + h) + e_t·ρ_h (365-pair rule applies).';
+      case 'PULL_VOL': return 'middle = the calendar pull, T_t(t + h) + e_t·ρ_h (no pair rule).';
+      case 'C_ENS': return 'middle = (calendar pull + calendar echo) ÷ 2 (365-pair rule applies).';
+      case 'ENS_VOL': return 'middle = (calendar pull + calendar echo) ÷ 2 (no pair rule).';
+      case 'C_K75': return 'middle = T_t(t) + 0.75·(T_t(t + h) − T_t(t)).';
+      case 'B_LINE': return 'middle = L_t(H_t + 144·h).';
+      case 'B_PULL': return 'middle = the block-clock pull, L_t(H_t + 144·h) + e_t·ρ_h (365-pair rule applies).';
+      case 'B_ENS': return 'middle = (block-clock pull + block-clock echo) ÷ 2 (365-pair rule applies; no fallback).';
+    }
+    return '';
+  }
+  function rangeText(e, P) {
+    var t = wideText(e, P), H = e.half;
+    if (!H) return t;
+    if (H.log10) return t + ' 50% range = [middle ' + full(H.log10[0]) + ', middle ' + full(H.log10[1]) + '] in log10 = Q_0.25 and Q_0.75 of the same errors from the last ' + P.ranges.window.toLocaleString('en-US') + ' days.';
+    return t + ' 50% range: the same with Q_0.25 = ' + full(H.q[0]) + ' and Q_0.75 = ' + full(H.q[1]) + ' in place of q10 and q90.';
+  }
+  function wideText(e, P) {
+    var N = P.nearterm, q10 = e.q && e.q[0], q90 = e.q && e.q[2];
+    if (e.q_kind === 'return') return 'range = [y_t + q10, y_t + q90] with q10 = ' + full(q10) + ', q90 = ' + full(q90) + ' = Q_0.1 and Q_0.9 of y_(u+h) − y_u over the N = ' +
+      e.q_n.toLocaleString('en-US') + ' days u from ' + N.pool_start + ' with u + h ≤ c.';
+    if (e.q_kind === 'term') {
+      var U = P.update.lengths, hh = Object.keys(U).filter(function (k) { return P.nearterm.horizons[k] === e; })[0];
+      return 'range = [y_t + s_c·q10, y_t + s_c·q90], s_c = the jumpiness s at day c, k = ' + num(U[hh].k) + ', q10 = ' + full(q10) + ', q90 = ' + full(q90) + ' = Q_0.1 and Q_0.9 of z_u = (y_(u+h) − y_u) ÷ s_u over the N = ' +
+        e.q_n.toLocaleString('en-US') + ' days u from max(' + N.pool_start + ', E − ' + N.term.cycle.toLocaleString('en-US') + ' days) to E − h, with E = ' + P.data_end + ' (kept until the next data refresh); fewer than 365 of them: no range.';
+    }
+    if (e.q_kind === 'z') {
+      var own = e.model === 'RW_VOL' ? 'y_u' : 'its own middle made at day u';
+      return 'range = [middle + σ_c·√h·q10, middle + σ_c·√h·q90], λ = ' + num(N.ewma_lambda) + ', q10 = ' + full(q10) + ', q90 = ' + full(q90) + ' = Q_0.1 and Q_0.9 of z_u = (y_(u+h) − ' +
+        own + ') ÷ (σ_u·√h) over the N = ' + e.q_n.toLocaleString('en-US') + ' days u from ' + N.pool_start + ' with u + h ≤ c.';
+    }
+    if (e.adopted_range) {
+      var L = P.ranges.lengths[Object.keys(P.ranges.lengths).filter(function (k) { return P.long.horizons[k] === e; })[0]];
+      return 'range = [middle ' + full(e.band_log10[0]) + ', middle ' + full(e.band_log10[1]) + '] in log10. With errors = actual − forecast: upper end = Q_0.9 of the ' + L.final.pool + ' finished weekly test dates in the last ' + P.ranges.window.toLocaleString('en-US') +
+        ' days before ' + P.data_end + '; lower end = the lower of their Q_0.1 and Q_0.1 of the ' + e.chosen_origins.toLocaleString('en-US') + ' weekly test dates since ' + e.chosen_on + '.';
+    }
+    return 'range = [middle ' + full(e.band_log10[0]) + ', middle ' + full(e.band_log10[1]) + '] in log10 = [middle − Q_0.9(err), middle − Q_0.1(err)]' +
+      (e.text ? ' (see 20 years below).' : ', err over the ' + e.chosen_origins.toLocaleString('en-US') + ' weekly test dates since ' + e.chosen_on + '.');
+  }
+  function testedText(e, near) {
+    if (e.text) return 'Untested: no 20-year outcome exists (see 20 years and Limits of the tests below).';
+    var held = e.coverage_kind === 'measured' ? 'the range held in ' + pct(e.coverage) + ' of ' + e.coverage_n.toLocaleString('en-US') + ' checks' : 'the share of tests the range held cannot be measured yet';
+    if (e.first_method) return 'Adopted ' + e.adopted + ', after the first results (see the update below); ' + held + ' (“' + e.range_label + '”).';
+    return near ? 'Picked on the mean interval score over ' + e.coverage_n.toLocaleString('en-US') + ' weekly tests since ' + e.chosen_on + '; ' + held + ' (“' + e.range_label + '”).'
+      : 'Picked on the median |log10 error| over ' + e.chosen_origins.toLocaleString('en-US') + ' weekly tests since ' + e.chosen_on + '; ' + held + ' (“' + e.range_label + '”).' + (e.adopted_range ? ' The range was adopted ' + e.adopted_range + ', after the first results (Tighter ranges below).' : '');
+  }
+  function items(id, list) {
+    var ul = $(id); ul.textContent = '';
+    list.forEach(function (x) {
+      var li = document.createElement('li');
+      if (Array.isArray(x)) { var b = document.createElement('strong'); b.textContent = x[0] + ': '; li.appendChild(b); li.appendChild(document.createTextNode(x[1])); }
+      else li.textContent = x;
+      ul.appendChild(li);
+    });
+    ul.hidden = !list.length;
+  }
+  /* the 20-year card's gold multiple, stated as a fact from the live trend line (k to two significant figures) */
+  function goldText(e, f) {
+    if (!e.text || f.point === null) return '';
+    var k = F.y20Slots(f.point, e).k, k2 = k < 100 ? Number(k.toPrecision(2)) : Math.round(k);
+    return 'At that price, all bitcoin would be worth ' + k2 + ' times today’s value of all the gold above ground.';
+  }
+  /* PREREG-20y section 6, verbatim: params.y20.text with its two slots filled from the given middle and multiple */
+  function y20Sentences(t, mid, k) {
+    var k1 = k < 10 ? Number(k.toPrecision(1)) : Math.round(k);
+    return ['label', 'range', 'bias', 'scale', 'failure'].map(function (key) {
+      return t[key].replace('{matched middle}', money(mid, 3)).replace('{k}', String(k1));
+    }).join(' ');
+  }
+  function overlapText(e, z) {
+    var s = e.stretches, k = Math.round(s), u = unit(z);
+    var amt = s < 0.5 ? 'less than half of one separate ' + u + ' stretch' : s < 1 ? 'less than one separate ' + u + ' stretch'
+      : 'only about ' + k + ' separate ' + u + (k === 1 ? ' stretch' : ' stretches');
+    return 'These past tests overlap: together they cover ' + amt + ' of history, so treat the scores as rough (separate stretches: ' + num(s) + ').';
+  }
+  /* "Limits of the tests": every caveat the card leaves out, per length, plus the ones that hold for several lengths */
+  function renderLimits(P) {
+    var out = [], Z = P.zoo, R = P.realized;
+    var y1 = P.long.horizons[String(P.case.h)].tails;
+    out.push(['Overlapping tests', 'weekly tests longer than a week overlap, so they say less than their number suggests: the ' + y1.n + ' tests at ' + labelOf(P.case.h) + ' cover about ' + Math.round(y1.separate) + ' separate years. Below, separate stretches of the checked tests = N × 7 ÷ h, never more than N.']);
+    HZ.forEach(function (z) {
+      var h = String(z.d), e = P.nearterm.horizons[h] || P.long.horizons[h], L = Z && Z.lengths[h], t = [];
+      if (!e) return;
+      var q = e.tails;
+      if (q) t.push('The price ended below the range in ' + q.below + ' of ' + q.n + ' tests (' + pc1(q.below / q.n) + ') and above it in ' + q.above + ' (' + pc1(q.above / q.n) + '). Those tests cover ' + num(Math.round(q.separate * 10) / 10) + ' separate stretches.');
+      if (e.half) t.push('The 50% range held in ' + pc1(e.half.held) + ' of ' + e.half.n + ' tests, with ' + e.half.below + ' below it and ' + e.half.above + ' above.');
+      if (e.coverage_kind === 'measured' && e.range_label !== '80% range')
+        t.push('This range held in ' + pct(e.coverage) + ' of past tests (' + e.coverage_n.toLocaleString('en-US') + ' tests), outside 75% to 85%, so the page calls it a likely range rather than an 80% range.');
+      if (e.coverage_kind !== 'measured') t.push('Too few past ' + unit(z) + ' outcomes to measure how often this range holds, so the page labels it “Range” rather than an 80% range.');
+      if (e.few_stretches) t.push(overlapText(e, z));
+      if (L && !L.decided) t.push('Too few separate stretches to decide the comparison with other public models: it is shown, never decided (PROTOCOL.md § 7.2), and this page gives only how many scored worse or lower.');
+      if (t.length) out.push([z.label, t.join(' ')]);
+    });
+    out.push(['What was known before', 'the selection rules were written down before the scoring runs they decide (2026-12-20), but not blind for 6 months and longer: earlier tests of the block-clock and calendar trend lines had already been seen. 1 day was added after the first 1-week to 3-month results, under the same rules. The 1-year result (' + '×' + P.selection.miss.toFixed(2) + ') was already known when that length’s rule was frozen. Its lead over the calendar version of the same method (' + P.selection.other.replace(/_/g, '-') + ', ×' + P.selection.other_miss.toFixed(2) + ') is ' + P.selection.lead.toFixed(4) + ' in log10, with a 90% interval of ' +
+      P.selection.ci90.map(function (v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(4); }).join(' to ') + ', which includes zero. The methods at 1 month and 3 months were chosen after the first results, on the same history.']);
+    if (P.y20) out.push(['20 years', 'untested: no 20-year forecast has ever been checked. The frozen spec’s own wording, with its range, bias, scale and failure sentences, is under 20 years below.']);
+    var tl = HZ.filter(function (z) { var e = P.nearterm.horizons[String(z.d)] || P.long.horizons[String(z.d)] || (P.y20 && P.y20.h === z.d ? P.y20 : null); return e && e.trend && e.gap_tested; });
+    out.push(['Trend lines', 'each method built on a trend line (' + and(tl.map(function (z) { return z.label; })) + ') carries the lowest and highest gap between the price and that line (log10 price − line) on the test dates behind it. When today’s gap lies outside them, the card says so, and this method has never been tested from there on those dates. The dates start in July 2016, or January 2013 at 10 and 20 years: on ' + P.deep_past.date + ' the price was ' + Math.round(100 * (1 - Math.pow(10, P.deep_past.gap))) + '% below the block-clock line.']);
+    if (R && R.bears) out.push(['Realized-price tables', (NUMW[R.bears.length] || String(R.bears.length)) + ' past bears are too few to forecast from: the tables are a record of what happened, not a forecast.']);
+    if (Z && Z.r2) out.push(['R2', 'its record rests on only ' + Z.r2.n[0] + ' to ' + Z.r2.n[1] + ' weekly test dates (about ' + Math.round(Z.r2.eff_blocks[0]) + ' to ' + Math.round(Z.r2.eff_blocks[1]) +
+      ' separate stretches: ' + num(Z.r2.eff_blocks[0]) + ' to ' + num(Z.r2.eff_blocks[1]) + ' test dates per block), too few to decide; and as a family R rule, written after its outcomes were known, it never counts.']);
+    items('rblim', out);
+  }
+  /* "Rival tests in full": what the case box and the per-length lines leave out (build_params.py rules 13 and 14) */
+  var WHY = { 'ours at this length': 'part of this page’s method at this length', 'A-fixed': 'fixed published coefficients (A-fixed)',
+    'family B': 'a public indicator run through this project’s correction rule (family B)', 'family R': 'this project’s own regime rule (family R)',
+    'unverified reimplementation (no check)': 'rebuilt, with no figure its source published to check it against',
+    'unverified reimplementation (check failed)': 'rebuilt, but it did not reproduce the figure its source published' };
+  function s3(v) { return (v < 0 ? '−' : '') + String(Number(Math.abs(v).toPrecision(3))); }          // 3 significant figures
+  function d4(v) { return (v > 0 ? '+' : '') + s3(v); }
+  function ci4(c) { return '[' + c.map(s3).join(', ') + ']'; }
+  function byWhy(list, fmt) {
+    var by = {}, order = [];
+    list.forEach(function (x) { if (!by[x.why]) { by[x.why] = []; order.push(x.why); } by[x.why].push(fmt(x)); });
+    return order.map(function (w) { return (WHY[w] || w) + ': ' + by[w].join(', '); }).join('; ');
+  }
+  function renderZooNotes(P) {
+    var Z = P.zoo; if (!Z) { items('rbzd', []); return; }
+    var one = function (h) { var L = Z.lengths[h]; return L.first ? Object.assign({}, L, L.first) : L; };      // the first run's view: 1 and 3 months against the first method
+    var c = P.case, k = String(Z.head), hd = Z.lengths[k], lab = labelOf(k), G = Z.gate, out = [];
+    var upd = HZ.filter(function (z) { return P.update.lengths[String(z.d)]; }), upl = and(upd.map(function (z) { return z.label; }));
+    var dec = HZ.filter(function (z) { var L = Z.lengths[String(z.d)]; return L && L.decided; }), und = HZ.filter(function (z) { var L = Z.lengths[String(z.d)]; return L && !L.decided; });
+    out.push(['Listed', Z.listed + ' models listed: ' + Z.registered + ' rebuilt and run here, and ' + Z.untestable + ' that could not be (untestable.json gives each one’s reason). At ' + lab + ', ' + hd.scored + ' of the ' + Z.registered +
+      ' give a forecast. The scored rows hold published models, public indicators run through this project’s correction rule (family B) and this project’s own regime rules (family R); only published models rebuilt and checked against a figure their source published, and the implied-volatility rule, count.']);
+    out.push(['At ' + lab, hd.scored + ' scored: ' + hd.bins_all['clearly worse'] + ' clearly worse, ' + hd.bins_all.tied + ' too close to call, ' + hd.bins_all.lower + ' lower. The ' + hd.counted + ' that count: ' + hd.worse + ' clearly worse, ' + hd.tied + ' too close to call. The ' +
+      hd.tied_all.length + ' too close to call do not count: ' + byWhy(hd.tied_all, function (x) { return x.id + (x.decidable ? '' : ' (also too few dates of its own to decide)'); }) + '.']);
+    out.push(['Scored lower, not counted', dec.concat(und).filter(function (z) { return Z.lengths[String(z.d)].lower_other.length; }).map(function (z) {
+      return z.label + ': ' + byWhy(Z.lengths[String(z.d)].lower_other, function (x) { return x.id + ' ' + d4(x.diff) + ' ' + ci4(x.ci90); });
+    }).join('. ') + '. Each figure is D = the rival’s score − this method’s, with its 90% interval; an interval entirely below zero is a lead that held in at least 95% of the bootstrap draws, with no allowance for how many rows were tested. At ' + upl + ' the comparison is with the method adopted on ' + P.update.date + '.']);
+    out.push(['Scored lower, counted', dec.concat(und).filter(function (z) { return Z.lengths[String(z.d)].lower.length; }).map(function (z) {
+      return z.label + ': ' + Z.lengths[String(z.d)].lower.map(function (x) { return x.id + ' ' + d4(x.diff) + ' ' + ci4(x.ci90) + ' on ' + x.n + ' tests from ' + x.start; }).join(', ');
+    }).join('. ') + '.']);
+    out.push(['The first run at ' + upl, 'compared the rivals with the first method (RW-VOL), used on this page until ' + P.update.date + '. Those results stand as published: ' + upd.map(function (z) {
+      var L = one(String(z.d)), b = L.bins_all, f = function (x) { return x.id + ' ' + d4(x.diff) + ' ' + ci4(x.ci90); };
+      return 'at ' + z.label + ', ' + L.scored + ' scored: ' + b['clearly worse'] + ' clearly worse, ' + b.tied + ' too close to call, ' + b.lower + ' lower. Counted: ' + L.lower.map(f).join(', ') + '. Not counted: ' + byWhy(L.lower_other, f);
+    }).join('. ') + '.']);
+    out.push(['Weekday starts, first run', weekdayText(Z, dec, one).trim()]);
+    var who = {}, order = [];
+    HZ.forEach(function (z) { var L = Z.lengths[String(z.d)]; if (L) L.lower.forEach(function (x) { if (!who[x.id]) { who[x.id] = []; order.push(x.id); } who[x.id].push(z.label); }); });
+    out.push(['The case box', 'PROTOCOL.md § 7.3 places a rival that scored lower in the case box. On 2026-12-21, at the owner’s request, the box covers ' + lab + ' and, since the update, ' + upl + ' (there: how many did clearly worse). At ' + lab + ', ' + (hd.bins_all.lower ? hd.bins_all.lower : 'none') +
+      ' scored lower; the counted rivals that scored lower elsewhere are named under “Past tests at this length, in full” and here: ' + and(order.map(function (id) { return id + ' at ' + and(who[id]); })) + '.']);
+    if (und.length) out.push([and(und.map(function (z) { return z.label; })), 'never decided, so this page gives only how many scored worse (D above zero) or lower (D below zero), without the bins: with ' +
+      und.map(function (z) { var L = Z.lengths[String(z.d)]; return num(L.eff_blocks) + ' test dates per block at ' + z.label; }).join(' and ') + ', the 90% intervals mean little (' +
+      und.map(function (z) { var L = Z.lengths[String(z.d)]; return L.zero_width + ' of the ' + L.counted + ' at ' + z.label + ' have zero width'; }).join('; ') + '). The bins are in RESULTS.md.']);
+    if (G) {
+      var gl = dec.map(function (z) { return [z, G.lengths[String(z.d)]]; }).filter(function (x) { return x[1]; });
+      var ps = gl.map(function (x) { return x[1].p_full; }), cant = gl.filter(function (x) { return x[1].lead_needed > x[1].shipped; }).map(function (x) { return x[0].label; });
+      var lowL = gl.filter(function (x) { return one(String(x[0].d)).lower.length; }), idsF = []; lowL.forEach(function (x) { one(String(x[0].d)).lower.forEach(function (r) { if (idsF.indexOf(r.id) < 0) idsF.push(r.id); }); });
+      var best = lowL.reduce(function (a, x) { return !a || x[1].stud < a[1].stud ? x : a; }, null);
+      var solo = idsF.filter(function (id) { return lowL.some(function (x) { return x[1].solo[id] !== undefined; }); }).map(function (id) { return id + ' ' + lowL.filter(function (x) { return x[1].solo[id] !== undefined; }).map(function (x) { return num(x[1].solo[id]) + ' at ' + x[0].label; }).join(', '); });
+      var self = []; gl.forEach(function (x) { x[1].c_self_2019.forEach(function (id) { if (self.indexOf(id) < 0) self.push(id); }); });
+      out.push(['How strict the first run’s bar was', 'every figure here is from the first run, against the first method at ' + upl + '. The reality check takes the largest lead over every counted rival, so far-worse rivals widen the luck draw and raise p: a check that is not studentized is diluted by weak candidates. Over all counted rivals, p was ' +
+        num(Math.min.apply(null, ps)) + ' to ' + num(Math.max.apply(null, ps)) + ' at ' + labelOf(dec[0].d) + ' to ' + labelOf(dec[dec.length - 1].d) + '. For p < 0.05, a rival scored on every test date needs a lead of at least ' +
+        gl.map(function (x) { return x[1].lead_needed.toFixed(4) + ' at ' + x[0].label; }).join(', ') + ' (the 95th percentile of the luck draws ÷ √n, numpy’s “higher” rule). This page’s own whole score is ' +
+        gl.map(function (x) { return x[1].shipped.toFixed(4) + ' at ' + x[0].label; }).join(', ') + ', and a perfect forecast scores 0, so at ' + and(cant) + ' no rival could pass, even a perfect one. The planted perfect forecast (ORACLE) that shows the bar can pass was scored beside ' +
+        and(G.planted_ids.filter(function (id) { return id !== 'ORACLE'; })) + ' only, never inside the real counted set. ' +
+        (self.length ? and(self) + (self.length === 1 ? ' has' : ' have') + ' no data before 2022, so the “same sign from 2019” check compares ' + (self.length === 1 ? 'it' : 'each') + ' with itself. ' : '') +
+        'Alone, the reality check gives ' + solo.join('; ') + '. A studentized version (each rival’s lead divided by the spread of its own bootstrap leads) gives p = ' + gl.map(function (x) { return num(x[1].stud) + ' at ' + x[0].label; }).join(', ') +
+        (best ? '; at ' + best[0].label + ' that is ' + num(best[1].stud) + ', or ' + num(Math.round(best[1].stud * dec.length * 1000) / 1000) + ' after a Bonferroni correction over all ' + dec.length + ' decided lengths' : '') +
+        '. Under that rule no rival replaced a method in the first run. This weakness was found after the scoring, by an independent review on 2026-12-21; gate_audit.py in the method folder recomputes every number here from the zoo’s own per-date losses. CHALLENGE-RULES.md replaced that bar the same day.']);
+    }
+    out.push(['A challenge', 'succeeds only when it meets all seven rules of CHALLENGE-RULES.md (listed above) at a decided length, ' + labelOf(dec[0].d) + ' to ' + labelOf(dec[dec.length - 1].d) +
+      '. The deciding p is the one challenge_gate.py prints for the model; the reality-check p that run.py prints belongs to the first run’s bar.']);
+    items('rbzd', out);
+  }
+  /* the leads whose sign or interval does not hold up (gate_audit.json weekday): stated for every length a rule-C rival scored lower */
+  function weekdayText(Z, dec, one) {
+    var G = Z.gate, by = {}, ids = [], flips = [], t = '';
+    if (!G) return '';
+    dec.forEach(function (z) { var w = G.lengths[String(z.d)] && G.lengths[String(z.d)].weekday; Object.keys(w || {}).forEach(function (id) {
+      var v = w[id], lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), L = one(String(z.d)).lower.filter(function (x) { return x.id === id; })[0];
+      if (!by[id]) { by[id] = []; ids.push(id); }
+      by[id].push(d4(lo) + ' to ' + d4(hi) + ' at ' + z.label);
+      if (hi > 0) flips.push('At ' + z.label + ' the sign of ' + id + '’s lead changes with the weekday' + (L && L.ci90[1] >= 0 ? ' and its 90% interval reaches zero' : '') + ', so that lower score is not an established lead.');
+    }); });
+    ids.forEach(function (id) { t += ' The weekly tests start on Sundays. Started on each of the other six weekdays, ' + id + '’s D is ' + by[id].join(', ') + '.'; });
+    return t + (flips.length ? ' ' + flips.join(' ') : '');
+  }
+  /* which matched set gives each end of the 20-year range (the union's max Q_0.9 and min Q_0.1 of err) */
+  var SETN = { S_e: 'reach set', S_dx: 'step set', S_r: 'ratio set', S_10: '10-year set' };
+  function ends20(Y, P) {
+    var ks = Object.keys(Y.sets), lo = ks.reduce(function (a, b) { return Y.sets[b].q90 > Y.sets[a].q90 ? b : a; }), hi = ks.reduce(function (a, b) { return Y.sets[b].q10 < Y.sets[a].q10 ? b : a; });
+    var st = P.long.horizons['3652'] && P.long.horizons['3652'].stretches;
+    return 'The low end, middle ' + full(Y.band_log10[0]) + ', is −Q_0.9 of the ' + SETN[lo] + '’s errors alone' + (lo === 'S_10' && st !== undefined ? ', the full 10-year record, included so that the range can’t be narrower than at 10 years. Those ' + Y.sets.S_10.n + ' ten-year forecasts cover ' + num(st) + ' separate 10-year stretches' : '') +
+      '; the high end, middle ' + full(Y.band_log10[1]) + ', is −Q_0.1 of the ' + SETN[hi] + '’s.';
+  }
+  /* "Update of December 21, 2026: 1 month and 3 months" (build_params.py rule 15; the rule itself is in the method lines) */
+  function renderUpdate(P) {
+    var U = P.update, T = P.nearterm.term, hs = HZ.filter(function (z) { return U.lengths[String(z.d)]; }), g = function (v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(4); };
+    var each = function (f) { return hs.map(function (z) { return z.label + ': ' + f(U.lengths[String(z.d)], P.nearterm.horizons[String(z.d)], z); }).join(' '); };
+    $('rbuph').textContent = 'Update of ' + new Date(F.parse(U.date)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) + ': ' + and(hs.map(function (z) { return z.label; }));
+    items('rbup', [
+      ['What changed', 'the method at these two lengths went from RW-VOL (the first method) to RW-TERM. The middle is today’s price in both. The other lengths did not change.'],
+      ['When it was chosen', 'after the first results and the rival tests, on the same price history. Reviewers found that RW-VOL’s range leaned high, because it used swings since 2011, and that it treated today’s jumpiness as if it lasted the whole length. The reviewer who wrote the RW-TERM rule had seen no result for it.'],
+      ['RW-TERM, in full', 'y_i, r_i, σ_i, c, t and Q_p as above; λ = ' + num(T.phi) + '. (1) fast_i = σ_i². (2) slow_i = (1/' + T.slow + ')·Σ r_j² over j = i − ' + (T.slow - 1) + ' … i. (3) k = (1 − λ^h) ÷ (h·(1 − λ)), an assumed fade at the same constant λ that smooths fast. (4) s_i = √(h·(slow_i + k·(fast_i − slow_i))). (5) z_u = (y_(u+h) − y_u) ÷ s_u for every day u from max(' + P.nearterm.pool_start + ', E − ' +
+        T.cycle.toLocaleString('en-US') + ' days) to E − h, where E is the data end; in a past test E is the test date. (6) range = [y_t + s_c·Q_0.1(z), y_t + s_c·Q_0.9(z)]. Fewer than 365 values of z: no range.'],
+      ['RW-TERM’s numbers', each(function (u, e) { return 'k = ' + num(u.k) + ', q10 = ' + full(e.q[0]) + ', q90 = ' + full(e.q[2]) + ' (N = ' + e.q_n.toLocaleString('en-US') + '), s on ' + P.data_end + ' = ' + num(u.s_now) + ', range from that close ' + whole(u.range_now[0]) + ' to ' + whole(u.range_now[1]) + '.'; })],
+      ['RW-VOL, the first method', 'range = [y_t + σ_c·√h·q10, y_t + σ_c·√h·q90], with q10 and q90 = Q_0.1 and Q_0.9 of (y_(u+h) − y_u) ÷ (σ_u·√h) over every day u from ' + P.nearterm.pool_start + ' to E − h. ' + each(function (u) { return 'q10 = ' + full(u.first_q[0]) + ', q90 = ' + full(u.first_q[2]) + ' (N = ' + u.first_q_n.toLocaleString('en-US') + '), range from the ' + P.data_end + ' close ' + whole(u.first_range_now[0]) + ' to ' + whole(u.first_range_now[1]) + '.'; })],
+      ['The record', 'mean 80% interval score on the weekly tests from ' + hs.map(function (z) { return P.nearterm.horizons[String(z.d)].chosen_on; })[0] + ', lower is better. ' + each(function (u) { return u.score.toFixed(4) + ' against ' + u.first_score.toFixed(4) + ' on ' + u.n + ' tests, difference ' + g(u.diff) + ' [' + u.ci90.map(g).join(', ') + ']; the range held in ' + pc1(u.held) + ' (first method ' + pc1(u.first_held) + '). From January 2019 the difference is ' + g(u.windows.W19.diff) + ', from January 2022 ' + g(u.windows.W22.diff) + '.'; })],
+      ['Weekday starts', 'the weekly tests start on Sundays. Over all seven weekday starts, ' + hs.map(function (z) { var w = U.lengths[String(z.d)].weekdays, d = w.map(function (x) { return x.diff; }), k = w.map(function (x) { return x.held; }); return 'at ' + z.label + ' the difference runs from ' + g(Math.max.apply(null, d)) + ' to ' + g(Math.min.apply(null, d)) + ' and the range held in ' + pc1(Math.min.apply(null, k)) + ' to ' + pc1(Math.max.apply(null, k)) + ', ' + pc1(P.grid[String(z.d)].held7) + ' on average (Sunday tests alone: ' + pc1(U.lengths[String(z.d)].held) + ')'; }).join('; ') + '.'],
+      ['Every other version tried', U.lengths[String(hs[0].d)].tried.map(function (x, i) { return x.name + ' ' + hs.map(function (z) { return g(U.lengths[String(z.d)].tried[i].diff); }).join(' / '); }).join('; ') + ' (difference from the first method at ' + hs.map(function (z) { return z.label; }).join(' / ') + ').'],
+      ['Settings', each(function (u, e, z) { var g_ = P.grid[String(z.d)]; return (g_.better === g_.settings ? 'all ' + g_.settings : g_.better + ' of ' + g_.settings) + ' settings of the same rule beat the first method, by ' + Math.abs(g_.diff[1]).toFixed(4) + ' to ' + Math.abs(g_.diff[0]).toFixed(4) + '; the adopted one ranks ' + g_.rank + '; with three years of swings the range held in ' + pc1(g_.three[0]) + ' to ' + pc1(g_.three[1]) + '.'; }) + ' The one-year average does most of the work (near_grid.py).'],
+      ['As a challenger', 'RW-TERM meets rules 3 to 6 of CHALLENGE-RULES.md and fails rule 7: it wasn’t registered before it was scored.'],
+      ['The check from here', 'both methods are scored at every data refresh on test dates after ' + P.data_end + '. Once 26 weekly tests have finished at a length, the first method returns if its average score there is better.']
+    ]);
+  }
+  function curveRows(P, h) { return P.curves.filter(function (r) { return r.model !== 'metcalfe' && (!h || r.length === h); }); }
+  function grid(id, head, rows) {
+    var t = $(id), h, b; t.textContent = ''; h = t.createTHead().insertRow(); b = t.createTBody();
+    head.forEach(function (x) { var c = document.createElement('th'); c.textContent = x; h.appendChild(c); });
+    rows.forEach(function (r) { var tr = b.insertRow(); r.forEach(function (x) { tr.insertCell().textContent = x; }); });
+  }
+  /* rule 18 of build_params.py: the table and the sentences are written there, once, for this section and the README */
+  function renderRanges(P) {
+    var R = P.ranges;
+    grid('rbrgtbl', R.table[0], R.table.slice(1));
+    items('rbrg', R.notes);
+  }
+  /* rule 16 of build_params.py: the random-price test and the curves that level off */
+  function renderChecks(P) {
+    var C = P.chance, hs = Object.keys(C.lengths).sort(function (x, y) { return x - y; }), L = C.lengths, m = function (v) { return '×' + (v >= 10 ? v.toFixed(0) : v.toFixed(2)); }, p = function (v) { return v === null ? '—' : v.toFixed(4); };
+    var row = function (n, f) { return [n].concat(hs.map(function (h) { return f(L[h]); })); }, q = C.r2_random, a = L['180'], b = L['365'], c = L['1826'], d = L['3652'], g = function (v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(4); };
+    $('rbchintro').textContent = C.paths.toLocaleString('en-US') + ' simulated prices keep bitcoin’s own fading growth (the block-clock line fitted to all the data) and the real size of every daily move around that line. A fair coin flips the direction of each ' + C.block +
+      '-day block of moves, so drops and rallies last, nothing pulls the price back to the line, and the four-year cycle is gone. Each one goes through this page’s own weekly tests. p = the share of simulated prices that give a lead at least as large as the real one; lead = the comparison’s typical miss − the method’s, in log10.';
+    grid('rbchtbl', [''].concat(hs.map(labelOf)), [row('Weekly tests', function (r) { return String(r.n); }), row('Typical miss, this method', function (r) { return m(r.miss); }), row('Price stays put', function (r) { return m(r.stays_put); }), row('Steady growth, no pull', function (r) { return m(r.growth); }),
+      row('p against price stays put', function (r) { return p(r.p_stay); }), row('p against steady growth', function (r) { return p(r.p_growth); }), row('p against price stays put, best of 8', function (r) { return p(r.best_stay); }), row('p against steady growth, best of 8', function (r) { return p(r.best_growth); })]);
+    items('rbch', [
+      [labelOf(C.card.h), chanceText()],
+      ['The two comparisons', 'price stays put; and steady growth, the line’s own growth added to the price on the test date, with no pull.'],
+      ['Best of 8', 'each simulated price also picks its best of 8 methods: the calendar and block-clock versions of the line, the pull, the echo and their average. Six of those 8 are among the nine candidates this page’s own pick chose from. This comparison was added after the first run.'],
+      ['6 months and 1 year', 'the lead over steady growth is hard to get by chance (' + p(a.best_growth) + ' and ' + p(b.best_growth) + ' with the best-of-8 pick). Against “price stays put” it is ' + p(a.best_stay) + ' and ' + p(b.best_stay) + '.'],
+      ['5 and 10 years', 'a price with no pull at all gives leads this big fairly often (p ' + p(c.p_growth) + ' and ' + p(d.p_growth) + ' against steady growth, ' + p(c.p_stay) + ' and ' + p(d.p_stay) + ' against “price stays put”), so those records don’t show a pull back to the line.'],
+      ['A weak test', 'when a real pull with a one-year half-life was built in, the test saw it at most ' + pct(C.sees_pull_max) + ' of the time. So a high p isn’t evidence against a pull.'],
+      ['Fit', 'a straight line in log time fits these random prices almost as well (R² median ' + q.p50.toFixed(3) + ', 5th to 95th percentile ' + q.p5.toFixed(3) + ' to ' + q.p95.toFixed(3) + ') as the real one (' + C.r2.toFixed(3) + '). A good fit alone proves little.']
+    ]);
+    var G = curveRows(P), one = curveRows(P, 365), cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); }, M = P.curves.filter(function (r) { return r.model === 'metcalfe'; });
+    grid('rbcutbl', ['Curve', 'Typical miss', 'This method', 'Difference in log10 [90% interval]', 'Tests too low'], G.map(function (r) {
+      return [cap(r.model) + ', ' + labelOf(r.length), m(r.miss), m(r.page_miss), g(r.diff) + (r.interval_ok ? ' [' + r.ci90.map(g).join(', ') + ']' : ' (no usable interval)'), pct(r.too_low)]; }));
+    items('rbcu', [
+      ['Intervals', 'at 5 and 10 years the tests cover under two separate stretches, too few for a bootstrap interval.'],
+      ['Where they level off', 'refitted on the data through ' + P.data_end + ', at about ' + and(one.map(function (r) { return whole(Math.round(r.ceiling / 1000) * 1000) + ' (' + cap(r.model) + ')'; })) + '. In 20 years they give about ' + and(one.map(function (r) { return whole(Math.round(r.in_20_years / 1000) * 1000); })) + ', against ' + whole(P.y20.at_data_end.point) + ' on this page’s 20-year trend line. The fits are loosely pinned: an independent refit of the Gompertz curve levelled off between $184,000 and $193,000.'],
+      ['What to take from them', 'they forecast far too low in past tests. They remain the clearest way the 5-, 10- and 20-year figures could be far too high.']
+    ]);
+    $('rbmet').textContent = 'Scored on test dates after its publication (2019-06-05), with addresses held flat, its typical miss is ' + M.map(function (r) { return m(r.miss) + ' at ' + labelOf(r.length); }).join(' and ') + ', against ' + M.map(function (r) { return m(r.page_miss); }).join(' and ') + ' for this page’s methods on the same dates.';
+  }
+  function renderRebuild() {
+    var P = S.P, Y = P.y20, R = P.realized;
+    [].forEach.call(document.querySelectorAll('#rebuild [data-p]'), function (x) { var v = P[x.dataset.p]; x.textContent = v === undefined || v === null ? '—' : String(v); });
+    items('rbdef', DEFS);
+    $('fchosen').textContent = chosenText();
+    var FR = P.front, cz = HZ.filter(function (z) { return FR.counts[String(z.d)]; });
+    grid('fcnt', ['Length', 'Others scored', 'Our score was better than', 'Of those, clearly', 'Scored lower'], cz.map(function (z) { var c = FR.counts[String(z.d)]; return [z.label, String(c.of), c.better + ' (' + pct(c.better / c.of) + ')', String(c.clear), String(c.lower.length)]; }));
+    if (P.zoo) $('rbeb').textContent = HZ.filter(function (z) { return P.zoo.lengths[String(z.d)]; }).map(function (z) { return z.label + ' ' + num(P.zoo.lengths[String(z.d)].eff_blocks); }).join(', ');
+    var nz = HZ.filter(function (z) { return P.nearterm.horizons[String(z.d)]; }), mz = HZ.filter(function (z) { var e = P.long.horizons[String(z.d)]; return e && e.coverage_n; }), tz = mz.filter(function (z) { return P.long.horizons[String(z.d)].adopted_range; }), lz = mz.filter(function (z) { return !P.long.horizons[String(z.d)].adopted_range; }),
+      uz = HZ.filter(function (z) { var e = P.long.horizons[String(z.d)]; return e && !e.coverage_n; });
+    var w16 = function (e) { return e.scorecard.periods.filter(function (q) { return q.window === 'W16'; })[0].tests; };
+    var y1t = P.long.horizons[String(P.case.h)].tails, cnt = function (l) { return l.map(function (z) { var e = P.long.horizons[String(z.d)]; return z.label + ' ' + e.coverage_n + ' of ' + w16(e); }).join(', '); };
+    var over = ' Weekly tests overlap, so at ' + labelOf(P.case.h) + ' the ' + y1t.n + ' tests cover about ' + Math.round(y1t.separate) + ' separate years (' + num(Math.round(y1t.separate * 10) / 10) + ').';
+    items('rbcov', [
+      [and(nz.map(function (z) { return z.label; })), 'at each weekly test date t from 2016-07-10 with t + h on or before ' + P.data_end + ', build the method’s range [L, U] (log10) from days 0 … t only, exactly as above (its percentiles too: E = t, c = t). The test held when L ≤ y_(t+h) ≤ U, ends included. X = held ÷ N, rounded to a whole percent; N = those test dates (' +
+        nz.map(function (z) { return z.label + ' ' + P.nearterm.horizons[String(z.d)].coverage_n; }).join(', ') + ').'],
+      tz.length ? [and(tz.map(function (z) { return z.label; })), 'take the method’s errors e_s = actual − forecast (log10) at the weekly test dates s from 2013-01-06 with s + h on or before ' + P.data_end + '. For a test date t from 2016-07-10, pool A = the finished ones (s + h ≤ t, in days) with s from 2016-07-10, pool B = the finished ones with t − s ≤ ' + P.ranges.window.toLocaleString('en-US') +
+        ' days. t is checked only when each pool has at least ' + P.ranges.min_tests + '; it held when the lower of Q_0.1(A) and Q_0.1(B) ≤ e_t ≤ Q_0.9(B), ends included. N = checked dates (' + cnt(tz) + '); X = held ÷ N, rounded to a whole percent.' + over] : null,
+      lz.length ? [and(lz.map(function (z) { return z.label; })), 'take the method’s errors e_s = forecast − actual (log10) at the weekly test dates s from 2016-07-10 with s + h on or before ' + P.data_end +
+        '. A test date t is checked only when at least 30 earlier test dates s have finished (s + h ≤ t, in days); it held when Q_0.1 ≤ e_t ≤ Q_0.9 of those finished errors, ends included. N = checked dates (' + cnt(lz) + '); X = held ÷ N, rounded to a whole percent.' + (tz.length ? '' : over)] : null,
+      ['The 50% range', 'the same test dates and the same past errors, with Q_0.25 and Q_0.75 in place of Q_0.1 and Q_0.9' + (tz.some(function (z) { return P.long.horizons[String(z.d)].half; }) ? ' (at ' + and(tz.filter(function (z) { return P.long.horizons[String(z.d)].half; }).map(function (z) { return z.label; })) + ', of pool B)' : '') + '. “It held in X% of N weekly tests on past dates” counts, at each test date, the 50% range built on that date.'],
+      [and(uz.map(function (z) { return z.label; })), 'no test date has 30 finished earlier ones, so it is not measured; the card says instead that the range comes from the misses in past tests: it spans the middle 80% of the method’s errors there (the range rule above), and Limits of the tests below says why.']
+    ].filter(Boolean));
+    renderLimits(P);
+    renderZooNotes(P);
+    renderUpdate(P);
+    renderRanges(P);
+    renderChecks(P);
+    $('rbst').textContent = HZ.filter(function (z) { return P.long.horizons[String(z.d)]; }).map(function (z) { return z.label + ' ' + num(P.long.horizons[String(z.d)].stretches); }).join(', ') + ' on data through ' + P.data_end;
+    items('rbm', HZ.filter(function (z) { return (P.show || []).indexOf(String(z.d)) >= 0 && specFor(z.d); }).map(function (z) {
+      var e = specFor(z.d).entry, near = !!(P.nearterm.horizons[String(z.d)]);
+      return [z.label + ' (h = ' + z.d.toLocaleString('en-US') + (z.d === 1 ? ' day), ' : ' days), ') + e.model.replace(/_/g, '-'), middleText(e.model) + ' ' + rangeText(e, P) + ' ' + testedText(e, near)];
+    }));
+    if (Y) {
+      var A = Y.at_data_end, M = Y.matched, k10 = Y.sets && Y.sets.S_10;
+      items('rb20', [
+        ['Middle (the card’s forecast)', 'B-LINE at h = ' + Y.h.toLocaleString('en-US') + ' days, L_t(H_t + 144·' + Y.h.toLocaleString('en-US') + '): the plain block-clock line, no correction.'],
+        ['Range', '[middle ' + full(Y.band_log10[0]) + ', middle ' + full(Y.band_log10[1]) + '] in log10 = [middle − max Q_0.9(err), middle − min Q_0.1(err)], the maximum and minimum taken over the surviving sets below.'],
+        ['Past forecasts', 'B-LINE forecasts made on test dates u every 7 days from 2013-01-06, at lengths h = ' + Y.lengths.join(', ') + ' days, kept when u + h ≤ ' + P.data_end + '; err = L_u(H_u + 144·h) − y_(u+h), each line fitted on days 0 … u.'],
+        ['Three measures', 'reach = log10((H_u + 144·h) ÷ H_u) ÷ log10(H_u ÷ H_0); step = log10((H_u + 144·h) ÷ H_u); ratio = h ÷ (days from 2010-07-18 to u); H_0 = H on 2010-07-18. Today’s values (h = ' +
+          Y.h.toLocaleString('en-US') + ' on ' + P.data_end + '): reach ' + num(Y.ref.reach) + ', step ' + num(Y.ref.step) + ', ratio ' + num(Y.ref.ratio) + '.'],
+        ['Sets', 'three matched sets keep the forecasts whose reach, step or ratio is between 0.70 and 1.30 times today’s value, inclusive; the fourth set is every 10-year (3,652-day) forecast.' +
+          (Y.sets ? ' Sizes (forecasts / distinct test dates): reach ' + Y.sets.S_e.n + ' / ' + Y.sets.S_e.origins + ', step ' + Y.sets.S_dx.n + ' / ' + Y.sets.S_dx.origins + ', ratio ' + Y.sets.S_r.n + ' / ' + Y.sets.S_r.origins + ', 10-year ' + k10.n + ' / ' + k10.origins + '.' : '')],
+        ['Drop rule', 'applies to the three matched sets only, never to the 10-year set: a matched set is dropped if it has fewer than 104 distinct test dates, or if its outcome dates (u + h) span fewer days than its longest h. None was dropped.'],
+        ['Matched middle', 'middle × 10^(-m), where m = Q_0.5 of err over the union of the three matched sets, each distinct (test date, length) forecast counted once (N = ' + M.n.toLocaleString('en-US') +
+          '); the multiplier 10^(-m) is 10^(' + full(Y.mid_log10) + '). “Ended above” = the share of those N errors above 0 (' + pct(Y.high) + ').'],
+        ['Separate stretches', '(last outcome date − first test date, in days) ÷ the median length of those N forecasts (statistical median: the mean of the two middle values when N is even) = ' + num(M.stretches) + ', shown rounded to a whole number.'],
+        ['Gold multiple', 'k = 10^middle × S ÷ G; the card shows k to two significant figures from the live trend line, the spec’s sentence below to one significant figure below 10 and as a whole number from 10 up. S = ' + num(Y.supply) + ' bitcoin: the total the subsidy schedule reaches at height ' + num(Y.target_height) + ' = H on ' + P.data_end + ' + 144 × ' +
+          Y.h.toLocaleString('en-US') + ' (50 per block for the first 210,000 blocks, halving every 210,000 blocks, no rounding to whole satoshis), kept fixed on the live page. G = $' + num(Y.gold_usd) +
+          ' = US$30.0 trillion, the World Gold Council’s value of all above-ground gold at the end of Q3 2026 (224,200 tonnes; page dated 2026-11-03).'],
+        ['At the ' + P.data_end + ' close', 'middle ' + whole(A.point) + ', range ' + whole(A.lo) + ' to ' + whole(A.hi) + ', matched middle ' + whole(A.matched_middle) + ', k = ' + num(A.k) + '.'],
+        ['The spec’s card wording (PREREG-20y § 6, verbatim, filled at the ' + P.data_end + ' close)', y20Sentences(Y.text, A.matched_middle, A.k)],
+        ['Card wording', 'at the owner’s request on 2026-12-21, the card gives the forecast, the range (labelled “Range”), the yearly growth and the gold multiple, says in one line that bitcoin has no 20-year record to test on yet, and leaves the § 6 sentences above to these notes; the spec file is unedited.'],
+        ['Stretches and the two ends', '“about ' + Math.round(M.stretches) + ' separate stretches” in § 6 is PREREG-20y § 5’s measure, (last outcome date − first test date) ÷ the median length, = ' + num(M.stretches) + ' over the matched forecasts. ' + ends20(Y, P)],
+        ['A correction to the § 6 wording', 'the spec says the past forecasts behind the range were chosen because they stretched about as far as this one. That is true of the three matched sets and the matched middle, not of the 10-year set: ' + Y.ten_year.match_none + ' of its ' + Y.ten_year.n + ' forecasts match today on none of the three measures (on reach alone, ' + Y.ten_year.miss_reach + ' miss).'],
+        ['Growth that levels off', 'refitted on the same prices, a Gompertz and a logistic curve give about ' + and(curveRows(P, 365).map(function (r) { return whole(Math.round(r.in_20_years / 1000) * 1000); })) + ' in 20 years, against ' + whole(A.point) + ' on this trend line: the clearest way this figure could be far too high (section below).'],
+        ['Other models in 2046', 'a listing only, each extended from the same close and never scored: none of these has a tested 20-year record either. The two LPPL curves are the boom-and-bust cycle curves.']
+      ]);
+    }
+    if (R) items('rbrp', [
+      ['Below', 'realized price = PriceUSD ÷ CapMVRVCur, so day i is below when CapMVRVCur_i < 1 (days carrying both values, through ' + R.data_end + ').'],
+      ['Stretches', 'walk the below-days in date order; a below-day less than ' + R.rule.gap + ' calendar days after the previous below-day joins its stretch, ' + R.rule.gap + ' or more starts a new one.'],
+      ['Finished or not', 'the last stretch is today’s run, not a bear, while its last below-day is less than ' + R.rule.gap + ' days before the data’s last day; every other stretch is finished.'],
+      ['Bear', 'a finished stretch with at least ' + R.rule.bear + ' below-days; finished stretches with fewer are listed under the table (' + (R.short.length ? R.short.length : 'none so far') + ').'],
+      ['Columns', 'days below = the number of below-days, not the calendar span; lowest = the smallest CapMVRVCur in the stretch (the first date on a tie); days to that low = calendar days from the first below-day.'],
+      ['Later price', 'n = the number of below-days in today’s run (' + R.today.days + '); d = the bear’s n-th below-day; “' + R.rule.after.join(', ') + ' days later” = PriceUSD(d + k) ÷ PriceUSD(d) with k in calendar days. Blank (—) when n = 0, when the bear has fewer than n below-days, or when d + k is after ' + R.data_end + '.'],
+      ['Notes', 'a gap of ' + R.rule.note_gap + ' days or more between two below-days inside a bear is named under the table. In the “Now” row, days so far = n and days to the low = calendar days from the run’s first below-day (rule 12 in build_params.py).']
+    ].concat(R.bears.filter(function (b) { return b.gap >= R.rule.note_gap; }).map(function (b) {
+      return ['Joining rule', 'the zoo’s rules file (PROTOCOL.md, its realized-price line) joins stretches less than 120 days apart, which counts ' + (b.days - b.gap_then) + ' days for the bear this table calls ' + b.name + '; this table joins those less than ' +
+        R.rule.gap + ' days apart, which gives ' + b.days + ' (it adds the ' + b.gap_then + ' days from ' + b.gap_from + ').'];
+    })));
   }
 
   /* ---------- growth calculator (inputs never leave the page: no URL, no storage, no requests) ---------- */
@@ -270,11 +818,12 @@
     if (msg) return;
     var days = Math.round((base.day - start) / DAY), L = S.last, fut;
     $('cnow').textContent = 'From ' + fmtDate(start) + ' to today’s price (' + whole(base.v) + ' on ' + fmtDate(base.day) + '): ' + spanText(base.v, paid, days);
-    if (L && S.calc) {
+    if (L && S.calc && !(L.stays && L.lo === null)) {
       var fd = Math.round((L.target - start) / DAY), yr = function (v) { return pc1(yearly(v, paid, fd)); }, ch = function (v) { return pcs(v / paid - 1); };
-      var head = 'In ' + L.label + ', if the forecast’s middle is right (' + L.mid + ' on ' + fmtDate(L.target) + '): ';
-      if (fd >= 365) fut = head + yr(L.p) + ' a year from ' + fmtDate(start) + (L.lo !== null ? ' (range ends: ' + yr(L.lo) + ' to ' + yr(L.hi) + ' a year).' : '.');
-      else fut = head + ch(L.p) + ' in total over ' + fd + ' days from ' + fmtDate(start) + (L.lo !== null ? ' (range ends: ' + ch(L.lo) + ' to ' + ch(L.hi) + ')' : '') +
+      var head = 'If the forecast comes true (' + L.mid + ' on ' + fmtDate(L.target) + '): ';
+      if (L.stays) fut = 'If bitcoin lands in the ' + (L.wide === 'range' ? 'forecast range' : L.wide) + ' on ' + fmtDate(L.target) + ': ' + (fd >= 365 ? yr(L.lo) + ' to ' + yr(L.hi) + ' a year from ' : ch(L.lo) + ' to ' + ch(L.hi) + ' in total over ' + fd + ' days from ') + fmtDate(start) + '.';
+      else if (fd >= 365) fut = head + yr(L.p) + ' a year from ' + fmtDate(start) + (L.lo !== null ? ' (' + L.wide + ': ' + yr(L.lo) + ' to ' + yr(L.hi) + ' a year).' : '.');
+      else fut = head + ch(L.p) + ' in total over ' + fd + ' days from ' + fmtDate(start) + (L.lo !== null ? ' (' + L.wide + ': ' + ch(L.lo) + ' to ' + ch(L.hi) + ')' : '') +
         '. As a yearly rate, that pace would come to ' + yr(L.p) + ' a year.';
     } else fut = 'There is no forecast for this length of time right now, so there is no growth rate to its target date.';
     $('cfut').textContent = fut;
@@ -293,7 +842,7 @@
     renderCalc();
   }
   function setupCalc() {
-    ['cprice', 'cdate'].forEach(function (id) { $(id).addEventListener('input', function () { S.cuse = ''; renderCalc(); }); });
+    ['cprice', 'cdate'].forEach(function (id) { $(id).addEventListener('input', function () { S.cuse = ''; if (dropOldSpot()) safeRender(); else renderCalc(); }); });
     $('cuse').addEventListener('click', usePrice);
   }
   function setupTheme() {      // for this visit only: nothing is saved
@@ -312,18 +861,50 @@
     $('fc').textContent = '—'; $('fc').className = 'price';
     $('range').textContent = (nolive ? 'The live price did not load and the daily price history ends ' + ends + ', so there is no forecast to show.'
       : 'There is no forecast until it loads' + (S.why === 'stale' ? ' (the latest daily data ends ' + ends + ')' : '') + '.') + ' The page keeps trying.';
-    ['held', 'recent', 'caveat', 'plain', 'note'].forEach(function (id) { show(id, ''); });
-    $('hist').textContent = (S.rows ? 'Price history from ' + S.histSrc + ' ends ' + ends + '. ' : 'The price history did not load from Coin Metrics. ') + chosenText();
+    ['held', 'recent', 'caveat', 'plain', 'note', 'others'].forEach(function (id) { show(id, ''); });
+    $('hist').textContent = (S.rows ? 'Price history from ' + S.histSrc + ' ends ' + ends + '. ' : 'The price history did not load from Coin Metrics. ') + CHECKS;
     $('chart').textContent = ''; $('chart').dataset.w = '';
   }
-  function heldText(e, z, f) {
-    if (f.lo === null) return '';
-    var why = e.range_label === '80% range' ? '' : ', so the page calls it a likely range rather than an 80% range';
-    if (e.coverage_kind === 'measured' && typeof e.coverage === 'number')
-      return 'This range held in ' + pct(e.coverage) + ' of past tests' + (e.coverage_n ? ' (' + e.coverage_n.toLocaleString('en-US') + ' tests)' : '') + why + '.';
-    return 'Too few past ' + unit(z) + ' outcomes to measure how often this range holds' + why + '.';
+  /* the 20-year row: the frozen sentences of its spec (params.y20.text, slots filled by build_params.py), with the two live
+     slots filled from today's trend line: {matched middle} in dollars, {k} to one significant figure ("about 5") */
+  /* the card's short record line: the same rule at every length, weak or strong */
+  function recentLine(e, name) {
+    var r = e.recent, s = S.P.front.since;
+    if (!r || !r.n) return '';
+    var t = 'Recent record: the ' + name + ' held in ' + pct(r.kind === 'last' ? r.held / r.n : r.held) + ' of the cases';
+    return t + (r.kind === 'last' ? '.' : ' since ' + fmtDate(F.parse(r.from)) + (s.from === r.from && s.change < 0 ? ', as bitcoin fell ' + pct(-s.change) : '') + '.');
   }
-  function recentText(e) {
+  /* fine print, "Past tests at this length, in full": what the card and the short table leave out, for the chosen length (v = today's figures, null without a forecast) */
+  function renderFull(e, z, pid, v) {
+    var h = String(z.d), c = S.P.front.counts[h], L = S.P.zoo && S.P.zoo.lengths[h], U = S.P.front.updown.lengths[h];
+    $('fh').textContent = 'Past tests at this length, in full: ' + z.label;
+    if (c) {
+      var low = L.lower.concat(L.lower_other).map(function (x) { return x.id; });
+      show('fcount', 'How the count works: ' + c.of + ' other models and indicators gave a forecast at ' + z.label + ', and this method’s score was better than ' + c.better + ' of theirs, close calls included: ' + c.clear + ' did clearly worse' +
+        (c.close ? ' and ' + c.close + (c.close === 1 ? ' was' : ' were') + ' too close to call' : '') + '. ' + (low.length ? low.length + ' scored lower (better): ' + and(low) + '. ' : 'None scored lower (better). ') +
+        'Each is compared on the test dates it shares with this method, so one with shorter data has fewer. The count holds published models, public indicators run through this project’s correction rule, this project’s own rules, and parts of this method scored alone' +
+        (c.own.length ? '; the method itself, which the full list also carries, is left out (' + c.own.map(function (x) { return x.replace(/_/g, '-'); }).join(', ') + ')' : '') + '.' +
+        (!L.decided ? ' No comparison is decided at this length: the tests cover too few separate stretches (' + num(L.eff_blocks) + ' blocks of test dates, and 8 are needed)' + (low.length ? ', so the method stays, by the rule set before the tests' : '') + '.' : ''));
+    } else show('fcount', e.text ? 'No 20-year test exists. The short section above gives the count for this same method at 10 years.' : '');
+    show('fmid', pid === 'NAIVE' ? (line(z.d, 'range') || STAYS) + (U ? ' The close was higher ' + z.label + ' later on ' + pc1(U.up) + ' of days and lower on ' + pc1(U.down) + ', over ' + U.n.toLocaleString('en-US') + ' start days since ' + fmtDate(F.parse(S.P.front.updown.from)) +
+      ' (about ' + Math.round(U.separate).toLocaleString('en-US') + ' separate stretches; close to close). The middle stays at today’s price because no method that moved it scored better by enough to pass the rule in use when the method was chosen.' : '') : '');
+    show('fchg', v && z.d <= 90 ? changeText(v.p, v.lo, v.hi, v.base, wide(e)) + '.' : '');
+    show('fheld', heldText(e, z));
+    show('frec', recentText(e, wide(e)) || (e.text || e.coverage_kind !== 'measured' ? '' : 'Recent record: no ' + unit(z) + ' test started since ' + fmtDate(F.parse(S.P.front.since.from)) + ' had finished by ' + fmtDate(F.parse(S.P.data_end)) + '.'));
+    var G = S.P.front.replay[String(z.d)], over = G && e.model === 'B_ENS' && G.gap_left < 0;   // rule 19: past gaps ended on the other side of the curve
+    show('fmeth', 'The method in one line: ' + NAMES[e.model] + (over ? ' At ' + z.label + ', past gaps have on average ended on the other side of the curve, by ' + pct(-G.gap_left) + ' of their size, so that half of the forecast goes past the curve by the same share.' : ''));
+    show('foth', z.d === (S.P.y20 && S.P.y20.h) ? othersText() : '');
+  }
+  function heldText(e, z) {
+    if (e.text) return '';
+    if (e.coverage_kind === 'measured' && typeof e.coverage === 'number') {
+      var q = e.tails, m = q ? q.below + q.above : 0, side = m >= 10 && q.below >= 0.9 * m ? 'below' : m >= 10 && q.above >= 0.9 * m ? 'above' : '';
+      return (e.half ? 'The ' + wide(e) : 'This range') + ' held in ' + pct(e.coverage) + ' of ' + e.coverage_n.toLocaleString('en-US') + ' weekly tests on past dates.' +
+        (side ? ' The misses were ' + (q[side] === m ? 'all' : 'nearly all') + ' prices ' + side + ' the range (' + q[side] + ' of ' + m + ').' : '');
+    }
+    return 'This range spans the middle 80% of this method’s errors on ' + e.chosen_origins.toLocaleString('en-US') + ' past ' + unit(z) + ' tests.';
+  }
+  function recentText(e, name) {
     var r = e.recent;
     if (!r || !r.n) return '';
     if (r.kind === 'last') {
@@ -332,14 +913,14 @@
       else if (m > 0 && r.above === m) tail = m === 1 ? '; the miss was a price above the range' : '; the ' + m + ' misses were prices above the range';
       else if (m > 0) tail = '; ' + r.below + ' missed below and ' + r.above + ' above';
       return 'Recent record: of the last ' + r.n + ' finished tests (started ' + fmtDate(F.parse(r.first)) + ' to ' + fmtDate(F.parse(r.last)) +
-        '), the range held in ' + r.held + tail + '. The forecast came in above the real price in ' + r.high + ' of the ' + r.n + '.';
+        '), the ' + name + ' held in ' + r.held + tail + '. The forecast came in above the real price in ' + r.high + ' of the ' + r.n + '.';
     }
     var miss = r.n - Math.round(r.held * r.n), t2 = '';
     if (miss > 0 && r.below === miss) t2 = '; in the rest, prices fell below the range';
     else if (miss > 0 && r.above === miss) t2 = '; in the rest, prices rose above the range';
     else if (miss > 0 && r.below * 3 >= miss * 2) t2 = '; most misses were prices falling below the range';
     else if (miss > 0 && r.above * 3 >= miss * 2) t2 = '; most misses were prices rising above the range';
-    return 'Recent record since ' + fmtDate(F.parse(r.from)) + ': held in ' + pct(r.held) + ' of ' + r.n + ' tests' + t2 + '.';
+    return 'Recent record since ' + fmtDate(F.parse(r.from)) + ': ' + (name === 'range' ? '' : 'the ' + name + ' ') + 'held in ' + pct(r.held) + ' of ' + r.n + ' tests' + t2 + '.';
   }
   function caveats(e, z, C) {
     var out = [];
@@ -347,26 +928,71 @@
       var g = F.trendGap(C.c, e.trend), name = TREND[e.trend][0];
       if (g < e.gap_tested.min || g > e.gap_tested.max) {
         var n = Math.round(Math.abs(Math.pow(10, g) - 1) * 100), dir = g < 0 ? 'below' : 'above';
-        out.push('Today’s price is about ' + n + '% ' + dir + ' ' + name + ', further ' + dir + ' than on any past test date. This method has never been tested from here.');
+        out.push('Today’s price is ' + n + '% ' + dir + ' ' + name + ', further ' + dir + ' than on any of our test dates since ' + monthYear(e.gap_tested.first) + '.');
       }
     }
-    if (e.ran_high) out.push('At this distance the forecast usually came in too high: the real price ended up below it in ' + pct(e.high) + ' of past tests.');
-    if (e.few_stretches) {
-      var s = e.stretches, k = Math.round(s), u = unit(z);
-      var amt = s < 0.5 ? 'less than half of one separate ' + u + ' stretch' : s < 1 ? 'less than one separate ' + u + ' stretch'
-        : 'only about ' + k + ' separate ' + u + (k === 1 ? ' stretch' : ' stretches');
-      out.push('These past tests overlap: together they cover ' + amt + ' of history, so treat the scores as rough.');
-    }
+    if (e.ran_high) out.push('In past ' + unit(z) + ' tests, the price ended below this forecast ' + pct(e.high) + ' of the time.');
     return out.join(' ');
   }
+  /* rival models at this length (build_params.py rule 13): counts, bins, the rivals that scored lower (named), parts of ours */
+  var PART = { B_LINE: 'the block-clock trend line', C_LINE: 'the long-run trend line', CYCLE_REPEAT: 'Cycle Repeat' };
+  function renderZoo(z) {
+    var Z = S.P.zoo, L = Z && Z.lengths[String(z.d)];
+    if (!L) { rich('tblzoo', []); return; }
+    var kept = line(z.d, 'kept') || KEPT;
+    if (kept === KEPT_DVOL && !(L.lower.length === 1 && L.lower[0].id === 'DVOL' && L.lower[0].ci90[1] > 0)) throw new Error('the rival line no longer fits the results at ' + z.label);
+    if ((kept === KEPT_ONE || kept === KEPT_TWO) && !(L.lower.length === (kept === KEPT_ONE ? 1 : 2) && L.lower.every(function (r) { return r.ci90[1] > 0; }))) throw new Error('the rival line no longer fits the results at ' + z.label);
+    var lo = L.lower, n = lo.length, t = 'Against other public models at this length: ' +
+      (L.decided ? L.counted + ' counted, ' + L.worse + ' clearly worse, ' + L.tied + ' too close to call, and ' : (L.worse + L.tied) + ' scored worse and ') +
+      (n ? n + ' scored lower: ' + rivals(lo) + '. ' + kept : 'none scored lower.');
+    var parts = L.parts.filter(function (x) { return PART[x.id] && x.id !== L.shipped; });   // not the method itself (5 and 10 years: B-LINE)
+    if (parts.length) t += ' Parts of this method, scored alone and not counted: ' + and(parts.map(function (x) { return PART[x.id] + ' (' + BIN[x.bin] + ')'; })) + '.';
+    rich('tblzoo', [t + ' Full results: ', { a: 'method/zoo/RESULTS.md', href: Z.results_url }, '.']);
+  }
+  /* the short section on the page: one sentence, at most three rows, one line on how to read the score */
+  function renderTests(sp, z) {
+    var e = sp.entry, sc = e.scorecard, h = String(z.d), c = S.P.front.counts[h], tb = $('stbl');
+    var said = function (x, noun) { return (x.better === x.of ? 'all ' + x.of : x.better + ' of the ' + x.of) + ' other ' + noun; };
+    tb.textContent = ''; tb.hidden = !sc;
+    if (!sc) {
+      show('sline', 'Bitcoin is too young for a 20-year test. At 10 years, this method was more accurate than ' + said(S.P.front.counts['3652'], 'models we tested.')); show('snote', '');
+      if (S.P.long.horizons['3652'].model !== e.model) throw new Error('the 20-year method is not the 10-year one');
+      return;
+    }
+    var K = S.P.front.known[h], n = sc.kind === 'near' ? sc.tests : K.n;
+    show('sline', 'We went back to ' + n.toLocaleString('en-US') + ' past dates and made a ' + unit(z) + ' forecast from each one, without looking at any later prices. Then we checked the real price ' + z.label + ' later. This page’s forecast ' +
+      (sc.kind === 'near' ? 'scored better' : 'was more accurate') + ' than ' + said(c, 'models and indicators we tested this way.'));
+    if (sc.kind === 'near') {                       // how much worse each comparison's score is than this method's
+      var me = sc.rows[0], rs = [['RW_PLAIN', 'Range from all past ' + unit(z) + ' moves'], ['CYCLE_REPEAT', KNOWN.CYCLE_REPEAT]].map(function (x) {
+        return [sc.rows.filter(function (r) { return r !== me && r.id === x[0]; })[0], x[1]]; }).filter(function (x) { return x[0]; });
+      if (rs.some(function (x) { return x[0].score <= me.score; })) throw new Error('a comparison scores better than this method');
+      grid('stbl', ['Model', 'Score compared with ours'], rs.map(function (x) { return [x[1], pct(x[0].score / me.score - 1) + ' worse']; }));
+      show('snote', 'A good range is narrow and still catches the real price. The score counts both.');
+    } else {                                        // 6 months to 10 years: the typical miss as a percentage, best first
+      var off = function (m) { return Math.round(100 * (m - 1)).toLocaleString('en-US') + '%'; };
+      grid('stbl', ['Model', 'Typically off by'], [['This page’s forecast', off(K.ours)]].concat(K.rows.map(function (r) { return [KNOWN[r.id], off(r.miss)]; })));
+      show('snote', 'Smaller is better. “Off by ' + off(K.ours) + '” means that in half of the tests, the forecast and the real price were ' + off(K.ours) + ' apart or less.');
+      tb.tBodies[0].rows[0].className = 'me';
+    }
+    [].forEach.call(tb.rows, function (r) { [].forEach.call(r.cells, function (x, j) { if (j) x.className = 'n'; }); });
+  }
+  var KNOWN = { C_LINE: 'Power law', CYCLE_REPEAT: 'Cycle Repeat (replays the last four years)', RAINBOW_2014: 'Rainbow chart (2014 original)' };
   function renderTable(sp, z, pid) {
     var tb = $('tbl'), sc = sp.entry.scorecard, e = sp.entry, notes = [];
     tb.textContent = '';
-    if (!sc || !sc.rows || !sc.rows.length) { tb.insertRow().insertCell().textContent = 'No test scores for this length of time.'; return; }
+    renderZoo(z);
+    if (!sc || !sc.rows || !sc.rows.length) {
+      tb.insertRow().insertCell().textContent = 'No test scores for this length of time.';
+      ['tblcap', 'tblnote', 'tblpick'].forEach(function (id) { show(id, ''); });
+      $('tblmiss').hidden = true;                 // the typical-miss explainer only where there are scores
+      return;
+    }
+    $('tblmiss').hidden = false;
     var head = tb.createTHead().insertRow(), body = tb.createTBody();
     function th(text, cls) { var x = document.createElement('th'); x.textContent = text; if (cls) x.className = cls; head.appendChild(x); }
     function name(r, i) {
-      if (sc.kind === 'near' ? i === 0 : r.role === 'this') return 'This method' + (r.id === 'RW_VOL' || r.id === 'RW_PLAIN' ? ' (price stays put)' : '');
+      if (sc.kind === 'near' ? i === 0 : r.role === 'this') return 'This method' + (F.RANGE_POINT[r.id] === 'NAIVE' ? ' (price stays put)' : '');
+      if (e.first_method === r.id) return 'First method (until ' + fmtDate(F.parse(e.adopted)) + ')';
       return (r.role === 'runner_up' ? 'Runner-up: ' : '') + ROWNAME[r.id];
     }
     function mult(v, d) { return typeof v === 'number' ? '×' + (v >= 10 ? v.toFixed(0) : v.toFixed(d)) : '—'; }
@@ -381,8 +1007,10 @@
       });
       show('tblcap', 'All on the ' + sc.tests.toLocaleString('en-US') + ' weekly tests since ' + fmtDate(F.parse(sc.from)) +
         '. Range score: how wide the range was, plus a heavy charge whenever the price ended up outside it; lower is better.');
-      show('tblpick', 'The method for this length of time was picked on the range score, using the tests since ' + sc.from.slice(0, 4) +
-        '. “' + ROWNAME.RW_VOL + '” is the default; another method replaces it only if it scores better by more than chance would explain.');
+      var U = S.P.update && S.P.update.lengths[String(z.d)];
+      if (U) show('tblpick', 'This method replaced the first one on ' + fmtDate(F.parse(e.adopted)) + ': on the same tests, its range score is ' + pc1(-U.share) + ' better.');
+      else show('tblpick', 'The method for this length of time was picked on the range score, using the tests since ' + sc.from.slice(0, 4) +
+        '. “' + ROWNAME.RW_VOL + '” is the default, and another method in this table replaces it when it scores better by more than chance would explain.');
     } else {
       sc.periods.forEach(function (p) { th('Since ' + p.from.slice(0, 4), 'n'); });
       var all = []; sc.rows.forEach(function (r) { r.miss.forEach(function (v) { if (typeof v === 'number' && v < 10) all.push(v); }); });
@@ -393,7 +1021,7 @@
         r.miss.forEach(function (v) { var td = tr.insertCell(); td.className = 'n'; td.textContent = mult(v, d); });
       });
       if (sc.rows.some(function (r) { return r.miss.some(function (v) { return typeof v !== 'number'; }); })) notes.push('— not tested in that period.');
-      if (!sc.rows.some(function (r) { return r.id === 'CYCLE_REPEAT'; })) notes.push('Cycle Repeat is left out: it only replays about four years.');
+      if (!sc.rows.some(function (r) { return r.id === 'CYCLE_REPEAT'; })) notes.push('Cycle Repeat is left out: it replays the last halving cycle, which is shorter than this length.');
       (e.excluded_better || []).forEach(function (x) {
         notes.push(ROWNAME[x.id] + ' scored ×' + x.miss.toFixed(2) + ' against this method’s ×' + x.winner_miss.toFixed(2) + ' on ' + x.n + ' of the ' + x.of +
           ' test dates, but it could not be used: the rule fixed before the tests requires a method to work on every test date, and it lacked enough history on ' +
@@ -472,7 +1100,8 @@
     el('line', { x1: tx.toFixed(1), x2: tx.toFixed(1), y1: T - 6, y2: H - B, 'class': 'g-today' }, svg);
     el('text', { x: (tx - 4).toFixed(1), y: T - 8 + 12, 'text-anchor': 'end' }, svg, 'Today');
     if (f.lo !== null && !lead) {
-      el('polygon', { points: [tx, Y(D.y[t]), tgx, Y(f.hi), tgx, Y(f.lo)].map(function (v) { return v.toFixed(1); }).join(' '), 'class': 'g-band' }, svg);
+      var wedge = function (a, b, cls) { el('polygon', { points: [tx, Y(D.y[t]), tgx, Y(b), tgx, Y(a)].map(function (v) { return v.toFixed(1); }).join(' '), 'class': cls }, svg); };
+      wedge(f.lo, f.hi, 'g-band'); if (f.lo50 !== null) wedge(f.lo50, f.hi50, 'g-band2');
     }
     if (trend.length) el('polyline', { points: trend.map(pt).join(' '), 'class': 'g-trend' }, svg);
     var pts = [];
@@ -484,7 +1113,7 @@
       el('line', { x1: tgx.toFixed(1), x2: tgx.toFixed(1), y1: Y(f.hi).toFixed(1), y2: Y(f.lo).toFixed(1), 'class': 'g-whisk' }, svg);
       [f.lo, f.hi].forEach(function (v) { el('line', { x1: (tgx - 5).toFixed(1), x2: (tgx + 5).toFixed(1), y1: Y(v).toFixed(1), y2: Y(v).toFixed(1), 'class': 'g-whisk' }, svg); });
     }
-    if (f.point !== null) el('circle', { cx: tgx.toFixed(1), cy: Y(f.point).toFixed(1), r: 4, 'class': 'g-dot' }, svg);
+    if (f.point !== null && F.RANGE_POINT[sp.spec.model] !== 'NAIVE') el('circle', { cx: tgx.toFixed(1), cy: Y(f.point).toFixed(1), r: 4, 'class': 'g-dot' }, svg);
     box.textContent = ''; box.appendChild(svg); box.dataset.w = W;
   }
   function showErr(msg) { $('err').textContent = msg; $('err').hidden = false; }
@@ -496,6 +1125,7 @@
   /* ---------- start ---------- */
   function fromHash() { var h = parseInt(location.hash.slice(1), 10); return HZ.some(function (z) { return z.d === h; }) ? h : null; }
   function tick() {   // every minute: live price; price history again after an hour (5 minutes while it is missing) or a new UTC day
+    if (dropOldSpot()) safeRender();
     refreshLive().then(function () {
       var due = !S.rows ? Date.now() - S.histTry >= 5 * 60000 : (Date.now() - S.histTry >= HOUR || S.histAt !== utcToday());
       return due ? loadHistory().catch(function () {}) : null;
@@ -508,10 +1138,11 @@
         if (!S.P) return;
         var hh = fromHash(), shown = S.P.show || [];
         if (hh && (!shown.length || shown.indexOf(String(hh)) >= 0)) S.h = hh;
-        renderButtons(); renderCase();
+        renderButtons(); renderCase(); renderRealized(); renderRebuild();
         return Promise.all([loadHistory().catch(function () {}), refreshLive()]).then(function () {
           safeRender();
           setInterval(tick, 60000);
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });   // back from sleep or another tab: refresh at once
           addEventListener('hashchange', function () { var h2 = fromHash(); if (h2) { S.h = h2; safeRender(); } });
           if (window.ResizeObserver) new ResizeObserver(function () { var b = $('chart'); if (S.calc && Math.round(b.clientWidth) !== +b.dataset.w) safeRender(); }).observe($('chart'));
           document.body.dataset.ready = '1';

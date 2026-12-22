@@ -2,7 +2,8 @@
 
 > Public copy of a specification frozen on 2026-12-20, before any result. Edited only to remove people's names, the names
 > of AI tools and references to private files (each replaced by a short description). The method, rules, controls and
-> the labelled later addenda are unchanged. The live page later showed 1 day to 10 years, with no 20-year forecast.
+> the labelled later addenda are unchanged. The live page later showed 1 day to 10 years, plus a 20-year row under its own
+> specification frozen on 2026-12-21 (PREREG-20y-2026-12-21.md), which supersedes any 20-year wording below.
 
 Goal (2026-12-20): a separate best-tested forecaster for each length of time (the next week, the next year, 20 years). The 2016+/2019+/2022+ test windows become the scorecard each winner is shown with. 7/30/90 days are decided by `PREREG-nearterm-2026-12-20.md` (ranges), not here.
 

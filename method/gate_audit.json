@@ -1,0 +1,177 @@
+{
+ "data_sha": "56c4341b3c6adbd82cc6f512fa24ef920a81fb7a84961dce24e99c1d2d3ff609",
+ "harness_sha": "73fe25f9f2bacbd82323a40a3b48b40e7ebd450c767946a7e92f4ac38d3d8bf4",
+ "lengths": {
+  "1": {
+   "c_self_2019": [
+    "DVOL"
+   ],
+   "counted": [
+    "BAQUERO_ORIGIN_SHIFT",
+    "C_LINE",
+    "DVOL",
+    "EUTHYMIA",
+    "LPPL_PERRENOD_M1A",
+    "LPPL_PERRENOD_M1C",
+    "MULTI_SIGMOID"
+   ],
+   "lead_needed": 0.2834569355374277,
+   "n": 545,
+   "p_full": 0.778,
+   "shipped": 0.058706580961944525,
+   "solo": {
+    "DVOL": 0.06,
+    "EUTHYMIA": 0.159
+   },
+   "stud": 0.2075,
+   "weekday": {
+    "DVOL": [
+     -0.0004569087849563211,
+     -0.001288164008026331,
+     0.0008416586053436662,
+     -0.0010439166700227653,
+     0.005195393802708819,
+     0.0036689889009264634
+    ]
+   }
+  },
+  "180": {
+   "c_self_2019": [],
+   "counted": [
+    "BAQUERO_ORIGIN_SHIFT",
+    "C_LINE",
+    "EUTHYMIA",
+    "LPPL_PERRENOD_M1A",
+    "LPPL_PERRENOD_M1C",
+    "MULTI_SIGMOID"
+   ],
+   "lead_needed": 0.10351305455234816,
+   "n": 520,
+   "p_full": 0.998,
+   "shipped": 0.11849543048169431,
+   "solo": {},
+   "stud": 0.9995,
+   "weekday": {}
+  },
+  "30": {
+   "c_self_2019": [
+    "DVOL"
+   ],
+   "counted": [
+    "BAQUERO_ORIGIN_SHIFT",
+    "C_LINE",
+    "DVOL",
+    "EUTHYMIA",
+    "LPPL_PERRENOD_M1A",
+    "LPPL_PERRENOD_M1C",
+    "MULTI_SIGMOID"
+   ],
+   "lead_needed": 0.24988855839438584,
+   "n": 541,
+   "p_full": 0.675,
+   "shipped": 0.38269225585953165,
+   "solo": {
+    "DVOL": 0.0045,
+    "EUTHYMIA": 0.0255
+   },
+   "stud": 0.0115,
+   "weekday": {
+    "DVOL": [
+     -0.040738860518582276,
+     -0.0439643685522203,
+     -0.044042162624050474,
+     -0.04175802547306895,
+     -0.04184293298370201,
+     -0.040250781363515564
+    ]
+   }
+  },
+  "365": {
+   "c_self_2019": [],
+   "counted": [
+    "BAQUERO_ORIGIN_SHIFT",
+    "C_LINE",
+    "EUTHYMIA",
+    "LPPL_PERRENOD_M1A",
+    "LPPL_PERRENOD_M1C",
+    "MULTI_SIGMOID"
+   ],
+   "lead_needed": 0.13662675279880165,
+   "n": 493,
+   "p_full": 1.0,
+   "shipped": 0.13287606328008472,
+   "solo": {},
+   "stud": 1.0,
+   "weekday": {}
+  },
+  "7": {
+   "c_self_2019": [
+    "DVOL"
+   ],
+   "counted": [
+    "BAQUERO_ORIGIN_SHIFT",
+    "DVOL",
+    "EUTHYMIA",
+    "LPPL_PERRENOD_M1A",
+    "LPPL_PERRENOD_M1C",
+    "MULTI_SIGMOID"
+   ],
+   "lead_needed": 0.2814017028902194,
+   "n": 544,
+   "p_full": 0.827,
+   "shipped": 0.14799974240440866,
+   "solo": {
+    "DVOL": 0.1605
+   },
+   "stud": 0.644,
+   "weekday": {
+    "DVOL": [
+     -0.0038810815407976512,
+     -0.0031101735346382303,
+     -0.0022157915762316405,
+     -0.0015123416861805294,
+     -0.0036737582102720906,
+     -0.002872124430676498
+    ]
+   }
+  },
+  "90": {
+   "c_self_2019": [
+    "DVOL"
+   ],
+   "counted": [
+    "BAQUERO_ORIGIN_SHIFT",
+    "C_LINE",
+    "DVOL",
+    "EUTHYMIA",
+    "LPPL_PERRENOD_M1A",
+    "LPPL_PERRENOD_M1C",
+    "MULTI_SIGMOID"
+   ],
+   "lead_needed": 0.2571136942288397,
+   "n": 533,
+   "p_full": 0.549,
+   "shipped": 0.7717237284474515,
+   "solo": {
+    "DVOL": 0.0295,
+    "EUTHYMIA": 0.1025
+   },
+   "stud": 0.088,
+   "weekday": {
+    "DVOL": [
+     -0.11994457876463693,
+     -0.11860945281215535,
+     -0.11993202072954301,
+     -0.11297242296475979,
+     -0.11698260845044955,
+     -0.10840783108591451
+    ]
+   }
+  }
+ },
+ "planted_ids": [
+  "COPY",
+  "ORACLE"
+ ],
+ "results_sha": "60e6c915e2f0519c7bef87cf70996e63ce31478634665de6a5267d8fa5da7749"
+}

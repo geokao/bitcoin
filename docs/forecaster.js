@@ -139,8 +139,8 @@ var BTCF = (function () {
   function bRho(c, h) { if (!(h in c.brho)) c.brho[h] = rho(blockPart(c).e, c.t, h); return c.brho[h]; }
 
   var POINT_IDS = ['NAIVE', 'CYCLE_REPEAT', 'C_LINE', 'C_PULL', 'C_ENS', 'C_K75', 'B_LINE', 'B_PULL', 'B_ENS'];
-  var RANGE_IDS = ['RW_VOL', 'RW_PLAIN', 'ENS_VOL', 'PULL_VOL'];
-  var RANGE_POINT = { RW_VOL: 'NAIVE', RW_PLAIN: 'NAIVE', ENS_VOL: 'C_ENS', PULL_VOL: 'C_PULL' };
+  var RANGE_IDS = ['RW_VOL', 'RW_PLAIN', 'RW_TERM', 'ENS_VOL', 'PULL_VOL'];
+  var RANGE_POINT = { RW_VOL: 'NAIVE', RW_TERM: 'NAIVE', RW_PLAIN: 'NAIVE', ENS_VOL: 'C_ENS', PULL_VOL: 'C_PULL' };
 
   /* log10 forecast price h days after origin t, or null where the model is undefined.
      opt.pairRule === false drops the 365-pair rule (the near-term ENS_VOL / PULL_VOL points = core.f_revert as is). */
@@ -186,6 +186,20 @@ var BTCF = (function () {
     var a = Float64Array.from(xs).sort();
     return ps.map(function (p) { return a[Math.floor(p * (a.length - 1))]; });
   }
+  /* RW_TERM (UPDATE-2026-12-21.md): s_i = sqrt(h v), v = slow + k (fast - slow); slow = mean squared daily return over the last
+     `slow` days, fast = the EWMA variance, k = (1 - lam^h) / (h (1 - lam)). Index 0..upto, null before both exist. */
+  function termScales(D, h, upto, lam, slow) {
+    var sig = ewmaSigmas(D, lam, upto), cs = new Float64Array(upto + 1), k = (1 - Math.pow(lam, h)) / (h * (1 - lam)), out = new Array(upto + 1).fill(null), i, r, v;
+    for (i = 1; i <= upto; i++) { r = D.y[i] - D.y[i - 1]; cs[i] = cs[i - 1] + r * r; }
+    for (i = slow; i <= upto; i++) { v = (cs[i] - cs[i - slow]) / slow; out[i] = Math.sqrt(h * (v + k * (sig[i] * sig[i] - v))); }
+    return out;
+  }
+  /* its pool: (y[u+h] - y[u]) / s_u for u = tc - cycle .. tc - h (never before 2011). Checks the stored quantiles; not used by the page. */
+  function termPool(D, h, tc, lam, slow, cycle) {
+    var s = termScales(D, h, tc, lam, slow), out = [];
+    for (var u = Math.max(idx(D, parse(Z_FROM)), tc - cycle); u + h <= tc; u++) if (s[u] !== null) out.push((D.y[u + h] - D.y[u]) / s[u]);
+    return out;
+  }
   /* pools over daily origins u from 2011-01-01 with u + h <= tc. kind 'z': (y[u+h] - y[u]) / (sigma_u sqrt h) (RW_VOL);
      kind 'return': y[u+h] - y[u] (RW_PLAIN). Used to check and rebuild the stored quantiles, not by the page. */
   function pool(D, kind, h, tc, lam) {
@@ -195,19 +209,26 @@ var BTCF = (function () {
   }
 
   /* one forecast: spec = {model, band}. band = {type:'error', log10:[lo, hi]} | {type:'z', q:[q10, q50, q90]}
-     | {type:'return', q:[...]} | null. Returns {point, lo, hi, sigma} in log10 (lo/hi null without a band). */
+     | {type:'return', q:[...]}
+     | {type:'term', q:[...], slow: days} | null; band.half = [25th, 75th percentile] in the same unit, or absent.
+     Returns {point, lo, hi, lo50, hi50, sigma} in log10 (lo/hi null without a band, lo50/hi50 null without band.half). */
   function forecast(c, spec, h, lam) {
     var id = spec.model, isRange = RANGE_IDS.indexOf(id) >= 0;
     var p = isRange ? point(c, RANGE_POINT[id], h, { pairRule: false }) : point(c, id, h);
-    var out = { point: p, lo: null, hi: null, sigma: null };
+    var out = { point: p, lo: null, hi: null, lo50: null, hi50: null, sigma: null }, u = 1;      // u = the size one unit of the band has in log10
     if (p === null || !spec.band) return out;
     var b = spec.band;
     if (b.type === 'error') { out.lo = p + b.log10[0]; out.hi = p + b.log10[1]; }
     else if (b.type === 'return') { out.lo = p + b.q[0]; out.hi = p + b.q[2]; }
+    else if (b.type === 'term') {        // sigma = the one-day equivalent, s / sqrt(h)
+      var s = termScales(c.D, h, c.tc, lam, b.slow)[c.tc];
+      u = s; out.sigma = s / Math.sqrt(h); out.lo = p + s * b.q[0]; out.hi = p + s * b.q[2];
+    }
     else if (b.type === 'z') {
       var sig = ewmaSigmas(c.D, lam, c.tc)[c.tc];
-      out.sigma = sig; out.lo = p + sig * Math.sqrt(h) * b.q[0]; out.hi = p + sig * Math.sqrt(h) * b.q[2];
+      u = sig * Math.sqrt(h); out.sigma = sig; out.lo = p + sig * Math.sqrt(h) * b.q[0]; out.hi = p + sig * Math.sqrt(h) * b.q[2];
     }
+    if (b.half) { out.lo50 = p + u * b.half[0]; out.hi50 = p + u * b.half[1]; }
     return out;
   }
   function dollars(v) { return v === null ? null : Math.floor(Math.pow(10, v) + 0.5); }
@@ -222,9 +243,16 @@ var BTCF = (function () {
   }
   function trendAhead(c, kind, s) { return point(c, kind === 'block' ? 'B_LINE' : 'C_LINE', s); }
 
+  /* the 20-year row's two live text slots (build_params.py rule 11): from the live trend line p (log10 dollars),
+     the matched middle = p moved by the frozen multiplier Y.mid_log10, and k = all bitcoin at the trend line (projected supply
+     Y.supply) / above-ground gold today (Y.gold_usd). At the data end both equal data/y20/results.json. */
+  function y20Slots(p, Y) {
+    return { mid: Math.pow(10, p + Y.mid_log10), k: Math.pow(10, p) * Y.supply / Y.gold_usd };
+  }
+
   return { DAY: DAY, parse: parse, iso: iso, gdays: gdays, completeDays: completeDays, withProvisional: withProvisional,
     build: build, dayAt: dayAt, idx: idx, fit: fit, trendAt: trendAt, windowStart: windowStart, epochBounds: epochBounds,
-    context: context, point: point, ewmaSigmas: ewmaSigmas, quantiles: quantiles, pool: pool, forecast: forecast,
-    dollars: dollars, trendGap: trendGap, trendPast: trendPast, trendAhead: trendAhead, POINT_IDS: POINT_IDS, RANGE_IDS: RANGE_IDS, RANGE_POINT: RANGE_POINT, MAX_GAP: MAX_GAP, PER_DAY: PER_DAY };
+    context: context, point: point, ewmaSigmas: ewmaSigmas, quantiles: quantiles, pool: pool, termScales: termScales, termPool: termPool, forecast: forecast,
+    dollars: dollars, trendGap: trendGap, trendPast: trendPast, trendAhead: trendAhead, y20Slots: y20Slots, POINT_IDS: POINT_IDS, RANGE_IDS: RANGE_IDS, RANGE_POINT: RANGE_POINT, MAX_GAP: MAX_GAP, PER_DAY: PER_DAY };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = BTCF;

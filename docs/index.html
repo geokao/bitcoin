@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bitcoin price forecaster</title>
-<meta name="description" content="A free, open bitcoin price forecaster. For each length of time it uses the method chosen by rules fixed before the tests ran, and shows how often its range held.">
+<meta name="description" content="A free, open bitcoin price forecaster, from 1 day to 20 years ahead. In backtests, its 1-year forecast has been more accurate than 52 other models and indicators.">
 <style>
-:root{color-scheme:light;--bg:#ffffff;--ink:#0e1a22;--mute:#5a6872;--line:#e2e6e9;--panel:#f4f6f7;--orange:#c96a05;--orange-soft:#f6dcc0;--accent:#0e1a22;--warn-bg:#fff4e0;--warn-line:#e0a24a;--trend:#2f6ea5}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1418;--ink:#e6edf1;--mute:#9aa8b2;--line:#25323b;--panel:#152027;--orange:#f0901f;--orange-soft:#4a2f12;--accent:#e6edf1;--warn-bg:#2b2111;--warn-line:#8a6424;--trend:#7db3e3}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d1418;--ink:#e6edf1;--mute:#9aa8b2;--line:#25323b;--panel:#152027;--orange:#f0901f;--orange-soft:#4a2f12;--accent:#e6edf1;--warn-bg:#2b2111;--warn-line:#8a6424;--trend:#7db3e3}
+:root{color-scheme:light;--bg:#ffffff;--ink:#0e1a22;--mute:#5a6872;--line:#e2e6e9;--panel:#f4f6f7;--orange:#c96a05;--orange-soft:#f6dcc0;--orange-mid:#e9b279;--accent:#0e1a22;--warn-bg:#fff4e0;--warn-line:#e0a24a;--trend:#2f6ea5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1418;--ink:#e6edf1;--mute:#9aa8b2;--line:#25323b;--panel:#152027;--orange:#f0901f;--orange-soft:#4a2f12;--orange-mid:#835019;--accent:#e6edf1;--warn-bg:#2b2111;--warn-line:#8a6424;--trend:#7db3e3}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1418;--ink:#e6edf1;--mute:#9aa8b2;--line:#25323b;--panel:#152027;--orange:#f0901f;--orange-soft:#4a2f12;--orange-mid:#835019;--accent:#e6edf1;--warn-bg:#2b2111;--warn-line:#8a6424;--trend:#7db3e3}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
@@ -33,8 +33,8 @@ h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;letter-spacing:-.02em;margin
 .pick{margin:22px 0 0}
 .pick .k{font-size:14px;color:var(--mute);margin:0 0 8px}
 .pick .sub{font-size:14px;color:var(--mute);margin:8px 0 0}
-.hz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-@media(min-width:760px){.hz{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.hz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(min-width:760px){.hz{grid-template-columns:repeat(9,minmax(0,1fr))}}
 .hz button{font:inherit;font-size:15px;padding:9px 4px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
 .hz button:hover{border-color:var(--mute)}
 .hz button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
@@ -45,6 +45,7 @@ h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;letter-spacing:-.02em;margin
 .card .price{font-size:clamp(34px,5vw,46px);font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 0;line-height:1.1}
 .card .price.rng{font-size:clamp(26px,3.4vw,34px);line-height:1.2}
 .card .range{font-size:17px;margin:12px 0 0;font-variant-numeric:tabular-nums}
+.card .range.two{margin-top:4px}
 .card .held{font-size:15px;margin:4px 0 0}
 .card .method{font-size:15px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink)}
 .card .note{font-size:14px;color:var(--mute);margin:8px 0 0}
@@ -58,6 +59,7 @@ h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;letter-spacing:-.02em;margin
 .legend i.f{border-top-style:dashed;border-color:var(--ink)}
 .legend i.p{border-color:var(--orange)}
 .legend i.r{height:10px;border:0;background:var(--orange-soft)}
+.legend i.h{height:10px;border:0;background:var(--orange-mid)}
 .legend i.t{border-color:var(--trend)}
 .legend i.d{width:9px;height:9px;border:0;border-radius:50%;background:var(--ink)}
 .legend i.w{width:3px;height:13px;border:0;background:var(--orange)}
@@ -68,6 +70,7 @@ svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var
 .g-price{fill:none;stroke:var(--orange);stroke-width:1.6}
 .g-fc{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:5 4}
 .g-band{fill:var(--orange-soft);stroke:none;opacity:.85}
+.g-band2{fill:var(--orange-mid);stroke:none}
 .g-trend{fill:none;stroke:var(--trend);stroke-width:1.8}
 .g-whisk{stroke:var(--orange);stroke-width:2.4}
 .g-today{stroke:var(--mute);stroke-width:1;stroke-dasharray:2 3}
@@ -90,6 +93,24 @@ td.n,th.n{text-align:right;padding-right:0;padding-left:10px;white-space:nowrap}
 th.n{white-space:normal}
 tr.me td{font-weight:600}
 .cap{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:70ch}
+.rp{margin-top:26px}
+.rp .cap:first-of-type{color:var(--ink);font-size:15px}
+.rp h3{font-size:16px;margin:18px 0 0;font-weight:650}
+.card .others{font-size:14px;margin:8px 0 0}
+#rptbl{max-width:1000px}
+#rptbl th,#rptbl td{font-size:14px}
+@media(max-width:699px){#rptbl thead{display:none}#rptbl,#rptbl tbody,#rptbl tr,#rptbl td{display:block;width:100%}
+#rptbl tr{padding:6px 0;border-bottom:1px solid var(--line)}#rptbl td{border:0;padding:1px 0;text-align:left;display:flex;justify-content:space-between;gap:12px}
+#rptbl td::before{content:attr(data-l);color:var(--mute)}#rptbl td:first-child{font-weight:600}#rptbl td:first-child::before{content:none}}
+.rebuild{margin-top:28px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;max-width:900px}
+.rebuild summary{cursor:pointer;font-weight:600;font-size:16px}
+.rebuild h3{font-size:15px;margin:16px 0 4px}
+.rebuild p,.rebuild li{font-size:14px;margin:4px 0;max-width:90ch}
+.rebuild ul,.rebuild ol{padding-left:20px;margin:4px 0}
+.rebuild code,.rebuild pre{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:480px){#rbrgtbl,#rbrgtbl thead,#rbrgtbl tbody{display:block}#rbrgtbl tr{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line);padding:5px 0}#rbrgtbl th,#rbrgtbl td{border:0;font-size:12px;padding:1px 0}#rbrgtbl th:first-child,#rbrgtbl td:first-child{grid-column:1/-1;font-size:13px}}
+.rebuild .tw{overflow-x:auto;margin:6px 0}.rebuild .tw th,.rebuild .tw td{font-size:13px;padding:5px 10px 5px 0}
+.rebuild pre{background:var(--panel);border-radius:8px;padding:8px 10px;white-space:pre-wrap;margin:6px 0}
 .about{margin-top:26px;font-size:14px;color:var(--mute);max-width:75ch}
 .about p{margin:6px 0}
 footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
@@ -106,10 +127,11 @@ footer p{margin:6px 0;max-width:80ch}
       <div class="theme" id="theme" role="group" aria-label="Colors"><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="true">Dark</button></div>
     </div>
     <h1>Bitcoin price forecaster</h1>
-    <p class="lede">Pick how far ahead you want to look. For each choice, the page uses the method chosen by rules fixed before the tests ran, and shows how often its range held.</p>
+    <p class="lede">Pick how far ahead you want to look. Each length up to 10 years runs the method picked for it, and each one beat at least 3 out of every 4 rival models in our tests.</p>
     <div class="case" id="case">
       <p id="casetext" hidden></p>
-      <p>Know a free, public model with a better tested record? Show it: <a id="caselink" href="https://github.com/geokao/bitcoin/issues/new?title=Challenge%3A%20" target="_blank" rel="noopener">open an issue on GitHub</a> with the model and its test.</p>
+      <p class="sm" id="caselist" hidden></p>
+      <p>Know a free, public model with a better tested record? Show it: open an issue on <a id="caselink" href="https://github.com/geokao/bitcoin/issues/new?title=Challenge%3A%20" target="_blank" rel="noopener">this GitHub page</a> with the model and its test.</p>
       <p class="sm" id="casecount" hidden></p>
     </div>
   </header>
@@ -123,7 +145,7 @@ footer p{margin:6px 0;max-width:80ch}
   <section class="pick">
     <p class="k">How far ahead?</p>
     <div class="hz" id="hz" role="group" aria-label="How far ahead"></div>
-    <p class="sub">Each length uses its own method; they don’t join into one path.</p>
+    <p class="sub">Each length uses the forecasting method we trust most.</p>
   </section>
 
   <p class="err" id="err" hidden></p>
@@ -133,12 +155,15 @@ footer p{margin:6px 0;max-width:80ch}
       <p class="when" id="when">&nbsp;</p>
       <p class="price" id="fc">…</p>
       <p class="range" id="range"></p>
+      <p class="range two" id="range2" hidden></p>
       <p class="growth" id="growth" hidden></p>
-      <p class="held" id="held"></p>
+      <p class="held" id="held" hidden></p>
+      <p class="held" id="mid" hidden></p>
       <p class="held" id="recent" hidden></p>
       <p class="method" id="method"></p>
       <p class="caveat" id="caveat" hidden></p>
       <p class="plain" id="plain" hidden></p>
+      <p class="others" id="others" hidden></p>
       <p class="note" id="note" hidden></p>
     </div>
     <div class="chartbox">
@@ -149,7 +174,7 @@ footer p{margin:6px 0;max-width:80ch}
 
   <section class="calc" id="calc" aria-labelledby="calch">
     <h2 id="calch">Your growth rate</h2>
-    <p class="intro">Enter the average price you paid and the date to count from. The page shows your yearly growth so far, and what it would be on the target date if the forecast’s middle is right.</p>
+    <p class="intro">Enter your average price and a start date to see your yearly growth so far, and what it would be if the forecast comes true.</p>
     <div class="cf">
       <label for="cprice">Average price paid (US dollars)<input id="cprice" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="30,000"></label>
       <label for="cdate">Start counting from<input id="cdate" type="date" min="2010-07-18"></label>
@@ -160,19 +185,168 @@ footer p{margin:6px 0;max-width:80ch}
     <p class="cap">Your numbers stay on this page; nothing is saved or sent.</p>
   </section>
 
-  <section class="score">
+  <section class="score" id="tests">
     <h2>How it did in past tests</h2>
-    <table id="tbl"></table>
-    <p class="cap" id="tblcap" hidden></p>
-    <p class="cap" id="tblnote" hidden></p>
-    <p class="cap" id="tblpick" hidden></p>
-    <p class="cap">Typical miss: in half of the past tests, the real price ended up within this factor of the forecast, above or below. ×1.5 means somewhere between two-thirds of the forecast and one and a half times it. Each test made a forecast using only prices known on that day, then checked it against what actually happened.</p>
+    <p class="cap" id="sline" hidden></p>
+    <table id="stbl"></table>
+    <p class="cap" id="snote" hidden></p>
+  </section>
+
+  <section class="rp" id="rp" aria-labelledby="rph">
+    <h2 id="rph">How long past bear markets stayed below the realized price</h2>
+    <p class="cap" id="rpintro" hidden></p>
+    <table id="btbl"></table>
+    <p class="cap" id="bnote" hidden></p>
+    <h3 id="rphh" hidden>Does it improve the forecast?</h3>
+    <p class="cap" id="bhelp" hidden></p>
   </section>
 
   <section class="about">
     <p id="hist"></p>
-    <p>An 80% range aims to hold 8 times in 10. Where past tests show a range held noticeably more or less often than that, or it could not be measured yet, the page calls it a likely range instead. The page checks the live price every minute, reloads the daily price history every hour, and updates the forecast. All dates are UTC.</p>
   </section>
+
+  <details class="rebuild" id="rebuild">
+    <summary>The fine print: how to rebuild or beat this forecast (for people and AI)</summary>
+    <p>Everything a person or an AI needs to rebuild each number on this page and to try to beat it, read literally. Full detail, the code and the rules written before the tests: <a href="https://github.com/geokao/bitcoin/blob/main/method/README.md" target="_blank" rel="noopener">method/README.md</a>.</p>
+    <h3 id="fh">Past tests at this length, in full</h3>
+    <p>This part follows the length chosen at the top of the page.</p>
+    <p id="fcount" hidden></p>
+    <div class="tw"><table id="tbl"></table></div>
+    <p id="tblcap" hidden></p>
+    <p id="tblnote" hidden></p>
+    <p id="tblpick" hidden></p>
+    <p id="tblzoo" hidden></p>
+    <p id="tblmiss">Typical miss: in half of the past tests, the real price ended up within this factor of the forecast, above or below. ×1.5 means somewhere between two-thirds of the forecast and one and a half times it. Each test made a forecast from the prices known on that day, then checked it against what actually happened.</p>
+    <p id="fmid" hidden></p>
+    <p id="fchg" hidden></p>
+    <p id="fheld" hidden></p>
+    <p id="frec" hidden></p>
+    <p id="fmeth" hidden></p>
+    <p id="foth" hidden></p>
+    <h3>Every length at a glance</h3>
+    <div class="tw"><table id="fcnt"></table></div>
+    <p>Close calls count as a better score here; the fourth column leaves them out. <span id="fchosen"></span> Each length’s method was picked by scoring forecasts made on past dates, and some lengths share one; they don’t join into one path. 20 years extends the 10-year growth curve.</p>
+    <p id="fcase" hidden></p>
+    <p id="flist" hidden></p>
+    <p id="flabels">A range labelled “80% range” held in 75% to 85% of its past tests; a range that held less or more often is labelled “likely range”. At 5, 10 and 20 years no share could be measured, so the page says “Range”: at 5 and 10 years it comes from the misses in past tests, and at 20 years from the same growth curve’s misses on forecasts of 2 to 10 years made on past dates (see “20 years” below). A “50% range” spans the middle half of the past errors; the page shows one where it held in 45% to 55% of past tests. The page checks the live price every minute, reloads the daily price history every hour, and updates the forecast. All dates are UTC.</p>
+    <h3>The realized price, in full</h3>
+    <table id="rptbl"></table>
+    <p id="rpcols" hidden></p>
+    <p id="rpnote" hidden></p>
+    <p id="rpother">Another public chart, <a href="https://charts.bitbo.io/" target="_blank" rel="noopener">charts.bitbo.io</a>, counts 122, 303, 140 and 179 days for these four bears from its own realized-price data.</p>
+    <p id="rphelp" hidden></p>
+    <p id="rpr2" hidden></p>
+    <p id="fr1" hidden></p>
+    <h3>Data</h3>
+    <p>Coin Metrics Community API, daily, asset btc, metrics PriceUSD, BlkCnt and CapMVRVCur, rows from 2009-01-03 (prices start 2010-07-18). The page’s choices use data through <span data-p="data_end"></span>. In the repository’s method folder, <code>python3 get_data.py --end <span data-p="data_end"></span></code> writes <code>data/coinmetrics-btc-<span data-p="data_end"></span>.json</code> and prints its sha256, which was <code><span data-p="data_sha"></span></code> when the choices were made; a different one means Coin Metrics has revised its history.</p>
+    <h3>Notation (used everywhere below)</h3>
+    <ul>
+      <li>Day i counts calendar days (UTC) from 2010-07-18, the first day with a price: i = 0 is 2010-07-18. y_i = log10 of day i’s PriceUSD (a day with no price carries the previous one). Dollars = 10^y; the page rounds a forecast to whole dollars as ⌊10^y + 0.5⌋ before its display rounding.</li>
+      <li>H_i = block height at the END of day i = the running total of BlkCnt from 2009-01-03 through day i, inclusive (not the start of the day, not the total minus 1).</li>
+      <li>D(i) = calendar days from 2009-01-03 to day i, with 2009-01-03 as day 0 (so D = 561 on 2010-07-18).</li>
+      <li>t = the day the forecast starts from (see Today’s starting point); h = days ahead; the forecast is for day t + h.</li>
+      <li>Q_p(list) = the element at index ⌊p·(N − 1)⌋ of the list sorted ascending, counting from 0, no interpolation (N = the list’s length). This is the only percentile rule the page’s own figures use, including medians (Q_0.5). The test scores and intervals below are the exception: a “median” there is the statistical median (the mean of the two middle values when N is even), and a bootstrap interval’s ends are numpy’s default percentiles (linear between ranks).</li>
+      <li>Every line below is refitted each day on days 0 … t only. Parameters are printed at full precision from the page’s settings file, params.json.</li>
+    </ul>
+    <h3>Today’s starting point</h3>
+    <p>Only complete UTC days are used: a trailing day with no BlkCnt is unfinished and dropped. Let c = the last complete day and g = whole days from c to today’s UTC date.</p>
+    <ul>
+      <li>Live price available and g = 1, 2 or 3: a new day t = today is added, with y_t = log10(live price) (Coinbase; Kraken if that fails) and H_t = the live tip height (mempool.space; if the tip fails, H_t = H_c + 144·g; a tip below H_c is raised to H_c). For g = 2 or 3 the days between c and t carry c’s price, and the B = H_t − H_c new blocks are shared: day j of g gets ⌊B·j/g⌋ − ⌊B·(j − 1)/g⌋.</li>
+      <li>Live price fails: t = c and H_t = H_c (the +144-a-day height fallback does not apply). A forecast is shown only if g = 1; for g = 2 or 3 there is none.</li>
+      <li>g above 3, or the price history fails: no forecast.</li>
+      <li>Jumpiness (σ, and s at 1 month and 3 months) is always taken at day c, from complete days only, never from the live price.</li>
+      <li>A live price is used for at most 10 minutes after it was fetched and only on the UTC day it was fetched; after that the page follows the “Live price fails” rule.</li>
+    </ul>
+    <p>Target date = day t + h in calendar days (UTC): 1 day = 1, 1 week = 7, 1 month = 30, 3 months = 90, 6 months = 180, 1 year = 365, 5 years = 1,826, 10 years = 3,652, 20 years = 7,305. Because h is fixed in days, 1 year, 5 years and 10 years land one day before the calendar anniversary when the span contains 1, 2 or 3 Feb 29s respectively (10 years does for every start from Mar 1, 2026 to Feb 29, 2028); 20 years always lands on it.</p>
+    <h3>The method at each length</h3>
+    <ul id="rbdef"></ul>
+    <ul id="rbm"></ul>
+    <h3 id="rbuph">Update: 1 month and 3 months</h3>
+    <ul id="rbup"></ul>
+    <p>The full record, with what could be wrong with this choice: <a href="https://github.com/geokao/bitcoin/blob/main/method/UPDATE-2026-12-21.md" target="_blank" rel="noopener">method/UPDATE-2026-12-21.md</a>. The code: <a href="https://github.com/geokao/bitcoin/blob/main/method/near_update.py" target="_blank" rel="noopener">method/near_update.py</a>.</p>
+    <h3>Tighter ranges (December 21, 2026)</h3>
+    <div class="tw"><table id="rbrgtbl"></table></div>
+    <ul id="rbrg"></ul>
+    <p>The code and its output: <a href="https://github.com/geokao/bitcoin/blob/main/method/range_test.py" target="_blank" rel="noopener">method/range_test.py</a> and <a href="https://github.com/geokao/bitcoin/blob/main/method/range_test.json" target="_blank" rel="noopener">range_test.json</a> (the twelve versions), <a href="https://github.com/geokao/bitcoin/blob/main/method/range_robust.py" target="_blank" rel="noopener">method/range_robust.py</a> and <a href="https://github.com/geokao/bitcoin/blob/main/method/range_robust.json" target="_blank" rel="noopener">range_robust.json</a> (the 13th and the report-only checks).</p>
+    <h3>The short table on the page</h3>
+    <p>6 months to 10 years: “off by 36%” is a typical miss of ×1.36. In half of the tests, the higher of the forecast and the real price was at most 36% above the lower. Every row uses the same test dates; a model that wasn’t scored on all of them is left out (the rainbow chart at 10 years; Cycle Repeat at 5 and 10 years, which replays only the last four). Power law = the calendar power law, refitted on every test date. Cycle Repeat = a replay of the last 210,000 blocks. Rainbow chart = the original 2014 regression with its published constants. Versions published later are scored only from their publication on, so they are in the full list instead. These three are shown because many people know them; the closest rivals are in the full list. Stock-to-flow is well known too, but our rebuild doesn’t reproduce its author’s published slope, so its score is in the full list only. 1 day to 3 months: “6% worse” means a range score 6% higher than this method’s on the same tests.</p>
+    <h3>How each length was tested</h3>
+    <p>Test dates are one a week at every length; the test itself always runs the full length, so a 1-year test compares the forecast with the price 365 days later. Each test made a forecast on a weekly test date using only data up to that date, then compared it with the price h days later; error = forecast − actual, in log10. 1 day to 3 months: weekly test dates from 2016-07-10 (also scored from 2019-01-06 and 2022-01-02); score = the 80% interval score in log10, (U − L) + 10·[max(L − y, 0) + max(y − U, 0)], averaged over the test dates; lower is better. In the first run, RW-VOL was the default and a challenger (RW-PLAIN, ENS-VOL, PULL-VOL) replaced it only if its average score was lower and a 90% moving-block bootstrap interval of the difference (2,000 draws, seed 20261220, blocks of 13 weekly tests, 26 at 3 months) lay entirely on its side. At 1 month and 3 months RW-TERM replaced RW-VOL later (the update above). 6 months to 5 years: weekly test dates from 2016-07-10 (also scored from 2019-01-06 and 2022-01-02); 10 years: from 2013-01-06. Score = the median |log10 error| over those test dates; methods within 0.004 of the best count as tied and the simplest wins (price stays put, line, cautious line, pull, average; calendar and block clock equal); a method must work on every test date. “80% range” is printed only where the share of tests the range held, each range built only from errors already finished at that date, was 75% to 85%; any other measured share is “Likely range”, and where none can be measured (5 and 10 years) the label is “Range”. “Separate stretches” = (last test date − first test date used to pick the method, in days) ÷ h, rounded to 2 decimals (<span id="rbst"></span>); below 3, the overlap sentence under Limits of the tests reads “less than half of one” below 0.5, “less than one” below 1, otherwise “only about N” with N rounded to a whole number.</p>
+    <p>“This range held in X% of past 1-year tests” on the card, read literally:</p>
+    <ul id="rbcov"></ul>
+    <h3>Limits of the tests</h3>
+    <p>The cards state their figures plainly; these are the limits behind them, in full.</p>
+    <ul id="rblim"></ul>
+    <h3>20 years</h3>
+    <ul id="rb20"></ul>
+    <p>The rules were frozen before the result: <a href="https://github.com/geokao/bitcoin/blob/main/method/PREREG-20y-2026-12-21.md" target="_blank" rel="noopener">method/PREREG-20y-2026-12-21.md</a>; <code>y20.py</code> runs them.</p>
+    <h3>Could chance produce these leads?</h3>
+    <p id="rbchintro"></p>
+    <div class="tw"><table id="rbchtbl"></table></div>
+    <ul id="rbch"></ul>
+    <p>The code and its output: <a href="https://github.com/geokao/bitcoin/blob/main/method/random_price_test.py" target="_blank" rel="noopener">method/random_price_test.py</a>, <a href="https://github.com/geokao/bitcoin/blob/main/method/random_price_test.json" target="_blank" rel="noopener">method/random_price_test.json</a>.</p>
+    <h3>Growth that levels off</h3>
+    <p>QFILABS, <a href="https://qfilabs.ai/research/a-good-fit-is-not-a-law" target="_blank" rel="noopener">“A good fit is not a law”</a> (December 2026), shows that a Gompertz and a logistic curve, whose growth levels off, fit the past almost as well as a power law. Both were refitted here at every weekly test date on the prices known then (<a href="https://github.com/geokao/bitcoin/blob/main/method/growth_curves.py" target="_blank" rel="noopener">method/growth_curves.py</a>).</p>
+    <div class="tw"><table id="rbcutbl"></table></div>
+    <ul id="rbcu"></ul>
+    <p>A correction: <code>zoo/untestable.json</code> says the Metcalfe part of Wheatley, Sornette and others is “not stated”. It is stated, in <a href="https://doi.org/10.1098/rsos.180538" target="_blank" rel="noopener">their paper</a>: ln(market cap) = 1.51 + 1.69 ln(active addresses). <span id="rbmet"></span></p>
+    <p>All three were scored here after the first run. The Gompertz curve and this Metcalfe formula aren’t among the 52 scored or the 125 listed on this page; the paper behind the formula is listed as untestable (LPPLS_SORNETTE). The logistic curve is the formula the first run scored as LOGGROWTH_GENERIC, fitted here with other fitting steps, so its figures differ a little.</p>
+    <h3>Forecast log</h3>
+    <p id="rblog">Every forecast stays on the record in <a href="https://github.com/geokao/bitcoin/blob/main/method/forecast-log.csv" target="_blank" rel="noopener">method/forecast-log.csv</a>, from the stored close at each data refresh. Old rows are never edited, and anyone can score them later.</p>
+    <h3>The realized-price rule, step by step</h3>
+    <ul id="rbrp"></ul>
+    <h3>Run it, in order</h3>
+    <pre>cd method
+python3 get_data.py --end <span data-p="data_end"></span>
+python3 test_nearterm.py
+python3 test_horizons.py
+python3 y20.py data/coinmetrics-btc-<span data-p="data_end"></span>.json
+python3 near_update.py
+python3 build_params.py --out /tmp/params.json
+cmp /tmp/params.json ../docs/params.json
+node twin_test.mjs</pre>
+    <p><code>near_update.py</code> reads the rivals’ stored forecasts in <code>zoo/cache/</code> and computes any that are missing, so the first run takes longer. Its output, <code>near_update.json</code>, is already in the folder.</p>
+    <h3>Test another model</h3>
+    <p>The rival-model tests (the “model zoo”) are in <code>method/zoo</code>. Rules, frozen before any rival was scored: <a href="https://github.com/geokao/bitcoin/blob/main/method/zoo/PROTOCOL.md" target="_blank" rel="noopener">PROTOCOL.md</a>. The bar for replacing a method, from December 21, 2026 on: <a href="https://github.com/geokao/bitcoin/blob/main/method/CHALLENGE-RULES.md" target="_blank" rel="noopener">CHALLENGE-RULES.md</a>. How to submit or run a model: <a href="https://github.com/geokao/bitcoin/blob/main/method/zoo/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>. Results: <a href="https://github.com/geokao/bitcoin/blob/main/method/zoo/RESULTS.md" target="_blank" rel="noopener">RESULTS.md</a>. Needs Python 3.9+ with numpy and scipy; run from <code>method/</code>, in order:</p>
+    <pre>python3 get_data.py --end <span data-p="data_end"></span>
+python3 test_nearterm.py
+python3 test_horizons.py
+python3 -I zoo/fetch_extra.py
+python3 zoo/run.py --phase1
+python3 zoo/run.py
+python3 zoo/run.py --register &lt;ID&gt;
+python3 zoo/run.py --only &lt;ID&gt;
+python3 zoo/run.py
+python3 zoo/page_counts.py
+python3 gate_audit.py
+python3 near_update.py
+python3 challenge_gate.py &lt;ID&gt;</pre>
+    <ul id="rbzoo">
+      <li>Lines 1–3: the main data file (<code>run.py</code> stops unless its sha256 is the one in PROTOCOL.md) and the stored results the page’s own rows must reproduce. Line 4: the extra free series some models need, cut at the same data end, into <code>zoo/data/</code>.</li>
+      <li>Lines 5–6, once: every control (about 10 minutes on 8 cores the first time), then every registered model; this fills <code>zoo/cache/</code>.</li>
+      <li>Your model is one file, <code>zoo/models/&lt;ID&gt;.py</code>, in the form of the files already there (its formula as the source states it, and one figure the source published, as its check). Line 7 writes its registration line on your machine; <code>run.py</code> refuses to score a model without one for its current file and the current harness.</li>
+      <li>Line 8 scores that one model at every length, against this page’s method (at 1 month and 3 months, against the first method; line 12 redoes those two against the current one): about 10 seconds for DVOL and 24 for EUTHYMIA on 8 cores, measured 2026-12-21 with the cache warm. It rewrites <code>zoo/results.json</code> and <code>zoo/RESULTS.md</code> with that model alone, so its reality-check p there covers that model only. Lines 9–10 bring back the full tables with your model in them; only the new model is computed. Line 11 recomputes how strict the first run’s bar was (Rival tests in full, below) from <code>zoo/cache/</code> into <code>gate_audit.json</code>, which <code>build_params.py</code> reads. Line 13 prints the deciding test: rules 3 to 6 below, against the page’s current methods.</li>
+      <li>Three bins at each length, from the difference D = rival’s score − this method’s score on the test dates both have (scores as above: the 80% interval score averaged, 1 day to 3 months; the median |log10 error|, 6 months on). Interval: 2,000 moving-block bootstrap draws over the weekly test dates (blocks of 13 dates up to 1 month, 26 at 3 months, ⌈h/7⌉ beyond; ⌈n/b⌉ block starts drawn uniformly from 0 … n − b, joined and cut to n; <code>numpy.random.default_rng(20261220)</code>, one draw set per length, shared by every rival); a rival with fewer dates keeps only the drawn dates it has; the 90% interval = the 5th and 95th percentiles of D over the draws. Clearly worse = the whole interval is above zero; too close to call (“tied”) = it includes zero; lower = D &lt; 0 whatever the interval, and the rival is then named on the page.</li>
+      <li>What counts: a published formula rebuilt and refitted on each test date’s data (A-wf) whose check against a figure its own source published passes, and the implied-volatility rule (C) at 1 day to 3 months. Shown, never counted: parts of this page’s method at that length; fixed published coefficients (A-fixed: scored only after their publication date, and our method was chosen with hindsight, so the comparison would not be fair); indicators run through a rule this project wrote (family B: an anchor line such as the realized price, or a signal that corrects this page’s forecast); regime rules (family R, whose outcomes were known before the test was written); and any rebuild whose published figure was not reproduced. Variants of one idea count as one idea (“kin”).</li>
+      <li>The first run’s bar (PROTOCOL.md § 7.1), decided only where test dates ÷ block length ≥ 8 (1 day to 1 year): a lower score on the weekly tests from 2016-07-10, AND White’s reality check p &lt; 0.05, AND the same sign on the tests from 2019-01-06 only, AND its registration line pushed to the repository before the run. Reality check over every counted rival at that length: I = this method’s score − the rival’s, n = its test dates, V = max of √n·I; on each of the same 2,000 draws, V* = max of √n·(I* − I); p = the share of draws with V* ≥ V. Test dates ÷ block length per length: <span id="rbeb"></span>. 5 and 10 years are not decided: too few separate stretches. This bar was replaced because rivals that score far worse could drown out a real improvement in its luck test.</li>
+    </ul>
+    <h3>The bar from now on</h3>
+    <p><a href="https://github.com/geokao/bitcoin/blob/main/method/CHALLENGE-RULES.md" target="_blank" rel="noopener">CHALLENGE-RULES.md</a>, version 1.2. A challenger replaces this page’s method at a length from 1 day to 1 year when all seven hold there:</p>
+    <ol id="rbbar">
+      <li>A rule anyone can rebuild: a published formula that reproduces a figure its own source published, or a fixed rule on public data written out in full, with every version tried on this history listed, including any scored in private before registering.</li>
+      <li>Free to show: the data and terms allow a free public page to use the forecast.</li>
+      <li>A better score than this page’s method on the weekly tests from 2016-07-10, or, if its data start later, on its own dates with at least 8 separate stretches. The score is the average 80% interval score from 1 day to 3 months, and the typical miss at 6 months and 1 year.</li>
+      <li>More than luck: p &lt; 0.0083 in <code>challenge_gate.py</code> (0.05 shared across the six lengths), with every version listed under the first rule in the test: <code>python3 challenge_gate.py &lt;ID&gt; +&lt;other version&gt;</code>.</li>
+      <li>It lasts: also better on the tests from 2019-01-06 (the later half of its tests if its data start after that) and, from 1 day to 3 months, on all seven weekday starts.</li>
+      <li>An honest range: from 1 day to 3 months, the 80% range held in 75% to 85% of the tests, averaged over the seven weekday starts.</li>
+      <li>Registered first: its registration line was public before its scoring run.</li>
+    </ol>
+    <p>If several pass, the lowest score on the dates they share wins, and it goes live at the next data refresh. 5 and 10 years stay undecided until they have at least 8 separate stretches.</p>
+    <h3>Rival tests in full</h3>
+    <ul id="rbzd"></ul>
+    <h3>Share an improvement</h3>
+    <p id="rbshare">Found a better method? Open a GitHub issue at <a href="https://github.com/geokao/bitcoin/issues/new?title=Challenge%3A%20" target="_blank" rel="noopener">github.com/geokao/bitcoin/issues/new</a> with the title “Challenge: &lt;model name&gt;”. Include the formula, its public source and one figure the source itself published, so it can be rebuilt and scored on the same weekly tests. A fixed rule of your own on public data counts too: write it out in full and list every version you tried. A challenge succeeds when it meets the seven rules above (<a href="https://github.com/geokao/bitcoin/blob/main/method/CHALLENGE-RULES.md" target="_blank" rel="noopener">CHALLENGE-RULES.md</a>) at a length from 1 day to 1 year.</p>
+  </details>
 
   <footer>
     <p>Price history and daily block counts: <a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener">Coin Metrics Community Network Data</a>, licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Live price: <a href="https://www.coinbase.com/price/bitcoin" target="_blank" rel="noopener">Coinbase</a> (backup: <a href="https://www.kraken.com/prices/bitcoin" target="_blank" rel="noopener">Kraken</a>). Live block count: <a href="https://mempool.space/" target="_blank" rel="noopener">mempool.space</a>.</p>

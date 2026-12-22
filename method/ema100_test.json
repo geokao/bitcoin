@@ -1,0 +1,598 @@
+{
+ "source": "https://x.com/TheRealPlanC/status/2135139616042709447",
+ "data_end": "2026-12-19",
+ "depth": {
+  "EMA": {
+   "sd_100": 3.451002907098942,
+   "rank_100": 14,
+   "tried": 90,
+   "best_weeks": 114,
+   "best_sd": 3.277037831751358,
+   "within_a_point": [
+    82,
+    150
+   ]
+  },
+  "SMA": {
+   "sd_100": 5.58729339927626,
+   "rank_100": 14,
+   "tried": 90,
+   "best_weeks": 84,
+   "best_sd": 4.225291120551027,
+   "within_a_point": [
+    76,
+    94
+   ]
+  },
+  "average_now": 76067.58951268977,
+  "half": 38033.79475634488,
+  "price": 47070.0743444652,
+  "below": 38.12072310163993
+ },
+ "rows": [
+  {
+   "length": 1,
+   "model": "EMA100W",
+   "n": 545,
+   "score": 0.3323068955168005,
+   "page": 0.058706580961944525,
+   "diff": 0.273600314554856,
+   "ci90": [
+    0.22887001910550897,
+    0.31800422610768675
+   ],
+   "bin": "clearly worse",
+   "gate": "  1 d: no  difference +0.2736 on 545 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range FAIL"
+  },
+  {
+   "length": 1,
+   "model": "EMA730D",
+   "n": 545,
+   "score": 0.348837999273921,
+   "page": 0.058706580961944525,
+   "diff": 0.2901314183119764,
+   "ci90": [
+    0.24339081777793306,
+    0.33670233875843
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 1,
+   "model": "SMA100W",
+   "n": 545,
+   "score": 0.4538104195057335,
+   "page": 0.058706580961944525,
+   "diff": 0.3951038385437889,
+   "ci90": [
+    0.3273645522970238,
+    0.46375112386647965
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 1,
+   "model": "EMA100W_GAP",
+   "n": 545,
+   "score": 0.05868074899487717,
+   "page": 0.058706580961944525,
+   "diff": -2.583196706735302e-05,
+   "ci90": [
+    -0.0003606657841715613,
+    0.0002916702219999027
+   ],
+   "bin": "lower",
+   "gate": "  1 d: no  difference -0.0000 on 545 dates, t 0.13, p 0.8195, pool 5 \u00b7 score ok \u00b7 luck FAIL \u00b7 later dates ok \u00b7 weekdays FAIL \u00b7 range ok"
+  },
+  {
+   "length": 1,
+   "model": "EMA730D_GAP",
+   "n": 545,
+   "score": 0.05868769937122885,
+   "page": 0.058706580961944525,
+   "diff": -1.8881590715677648e-05,
+   "ci90": [
+    -0.0003571185993071634,
+    0.00030069159236601985
+   ],
+   "bin": "lower"
+  },
+  {
+   "length": 1,
+   "model": "SMA100W_GAP",
+   "n": 545,
+   "score": 0.058542314642232925,
+   "page": 0.058706580961944525,
+   "diff": -0.00016426631971160933,
+   "ci90": [
+    -0.00040865509042132994,
+    6.10473855363824e-05
+   ],
+   "bin": "lower"
+  },
+  {
+   "length": 1,
+   "model": "CYCLE_MAP",
+   "n": 393,
+   "score": 0.056899980971076417,
+   "page": 0.057143357156445286,
+   "diff": -0.00024337618536887136,
+   "ci90": [
+    -0.0007643230559564536,
+    0.00020129294546485414
+   ],
+   "bin": "lower",
+   "gate": "  1 d: no  difference -0.0002 on 393 dates, t 0.83, p 0.5030, pool 5 \u00b7 score ok \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range ok"
+  },
+  {
+   "length": 7,
+   "model": "EMA100W",
+   "n": 544,
+   "score": 0.36616931907876343,
+   "page": 0.14799974240440866,
+   "diff": 0.21816957667435483,
+   "ci90": [
+    0.1808718572268857,
+    0.25805185466446157
+   ],
+   "bin": "clearly worse",
+   "gate": "  7 d: no  difference +0.2182 on 544 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range FAIL"
+  },
+  {
+   "length": 7,
+   "model": "EMA730D",
+   "n": 544,
+   "score": 0.3804322648869274,
+   "page": 0.14799974240440866,
+   "diff": 0.23243252248251878,
+   "ci90": [
+    0.19336730662926954,
+    0.27386492855467875
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 7,
+   "model": "SMA100W",
+   "n": 544,
+   "score": 0.48586710430596036,
+   "page": 0.14799974240440866,
+   "diff": 0.33786736190155164,
+   "ci90": [
+    0.2759336436904194,
+    0.4062785644165988
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 7,
+   "model": "EMA100W_GAP",
+   "n": 544,
+   "score": 0.15102003163781874,
+   "page": 0.14799974240440866,
+   "diff": 0.0030202892334101183,
+   "ci90": [
+    -0.0006011374026982417,
+    0.007554642774233584
+   ],
+   "bin": "tied",
+   "gate": "  7 d: no  difference +0.0030 on 544 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates ok \u00b7 weekdays FAIL \u00b7 range ok"
+  },
+  {
+   "length": 7,
+   "model": "EMA730D_GAP",
+   "n": 544,
+   "score": 0.15104971936913342,
+   "page": 0.14799974240440866,
+   "diff": 0.003049976964724757,
+   "ci90": [
+    -0.0005574737664464665,
+    0.0075774451221434355
+   ],
+   "bin": "tied"
+  },
+  {
+   "length": 7,
+   "model": "SMA100W_GAP",
+   "n": 544,
+   "score": 0.14813232830955333,
+   "page": 0.14799974240440866,
+   "diff": 0.0001325859051446843,
+   "ci90": [
+    -0.0019915513724789884,
+    0.002867347294596225
+   ],
+   "bin": "tied"
+  },
+  {
+   "length": 7,
+   "model": "CYCLE_MAP",
+   "n": 391,
+   "score": 0.13608345409026476,
+   "page": 0.13488817806253844,
+   "diff": 0.001195276027726297,
+   "ci90": [
+    -0.0007271742701264184,
+    0.00440633520379469
+   ],
+   "bin": "tied",
+   "gate": "  7 d: no  difference +0.0012 on 391 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range ok"
+  },
+  {
+   "length": 30,
+   "model": "EMA100W",
+   "n": 541,
+   "score": 0.5175214692513723,
+   "page": 0.3408461708868322,
+   "diff": 0.17667529836454002,
+   "ci90": [
+    0.13823497248034583,
+    0.22598761734805228
+   ],
+   "bin": "clearly worse",
+   "gate": " 30 d: no  difference +0.1767 on 541 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range FAIL"
+  },
+  {
+   "length": 30,
+   "model": "EMA730D",
+   "n": 541,
+   "score": 0.5252974587501928,
+   "page": 0.3408461708868322,
+   "diff": 0.18445128786336065,
+   "ci90": [
+    0.14520889355531175,
+    0.2343455887628986
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 30,
+   "model": "SMA100W",
+   "n": 541,
+   "score": 0.6061086365617172,
+   "page": 0.3408461708868322,
+   "diff": 0.26526246567488504,
+   "ci90": [
+    0.19271264905129565,
+    0.3596859150110743
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 30,
+   "model": "EMA100W_GAP",
+   "n": 541,
+   "score": 0.3964797760305032,
+   "page": 0.3408461708868322,
+   "diff": 0.055633605143670946,
+   "ci90": [
+    0.034431839408516914,
+    0.07812100751151013
+   ],
+   "bin": "clearly worse",
+   "gate": " 30 d: no  difference +0.0556 on 541 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range ok"
+  },
+  {
+   "length": 30,
+   "model": "EMA730D_GAP",
+   "n": 541,
+   "score": 0.3965234568591888,
+   "page": 0.3408461708868322,
+   "diff": 0.055677285972356536,
+   "ci90": [
+    0.03445606926293509,
+    0.07824730396435663
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 30,
+   "model": "SMA100W_GAP",
+   "n": 541,
+   "score": 0.3685660324559329,
+   "page": 0.3408461708868322,
+   "diff": 0.027719861569100664,
+   "ci90": [
+    0.01251725283399741,
+    0.043174145816429046
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 30,
+   "model": "CYCLE_MAP",
+   "n": 381,
+   "score": 0.35347531481021494,
+   "page": 0.29838537502723766,
+   "diff": 0.055089939782977146,
+   "ci90": [
+    0.037028586473512363,
+    0.06954390003316505
+   ],
+   "bin": "clearly worse",
+   "gate": " 30 d: no  difference +0.0551 on 381 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range ok"
+  },
+  {
+   "length": 90,
+   "model": "EMA100W",
+   "n": 533,
+   "score": 0.899556938884562,
+   "page": 0.6230288543866181,
+   "diff": 0.27652808449794397,
+   "ci90": [
+    0.22505938168660508,
+    0.3398867260837941
+   ],
+   "bin": "clearly worse",
+   "gate": " 90 d: no  difference +0.2765 on 533 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range FAIL"
+  },
+  {
+   "length": 90,
+   "model": "EMA730D",
+   "n": 533,
+   "score": 0.9030244218155358,
+   "page": 0.6230288543866181,
+   "diff": 0.27999556742891774,
+   "ci90": [
+    0.22868753152711765,
+    0.34343180305306664
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 90,
+   "model": "SMA100W",
+   "n": 533,
+   "score": 0.9095318322358694,
+   "page": 0.6230288543866181,
+   "diff": 0.2865029778492513,
+   "ci90": [
+    0.2301315961235898,
+    0.34709461197519004
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 90,
+   "model": "EMA100W_GAP",
+   "n": 533,
+   "score": 0.7870230581241322,
+   "page": 0.6230288543866181,
+   "diff": 0.16399420373751408,
+   "ci90": [
+    0.12612180287216823,
+    0.21019333293993708
+   ],
+   "bin": "clearly worse",
+   "gate": " 90 d: no  difference +0.1640 on 533 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range FAIL"
+  },
+  {
+   "length": 90,
+   "model": "EMA730D_GAP",
+   "n": 533,
+   "score": 0.7861824409592725,
+   "page": 0.6230288543866181,
+   "diff": 0.16315358657265447,
+   "ci90": [
+    0.12571105015707926,
+    0.20922967711246562
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 90,
+   "model": "SMA100W_GAP",
+   "n": 533,
+   "score": 0.758486595957812,
+   "page": 0.6230288543866181,
+   "diff": 0.13545774157119383,
+   "ci90": [
+    0.07938514113557724,
+    0.20057607035207045
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 90,
+   "model": "CYCLE_MAP",
+   "n": 356,
+   "score": 0.7671093451569073,
+   "page": 0.529858250485463,
+   "diff": 0.23725109467144445,
+   "ci90": [
+    0.09941409070040264,
+    0.3633657782284507
+   ],
+   "bin": "clearly worse",
+   "gate": " 90 d: no  difference +0.2373 on 356 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL \u00b7 weekdays FAIL \u00b7 range ok"
+  },
+  {
+   "length": 180,
+   "model": "EMA100W",
+   "n": 520,
+   "score": 0.23675326683452846,
+   "page": 0.11849543048169431,
+   "diff": 0.11825783635283416,
+   "ci90": [
+    0.06601264798765757,
+    0.1868774076863963
+   ],
+   "bin": "clearly worse",
+   "gate": "180 d: no  difference +0.1183 on 520 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL"
+  },
+  {
+   "length": 180,
+   "model": "EMA730D",
+   "n": 520,
+   "score": 0.2426498531102803,
+   "page": 0.11849543048169431,
+   "diff": 0.124154422628586,
+   "ci90": [
+    0.06844987810449436,
+    0.18432059681808452
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 180,
+   "model": "SMA100W",
+   "n": 520,
+   "score": 0.2502587017194269,
+   "page": 0.11849543048169431,
+   "diff": 0.13176327123773257,
+   "ci90": [
+    0.08196238776666241,
+    0.19701923038413727
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 180,
+   "model": "EMA100W_GAP",
+   "n": 520,
+   "score": 0.12358638053423787,
+   "page": 0.11849543048169431,
+   "diff": 0.005090950052543564,
+   "ci90": [
+    -0.010391860933240704,
+    0.027805848667272225
+   ],
+   "bin": "tied",
+   "gate": "180 d: no  difference +0.0051 on 520 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL"
+  },
+  {
+   "length": 180,
+   "model": "EMA730D_GAP",
+   "n": 520,
+   "score": 0.12349641756521024,
+   "page": 0.11849543048169431,
+   "diff": 0.005000987083515929,
+   "ci90": [
+    -0.010573502907997944,
+    0.02737732749050692
+   ],
+   "bin": "tied"
+  },
+  {
+   "length": 180,
+   "model": "SMA100W_GAP",
+   "n": 520,
+   "score": 0.12404585732329765,
+   "page": 0.11849543048169431,
+   "diff": 0.00555042684160334,
+   "ci90": [
+    -0.012687149857483548,
+    0.026612918582120424
+   ],
+   "bin": "tied"
+  },
+  {
+   "length": 180,
+   "model": "CYCLE_MAP",
+   "n": 371,
+   "score": 0.10898638191612786,
+   "page": 0.10543396783550296,
+   "diff": 0.0035524140806248994,
+   "ci90": [
+    -0.005963534370069468,
+    0.007051946672048004
+   ],
+   "bin": "tied",
+   "gate": "180 d: no  difference +0.0036 on 371 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL"
+  },
+  {
+   "length": 365,
+   "model": "EMA100W",
+   "n": 493,
+   "score": 0.39550396732382165,
+   "page": 0.13287606328008472,
+   "diff": 0.2626279040437369,
+   "ci90": [
+    0.14748258258030797,
+    0.3586855151122104
+   ],
+   "bin": "clearly worse",
+   "gate": "365 d: no  difference +0.2626 on 493 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL"
+  },
+  {
+   "length": 365,
+   "model": "EMA730D",
+   "n": 493,
+   "score": 0.3997974608824686,
+   "page": 0.13287606328008472,
+   "diff": 0.26692139760238387,
+   "ci90": [
+    0.15261498090149428,
+    0.3551492529034432
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 365,
+   "model": "SMA100W",
+   "n": 493,
+   "score": 0.4048849877933094,
+   "page": 0.13287606328008472,
+   "diff": 0.27200892451322467,
+   "ci90": [
+    0.2074047513021188,
+    0.3816626137410531
+   ],
+   "bin": "clearly worse"
+  },
+  {
+   "length": 365,
+   "model": "EMA100W_GAP",
+   "n": 493,
+   "score": 0.14190313656628817,
+   "page": 0.13287606328008472,
+   "diff": 0.009027073286203446,
+   "ci90": [
+    -0.00016503728861914075,
+    0.02258485455915693
+   ],
+   "bin": "tied",
+   "gate": "365 d: no  difference +0.0090 on 493 dates, t 0.00, p 1.0000, pool 1 \u00b7 score FAIL \u00b7 luck FAIL \u00b7 later dates FAIL"
+  },
+  {
+   "length": 365,
+   "model": "EMA730D_GAP",
+   "n": 493,
+   "score": 0.14099604970866864,
+   "page": 0.13287606328008472,
+   "diff": 0.008119986428583914,
+   "ci90": [
+    -9.583041108309761e-05,
+    0.020880568789589993
+   ],
+   "bin": "tied"
+  },
+  {
+   "length": 365,
+   "model": "SMA100W_GAP",
+   "n": 493,
+   "score": 0.1359944539138782,
+   "page": 0.13287606328008472,
+   "diff": 0.0031183906337934886,
+   "ci90": [
+    -0.003047141757311178,
+    0.01432163906941679
+   ],
+   "bin": "tied"
+  },
+  {
+   "length": 365,
+   "model": "CYCLE_MAP",
+   "n": 318,
+   "score": 0.12889026592750774,
+   "page": 0.11935311065161303,
+   "diff": 0.009537155275894715,
+   "ci90": [
+    -0.004561254410390125,
+    0.028891484263644178
+   ],
+   "bin": "tied",
+   "gate": "365 d: not decided (6.0 separate stretches; 8 needed)"
+  }
+ ]
+}

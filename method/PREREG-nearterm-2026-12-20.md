@@ -2,7 +2,8 @@
 
 > Public copy of a specification frozen on 2026-12-20, before any result. Edited only to remove people's names, the names
 > of AI tools and references to private files (each replaced by a short description). The method, rules, controls and
-> the labelled later addenda are unchanged. The live page later showed 1 day to 10 years, with no 20-year forecast.
+> the labelled later addenda are unchanged. The live page later showed 1 day to 10 years, plus a 20-year row under its own
+> specification frozen on 2026-12-21 (PREREG-20y-2026-12-21.md), which supersedes any 20-year wording below.
 
 Goal (2026-12-20): the best-tested forecaster for near-term ranges, better than Bitbo's Cycle Repeat Chart. A plan review the same day: beating Cycle Repeat is a strawman; the real bar is a random walk with a volatility-scaled band. So the bar here is the random walk, and Cycle Repeat is a courtesy row.
 

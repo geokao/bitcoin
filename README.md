@@ -2,8 +2,9 @@
 
 *Free Bitcoin tools from George Kao, built on free public data. Each one comes with a prompt your AI can use to rebuild it and check every number.*
 
-**Version 1.3 · Last updated December 20, 2026**
+**Version 1.4 · Last updated December 21, 2026**
 
+<!-- v1.4 (2026-12-21): the live forecaster now goes to 20 years, was tested against 52 other models and indicators at 1 year, and has a new method at 1 and 3 months (method/UPDATE-2026-12-21.md). -->
 <!-- v1.3 (2026-12-20): added the live Bitcoin price forecaster page (geokao.github.io/bitcoin) and its code (docs/ and method/). -->
 
 <!-- v1.2 (2026-12-20): the forecaster's backtest sentence updated to its December 19 refresh (three misses at 3 years and two at 5). -->
@@ -18,21 +19,25 @@ You don't need to install anything, write code, or make a GitHub account. Each g
 
 ## The tools
 
-<a href="https://geokao.github.io/bitcoin/"><img src="images/bitcoin-live-forecaster.png" alt="The live Bitcoin price forecaster set to 1 year: a forecast and its range from today's price, how often that range held in past tests, and a note that today's price is further below the trend line than on any past test date." width="640"></a>
+<a href="https://geokao.github.io/bitcoin/"><img src="images/bitcoin-live-forecaster.png" alt="The live Bitcoin price forecaster set to 1 year: a forecast and its range from today's price, how often that range held in past tests, and how it did against 52 other models and indicators." width="640"></a>
 
 ### [Bitcoin Price Forecaster (live)](https://geokao.github.io/bitcoin/)
 
-Pick how far ahead you want to look, from 1 day to 10 years, and the page forecasts from bitcoin's current price, right in your browser. Each length uses its own method, chosen by rules fixed before the tests ran, and the page shows how often its range held in tests going back to 2013, 2016, 2019 and 2022. Where a method can't back its range yet, or today's price sits outside anything it was tested on, the page says so. No sign-up, no cookies, no analytics. The full code and the tests are in this repository ([method/](method/)), so you or your AI can rebuild it and rerun every test on free public data. A learning tool, not investment advice.
+Pick how far ahead you want to look, from 1 day to 20 years, and the page forecasts from bitcoin's current price, right in your browser. The 1-year forecast, backtested, has been more accurate than 52 other bitcoin price models and indicators. Each length up to 10 years runs the method picked for it, and each one beat at least 3 out of every 4 rival models in the tests.
+
+Know a free, public model with a better tested record? [Open an Issue](https://github.com/geokao/bitcoin/issues/new) with the model and its test. The [challenge rules](method/CHALLENGE-RULES.md) say what it takes to replace the page's method.
+
+No sign-up, no cookies, no analytics. The full code, the tests and a [log of every forecast](method/forecast-log.csv) are in [method/](method/), so you or your AI can rebuild it and rerun every test on free public data. A learning tool, not investment advice.
 
 🔗 Open the forecaster: https://geokao.github.io/bitcoin/
 
 ---
 
-<a href="bitcoin-cycle-forecaster.md"><img src="images/bitcoin-cycle-forecaster.png" alt="Bitcoin Cycle Forecaster: its typical 12-month miss against two power-law versions over 487 weekly tests since 2016, above bitcoin's price since 2016 against the forecasts it made a year ahead." width="640"></a>
+<a href="bitcoin-cycle-forecaster.md"><img src="images/bitcoin-cycle-forecaster.png" alt="Bitcoin Cycle Forecaster: its typical 12-month miss against two power-law versions over 487 tests since 2016, above bitcoin's price since 2016 against the forecasts it made a year ahead." width="640"></a>
 
 ### [A Bitcoin Cycle Forecaster Your AI Can Build and Check](bitcoin-cycle-forecaster.md)
 
-Bitbo's Cycle Repeat chart has been good at timing bitcoin's tops and far off on their prices. Set to the day of the 2021 top, it pointed to the right day for the 2025 top, and said $269K for a top that came in at $125K. This forecaster keeps the timing and allows for each cycle being smaller than the last. It blends the power-law trend with a shrunk replay of the last cycle, and in weekly tests since 2016 its typical miss at 6–12 months was about half of Cycle Repeat's. Getting there took more than 40,000 test forecasts across over 20 models. My AI also searched GitHub, TradingView and X and scored the dated price calls of 12 well-known forecasters, and found none with a better tested record. The prompt has your AI rebuild it from free data, rerun the same tests, show where bitcoin sits in its cycle, and set up a cautious path for planning that I call Bitcoin ₿ear Power 🧸. In a backtest from every week since 2013, the price seven and ten years later was above ₿ear Power every time, and three and five years later in all but three and two starts. A forecasting experiment, not investment advice. About 32 minutes to read (the prompt for your AI is over a third of that), or one minute to hand over.
+Bitbo's Cycle Repeat chart has been good at timing bitcoin's tops and far off on their prices. Set to the day of the 2021 top, it pointed to the right day for the 2025 top, and said $269K for a top that came in at $125K. This forecaster keeps the timing and allows for each cycle being smaller than the last. It blends the power-law trend with a shrunk replay of the last cycle, and in tests since 2016 its typical miss at 6–12 months was about half of Cycle Repeat's. Getting there took more than 40,000 test forecasts across over 20 models. My AI also searched GitHub, TradingView and X and scored the dated price calls of 12 well-known forecasters, and found none with a better tested record. The prompt has your AI rebuild it from free data, rerun the same tests, show where bitcoin sits in its cycle, and set up a cautious path for planning that I call Bitcoin ₿ear Power 🧸. In a backtest from every week since 2013, the price seven and ten years later was above ₿ear Power every time, and three and five years later in all but three and two starts. A forecasting experiment, not investment advice. About 32 minutes to read (the prompt for your AI is over a third of that), or one minute to hand over.
 
 🔗 Link to this guide: https://github.com/geokao/bitcoin/blob/main/bitcoin-cycle-forecaster.md
 
