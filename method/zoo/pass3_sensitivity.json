@@ -1,0 +1,648 @@
+{
+ "prereg": "PREREG-2026-12-23-PASS3.md",
+ "made_utc": "2026-12-23T11:01:10Z",
+ "harness_sha": "8ce6b6d1e3fd1438d6b5374016924b1d45fcb8406792c1b74459b7d41cb4fa47",
+ "data_sha": "d5ee3315ea51fad31b8b7297ac92a58723c1e9747413539eb3b09c938750db9d",
+ "lookahead_max_diff": 0.0,
+ "variants": {
+  "S1": {
+   "id": "NVT_SIGNAL_1D",
+   "lengths": {
+    "1": {
+     "RW_VOL": {
+      "id": "NVT_SIGNAL_1D",
+      "kin": "NVT",
+      "family": "B",
+      "rule": "B-signal",
+      "ours": false,
+      "n": 545,
+      "start": "2016-07-10",
+      "eff_blocks": 41.92,
+      "window": "W16",
+      "score": 0.05869132467657081,
+      "shipped_score": 0.058706580961944525,
+      "diff": -1.5256285373715928e-05,
+      "ci90": [
+       -0.0001417194405306679,
+       0.0001279103015130177
+      ],
+      "bin": "lower",
+      "point_miss": 1.0175285119637199,
+      "bias": 0.9989847389940688,
+      "share_high": 0.48073394495412847,
+      "coverage": 0.7321100917431193,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "7": {
+     "PULL_VOL": {
+      "id": "NVT_SIGNAL_1D",
+      "kin": "NVT",
+      "family": "B",
+      "rule": "B-signal",
+      "ours": false,
+      "n": 544,
+      "start": "2016-07-10",
+      "eff_blocks": 41.85,
+      "window": "W16",
+      "score": 0.1510240946863241,
+      "shipped_score": 0.14799974240440866,
+      "diff": 0.0030243522819154434,
+      "ci90": [
+       0.00037775365049462376,
+       0.006087442229404782
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.0542676319759063,
+      "bias": 1.0280990673405965,
+      "share_high": 0.6415441176470589,
+      "coverage": 0.8253676470588235,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "30": {
+     "RW_VOL": {
+      "id": "NVT_SIGNAL_1D",
+      "kin": "NVT",
+      "family": "B",
+      "rule": "B-signal",
+      "ours": false,
+      "n": 541,
+      "start": "2016-07-10",
+      "eff_blocks": 41.62,
+      "window": "W16",
+      "score": 0.38245575000431764,
+      "shipped_score": 0.38269225585953165,
+      "diff": -0.0002365058552140087,
+      "ci90": [
+       -0.006574289919314619,
+       0.007694820646214551
+      ],
+      "bin": "lower",
+      "point_miss": 1.134965700538152,
+      "bias": 0.971655675612518,
+      "share_high": 0.4232902033271719,
+      "coverage": 0.8096118299445472,
+      "decidable": true,
+      "status": "decidable"
+     },
+     "RW_TERM": {
+      "id": "NVT_SIGNAL_1D",
+      "kin": "NVT",
+      "family": "B",
+      "rule": "B-signal",
+      "ours": false,
+      "n": 541,
+      "start": "2016-07-10",
+      "eff_blocks": 41.62,
+      "window": "W16",
+      "score": 0.38245575000431764,
+      "shipped_score": 0.3408461708868322,
+      "diff": 0.04160957911748542,
+      "ci90": [
+       0.021725417115352797,
+       0.061454407334671064
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.134965700538152,
+      "bias": 0.971655675612518,
+      "share_high": 0.4232902033271719,
+      "coverage": 0.8096118299445472,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "90": {
+     "RW_VOL": {
+      "id": "NVT_SIGNAL_1D",
+      "kin": "NVT",
+      "family": "B",
+      "rule": "B-signal",
+      "ours": false,
+      "n": 533,
+      "start": "2016-07-10",
+      "eff_blocks": 20.5,
+      "window": "W16",
+      "score": 0.80038577228386,
+      "shipped_score": 0.7717237284474515,
+      "diff": 0.02866204383640847,
+      "ci90": [
+       0.0033535525529663655,
+       0.05567669460975523
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.3111816406792378,
+      "bias": 0.87745923074717,
+      "share_high": 0.39587242026266417,
+      "coverage": 0.8667917448405253,
+      "decidable": true,
+      "status": "decidable"
+     },
+     "RW_TERM": {
+      "id": "NVT_SIGNAL_1D",
+      "kin": "NVT",
+      "family": "B",
+      "rule": "B-signal",
+      "ours": false,
+      "n": 533,
+      "start": "2016-07-10",
+      "eff_blocks": 20.5,
+      "window": "W16",
+      "score": 0.80038577228386,
+      "shipped_score": 0.6230288543866181,
+      "diff": 0.17735691789724184,
+      "ci90": [
+       0.13571329163862356,
+       0.22452973410445554
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.3111816406792378,
+      "bias": 0.87745923074717,
+      "share_high": 0.39587242026266417,
+      "coverage": 0.8667917448405253,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "180": {
+     "B_ENS": {
+      "id": "NVT_SIGNAL_1D",
+      "kin": "NVT",
+      "family": "B",
+      "rule": "B-signal",
+      "ours": false,
+      "n": 520,
+      "start": "2016-07-10",
+      "eff_blocks": 20.0,
+      "window": "W16",
+      "score": 0.11225949455965156,
+      "shipped_score": 0.11849543048169431,
+      "diff": -0.006235935922042746,
+      "ci90": [
+       -0.03234102822952134,
+       0.031372294674042
+      ],
+      "bin": "lower",
+      "point_miss": 1.2949693652836909,
+      "bias": 0.8482970307564103,
+      "share_high": 0.3057692307692308,
+      "coverage": null,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "365": {
+     "B_ENS": {
+      "id": "NVT_SIGNAL_1D",
+      "kin": "NVT",
+      "family": "B",
+      "rule": "B-signal",
+      "ours": false,
+      "n": 493,
+      "start": "2016-07-10",
+      "eff_blocks": 9.3,
+      "window": "W16",
+      "score": 0.1428288948430083,
+      "shipped_score": 0.13287606328008472,
+      "diff": 0.009952831562923592,
+      "ci90": [
+       -0.005523793785645448,
+       0.04649855915932281
+      ],
+      "bin": "tied",
+      "point_miss": 1.3894051197229074,
+      "bias": 0.9741542923461295,
+      "share_high": 0.4827586206896552,
+      "coverage": null,
+      "decidable": true,
+      "status": "decidable"
+     }
+    }
+   }
+  },
+  "S2": {
+   "id": "TSMOM_7D",
+   "lengths": {
+    "1": {
+     "RW_VOL": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 545,
+      "start": "2016-07-10",
+      "eff_blocks": 41.92,
+      "window": "W16",
+      "score": 0.05871212116070004,
+      "shipped_score": 0.058706580961944525,
+      "diff": 5.5401987555173116e-06,
+      "ci90": [
+       -0.0004533536396770477,
+       0.0004929680761829248
+      ],
+      "bin": "tied",
+      "point_miss": 1.0178017663716121,
+      "bias": 1.00032148212088,
+      "share_high": 0.5100917431192661,
+      "coverage": 0.7321100917431193,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "7": {
+     "PULL_VOL": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 544,
+      "start": "2016-07-10",
+      "eff_blocks": 41.85,
+      "window": "W16",
+      "score": 0.14951017522449503,
+      "shipped_score": 0.14799974240440866,
+      "diff": 0.001510432820086366,
+      "ci90": [
+       -0.0005814414348472358,
+       0.004257815735030882
+      ],
+      "bin": "tied",
+      "point_miss": 1.0466468219861667,
+      "bias": 1.0097071176498262,
+      "share_high": 0.5606617647058824,
+      "coverage": 0.8198529411764706,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "30": {
+     "RW_VOL": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 541,
+      "start": "2016-07-10",
+      "eff_blocks": 41.62,
+      "window": "W16",
+      "score": 0.3634392716358458,
+      "shipped_score": 0.38269225585953165,
+      "diff": -0.019252984223685876,
+      "ci90": [
+       -0.030319635148036275,
+       -0.004531095966187052
+      ],
+      "bin": "lower",
+      "point_miss": 1.1397827616433953,
+      "bias": 1.0408427103879654,
+      "share_high": 0.5748613678373382,
+      "coverage": 0.8133086876155268,
+      "decidable": true,
+      "status": "decidable"
+     },
+     "RW_TERM": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 541,
+      "start": "2016-07-10",
+      "eff_blocks": 41.62,
+      "window": "W16",
+      "score": 0.3634392716358458,
+      "shipped_score": 0.3408461708868322,
+      "diff": 0.02259310074901355,
+      "ci90": [
+       0.008429938570086627,
+       0.03908586367407494
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.1397827616433953,
+      "bias": 1.0408427103879654,
+      "share_high": 0.5748613678373382,
+      "coverage": 0.8133086876155268,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "90": {
+     "RW_VOL": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 533,
+      "start": "2016-07-10",
+      "eff_blocks": 20.5,
+      "window": "W16",
+      "score": 0.711409500630497,
+      "shipped_score": 0.7717237284474515,
+      "diff": -0.0603142278169545,
+      "ci90": [
+       -0.08394866895011908,
+       -0.03447136007158825
+      ],
+      "bin": "lower",
+      "point_miss": 1.3289479877917265,
+      "bias": 1.1294578760030052,
+      "share_high": 0.6341463414634146,
+      "coverage": 0.8592870544090057,
+      "decidable": true,
+      "status": "decidable"
+     },
+     "RW_TERM": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 533,
+      "start": "2016-07-10",
+      "eff_blocks": 20.5,
+      "window": "W16",
+      "score": 0.711409500630497,
+      "shipped_score": 0.6230288543866181,
+      "diff": 0.08838064624387887,
+      "ci90": [
+       0.056407535998688786,
+       0.12646627652119397
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.3289479877917265,
+      "bias": 1.1294578760030052,
+      "share_high": 0.6341463414634146,
+      "coverage": 0.8592870544090057,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "180": {
+     "B_ENS": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 520,
+      "start": "2016-07-10",
+      "eff_blocks": 20.0,
+      "window": "W16",
+      "score": 0.20699638257620134,
+      "shipped_score": 0.11849543048169431,
+      "diff": 0.08850095209450703,
+      "ci90": [
+       0.03592152522711756,
+       0.15831520744518715
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.6106322194803293,
+      "bias": 1.2424577285687026,
+      "share_high": 0.6307692307692307,
+      "coverage": null,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "365": {
+     "B_ENS": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 493,
+      "start": "2016-07-10",
+      "eff_blocks": 9.3,
+      "window": "W16",
+      "score": 0.313289489235018,
+      "shipped_score": 0.13287606328008472,
+      "diff": 0.18041342595493326,
+      "ci90": [
+       0.06368610920270061,
+       0.2694250032089191
+      ],
+      "bin": "clearly worse",
+      "point_miss": 2.057261455212547,
+      "bias": 1.5739624539803052,
+      "share_high": 0.6511156186612576,
+      "coverage": null,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "1826": {
+     "B_LINE": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 274,
+      "start": "2016-09-25",
+      "eff_blocks": 1.05,
+      "window": "W16",
+      "score": 0.9574411062566992,
+      "shipped_score": 0.14370523111027556,
+      "diff": 0.8137358751464236,
+      "ci90": [
+       0.6614128482926933,
+       0.8303743434008002
+      ],
+      "bin": "clearly worse",
+      "point_miss": 9.06653006977221,
+      "bias": 6.31814256332905,
+      "share_high": 0.8503649635036497,
+      "coverage": null,
+      "decidable": false,
+      "status": "shown (not decidable: n < 52 or < 8 effective blocks)"
+     }
+    },
+    "3652": {
+     "B_LINE": {
+      "id": "TSMOM_7D",
+      "kin": "MOMENTUM",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 0,
+      "start": null,
+      "eff_blocks": 0.0,
+      "window": "W13",
+      "status": "no scoreable origins",
+      "bin": null
+     }
+    }
+   }
+  },
+  "S3": {
+   "id": "GARCH_11_T_COMMON_RANGE",
+   "lengths": {
+    "1": {
+     "RW_VOL": {
+      "id": "GARCH_11_T_COMMON_RANGE",
+      "kin": "GARCH",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 545,
+      "start": "2016-07-10",
+      "eff_blocks": 41.92,
+      "window": "W16",
+      "score": 0.058519198357873316,
+      "shipped_score": 0.058706580961944525,
+      "diff": -0.00018738260407120955,
+      "ci90": [
+       -0.0007315574227512811,
+       0.00018872765339390238
+      ],
+      "bin": "lower",
+      "point_miss": 1.0168727879845059,
+      "bias": 1.0007113255442723,
+      "share_high": 0.5100917431192661,
+      "coverage": 0.7394495412844037,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "7": {
+     "PULL_VOL": {
+      "id": "GARCH_11_T_COMMON_RANGE",
+      "kin": "GARCH",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 544,
+      "start": "2016-07-10",
+      "eff_blocks": 41.85,
+      "window": "W16",
+      "score": 0.15034251412721714,
+      "shipped_score": 0.14799974240440866,
+      "diff": 0.0023427717228084732,
+      "ci90": [
+       0.0007458431999757361,
+       0.004236643581651958
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.0446871832169495,
+      "bias": 1.0069236588083568,
+      "share_high": 0.5349264705882353,
+      "coverage": 0.8290441176470589,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "30": {
+     "RW_VOL": {
+      "id": "GARCH_11_T_COMMON_RANGE",
+      "kin": "GARCH",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 541,
+      "start": "2016-07-10",
+      "eff_blocks": 41.62,
+      "window": "W16",
+      "score": 0.3755706559990199,
+      "shipped_score": 0.38269225585953165,
+      "diff": -0.007121599860511751,
+      "ci90": [
+       -0.010922080225134913,
+       -0.0037853982832617224
+      ],
+      "bin": "lower",
+      "point_miss": 1.131724969310637,
+      "bias": 1.0142084869623749,
+      "share_high": 0.5341959334565619,
+      "coverage": 0.7837338262476895,
+      "decidable": true,
+      "status": "decidable"
+     },
+     "RW_TERM": {
+      "id": "GARCH_11_T_COMMON_RANGE",
+      "kin": "GARCH",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 541,
+      "start": "2016-07-10",
+      "eff_blocks": 41.62,
+      "window": "W16",
+      "score": 0.3755706559990199,
+      "shipped_score": 0.3408461708868322,
+      "diff": 0.034724485112187675,
+      "ci90": [
+       0.014568434382506476,
+       0.053095873464955715
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.131724969310637,
+      "bias": 1.0142084869623749,
+      "share_high": 0.5341959334565619,
+      "coverage": 0.7837338262476895,
+      "decidable": true,
+      "status": "decidable"
+     }
+    },
+    "90": {
+     "RW_VOL": {
+      "id": "GARCH_11_T_COMMON_RANGE",
+      "kin": "GARCH",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 533,
+      "start": "2016-07-10",
+      "eff_blocks": 20.5,
+      "window": "W16",
+      "score": 0.7432437704307576,
+      "shipped_score": 0.7717237284474515,
+      "diff": -0.028479958016693896,
+      "ci90": [
+       -0.05055746360258934,
+       -0.005425569412509588
+      ],
+      "bin": "lower",
+      "point_miss": 1.3086043868505952,
+      "bias": 1.0618961793926582,
+      "share_high": 0.5553470919324578,
+      "coverage": 0.8273921200750469,
+      "decidable": true,
+      "status": "decidable"
+     },
+     "RW_TERM": {
+      "id": "GARCH_11_T_COMMON_RANGE",
+      "kin": "GARCH",
+      "family": "A",
+      "rule": "A-wf",
+      "ours": false,
+      "n": 533,
+      "start": "2016-07-10",
+      "eff_blocks": 20.5,
+      "window": "W16",
+      "score": 0.7432437704307576,
+      "shipped_score": 0.6230288543866181,
+      "diff": 0.12021491604413947,
+      "ci90": [
+       0.08080606852207832,
+       0.16408905504935936
+      ],
+      "bin": "clearly worse",
+      "point_miss": 1.3086043868505952,
+      "bias": 1.0618961793926582,
+      "share_high": 0.5553470919324578,
+      "coverage": 0.8273921200750469,
+      "decidable": true,
+      "status": "decidable"
+     }
+    }
+   }
+  }
+ }
+}

@@ -42,6 +42,14 @@
    "quote": "Today's fan for Dec 15 2028 (from the 2026-10-24 close): 5%: $77,305 · 25%: $150,038 · median: $226,237"
   },
   {
+   "id": "GARCH_11_T",
+   "figure": 0.806773,
+   "quantity": "beta of a GARCH(1,1) with Student-t errors, daily closes 2014-01-01 to 2019-08-16 (published standard error 0.023828)",
+   "date": "2019-08-16",
+   "source_url": "https://arxiv.org/pdf/1909.04903v1",
+   "quote": "sGARCH(1,1)0.000036 0.192227 0.806773 3.200514"
+  },
+  {
    "id": "LOGGROWTH_GENERIC",
    "figure": 0.9522,
    "quantity": "in-sample R2 of the K = 1 sigmoid on log10 price",

@@ -1,6 +1,6 @@
 # Challenge the forecaster: the model zoo
 
-**Version 1.2 · Last updated December 21, 2026**
+**Version 1.3 · Last updated December 23, 2026**
 
 This folder tests rival bitcoin price models against the forecaster on the live page, at every length the page shows (1 day to 10 years). The scoring rules are in `PROTOCOL.md`, frozen before any rival was scored. The bar a challenger has to pass is in `../CHALLENGE-RULES.md` (version 1.2, from December 21, 2026). One harness, `run.py`, applies the same rules to every model.
 
@@ -20,7 +20,7 @@ What happens next:
 
 Entries marked `source_verified=False` in their file were rebuilt from a secondary description of the model, not from its source. Corrections are welcome: open a `Challenge:` issue with the source's own formula and one figure it published.
 
-Free data only: Coin Metrics community metrics, the alternative.me Fear & Greed index, FRED, and Deribit's DVOL. DVOL can be scored here, but its data terms don't allow a public page to show a forecast made from it, so a model that needs it can't replace the page's method. A model that needs paid or unpublished data is listed as untestable, with the reason.
+Free data only: Coin Metrics community metrics, the alternative.me Fear & Greed index, FRED, blockchain.info's estimated transaction volume, and Deribit's DVOL. DVOL can be scored here, but its data terms don't allow a public page to show a forecast made from it, so a model that needs it can't replace the page's method. A model that needs paid or unpublished data is listed as untestable, with the reason.
 
 ## Run it yourself
 
@@ -34,18 +34,23 @@ python3 -I zoo/fetch_extra.py             # extra free series, cut at 2026-12-19
 python3 zoo/run.py --phase1               # every control (about 10 minutes on 8 cores the first time; fits are cached)
 python3 zoo/run.py                        # score every registered model (about 1 minute once the cache is warm)
 python3 zoo/page_counts.py                # add the page counts and the 2019 and 2022 windows to RESULTS.md
+python3 zoo/pass3_sensitivity.py          # three variants of the newest models, shown and never counted
 python3 zoo/run.py --only <ID>            # score one registered model against the shipped model at every length
 ```
 
 `--only` rewrites `results.json` and `RESULTS.md` with that one model. Run the full `run.py` (then `page_counts.py`) to bring back the full tables; only the new model is computed, because every other model's forecasts are cached.
 
-`run.py` refuses to score a model unless it has a registration line for its current file and the current harness. To try your own model locally, add `models/<ID>.py` and run `python3 zoo/run.py --register <ID>` first. That line exists only on your machine. A result counts here only when its registration line was pushed to this repository before the scoring run.
+`run.py` refuses to score a model unless it has a registration line for its current file and the current harness. To try your own model locally, add `models/<ID>.py` and run `python3 zoo/run.py --register <ID>` first. That line exists only on your machine. A result counts here only when its registration line was pushed to this repository before the scoring run. Every run checks its controls first and stops before any score if one of them fails (Amendment A3).
 
 FRED blocked automated downloads on 2026-12-21. `fetch_extra.py` tries FRED first, then uses `data/fred-m2sl.csv`, the same public M2SL series downloaded on 2026-11-08. Only the M2 signal uses it, and that signal never counts.
+
+blockchain.info's volume series ran 15 days behind when it was first fetched on 2026-12-23. `fetch_extra.py` stops it at 2026-12-08, the newest day it had then, so a later copy covers the same days. Only NVT_SIGNAL uses it, and that signal never counts.
 
 ## The three bins
 
 Each rival is compared with the shipped model at each length, on the forecast dates both have. The score is the 80% interval score at 1 to 90 days and the median miss (in log10) at 6 months and beyond. A moving-block bootstrap gives a 90% interval for the difference, rival minus shipped.
+
+At 1 to 90 days every model gets the same range rule, even one that publishes a range of its own (EUTHYMIA, SANTOSTASI_QUANTILE_GH). DVOL and GARCH_11_T are the exceptions: what they forecast is the range itself, so their own ranges are scored (`PROTOCOL.md` § 5 and Amendment A3).
 
 - **Clearly worse**: the whole interval is above zero, so the rival scores worse.
 - **Tied**: the interval includes zero.
@@ -63,7 +68,7 @@ The page prints how many models and distinct ideas ("kin") ended up clearly wors
 - **Fixed published coefficients (A-fixed).** They are scored only on dates after publication and shown, never counted. Our own method was chosen in 2026 with hindsight, and a formula frozen years earlier has no such advantage, so the comparison would not be fair.
 - **Indicators (family B).** An anchor line such as realized price, or a signal used to correct the shipped forecast, follows a rule this project wrote. They are shown, not counted.
 - **Regime rules (R).** Their outcomes were known before the test was written, so they are report-only.
-- **Unverified reimplementations**: any model whose published figure was not reproduced.
+- **Unverified reimplementations**: any model whose published figure was not reproduced (so far GARCH_11_T), or that has no published figure to reproduce.
 
 Counted: walk-forward refits of a published formula (A-wf) whose check passes, and the implied-volatility rule (C) at 1 to 90 days. Several variants of one idea (for example, power laws in calendar time) are one kin, so near-copies of one idea add models to the count but only one kin.
 

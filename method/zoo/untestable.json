@@ -335,7 +335,7 @@
    "name": "NVT / NVT signal price",
    "author": "W. Woo, D. Kalichkin",
    "source": "https://charts.bitbo.io/nvt/",
-   "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ"
+   "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ, and one is tested as NVT_SIGNAL"
   },
   {
    "id": "HODL_ROOT",
@@ -493,7 +493,7 @@
   },
   {
    "id": "NVT_PRICE",
-   "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ"
+   "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ, and one is tested as NVT_SIGNAL"
   },
   {
    "id": "DIFF_REGRESSION",

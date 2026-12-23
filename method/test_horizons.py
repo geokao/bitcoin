@@ -251,7 +251,7 @@ def main():
                 r.update(ci90=ci, eff_blocks=eb, ci_note=("degenerate: one block covers the window, CI = point" if nstart == 1 else
                                                           "near-degenerate: < 2 effective blocks" if eb < 2 else ""))
             r["best_in_window"] = min(elig, key=lambda m: wins[w]["cand"][m]["med_abs"])
-            wins[w]["vs_previous"] = r
+            wins[w]["vs_previous"] = wins[w]["vs_published"] = r      # the second name is the one zoo/run.py reads
         # REPORT ONLY, decides nothing: an excluded model that is defined on >= 52 matured primary origins, scored there beside the winner
         disc = {}
         for m in excl:

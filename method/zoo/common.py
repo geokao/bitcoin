@@ -1,4 +1,4 @@
-"""zoo/common.py — every shared helper of the standing rival-model test (PROTOCOL.md v1.0, frozen 2026-12-21; Amendment A1).
+"""zoo/common.py — every shared helper of the standing rival-model test (PROTOCOL.md v1.0, frozen 2026-12-21; Amendments A1-A3).
 
 Data loading (avail lags applied), origins and windows, EWMA sigma, the one band rule, Winkler, median miss, the moving-block
 bootstrap with ONE draw set per (window, length), the max-statistic reality check, the three bins, kin counts, and the generic
@@ -29,7 +29,7 @@ def _path(key, default): return os.path.normpath(os.path.join(ZOO, _LP[key])) if
 
 # repository layout: method/data/ (get_data.py output, test_nearterm.py + test_horizons.py results), docs/params.json
 CM_FILE = _path("main_data", os.path.join(ROOT, "data", "coinmetrics-btc-2026-12-19.json"))
-EXTRA_FILE = os.path.join(ZOO, "data", "extra-2026-12-21.json")
+EXTRA_FILE = os.path.join(ZOO, "data", "extra-2026-12-23.json")          # A3 (c): the 2026-12-21 file's nine series + TxVolUSD
 NEAR_STORED = os.path.join(ROOT, "data", "nearterm", "results.json")
 HOR_STORED = os.path.join(ROOT, "data", "horizons", "results.json")
 PARAMS_FILE = _path("params", os.path.join(os.path.dirname(ROOT), "docs", "params.json"))
@@ -631,9 +631,15 @@ def interval(D, model, t, h, leak=False):
 
 
 # ---- A-wf / A-fixed: the model's own fn; A-fixed is scored only on origins after `published` (handled in scoring)
+OWN_RANGE = ("GARCH_11_T",)                          # A3 (b): the only A-wf entries scored on a range of their own
+
+
 def from_module(mod):
     meta = mod.META
     rule = meta["rule"]
+    if rule == "A-wf" and hasattr(mod, "band"):          # A3 (b): a published predictive distribution states its own 10-90% range at 1-90 d
+        if meta["id"] not in OWN_RANGE: raise ValueError(f"{meta['id']} defines band(): a range of its own needs a dated amendment (PROTOCOL.md, A3 (b))")
+        return Model(meta["id"], meta, mod.fn, band_kind="own", grid=meta.get("pool_grid", "daily"), band_fn=mod.band)
     if rule in ("A-wf", "A-fixed"):
         return Model(meta["id"], meta, mod.fn, grid=meta.get("pool_grid", "daily"))
     if rule == "B-anchor":

@@ -4,7 +4,7 @@
  "post_hoc": true,
  "data_end": "2026-12-19",
  "coinmetrics_file_sha": "56c4341b3c6adbd82cc6f512fa24ef920a81fb7a84961dce24e99c1d2d3ff609",
- "results_sha": "60e6c915e2f0519c7bef87cf70996e63ce31478634665de6a5267d8fa5da7749",
+ "results_sha": "20baddc578a0384f98ce58334e85eed7d93daa9f9d8950727e41ca9843207cba",
  "cycle_days": 1461,
  "slow_days": 365,
  "phi": 0.94,
@@ -1011,6 +1011,48 @@
      "n": 545,
      "start": "2016-07-10",
      "was": "tied"
+    },
+    {
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "counted": false,
+     "bin": "clearly worse",
+     "diff": 0.0022297193265161663,
+     "ci90": [
+      0.001236190984399621,
+      0.0034838293302139256
+     ],
+     "n": 545,
+     "start": "2016-07-10",
+     "was": "clearly worse"
+    },
+    {
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "counted": false,
+     "bin": "tied",
+     "diff": 0.00012047785400901706,
+     "ci90": [
+      -2.7511091736543337e-05,
+      0.00030280884582096584
+     ],
+     "n": 545,
+     "start": "2016-07-10",
+     "was": "lower"
+    },
+    {
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "counted": false,
+     "bin": "clearly worse",
+     "diff": 0.0004175460778433823,
+     "ci90": [
+      4.4494921889541564e-05,
+      0.0008177116790132834
+     ],
+     "n": 545,
+     "start": "2016-07-10",
+     "was": "tied"
     }
    ],
    "counts": {
@@ -1047,8 +1089,8 @@
     }
    },
    "bins_all": {
-    "clearly worse": 40,
-    "tied": 14,
+    "clearly worse": 42,
+    "tied": 15,
     "lower": 2
    },
    "q": [
@@ -2074,6 +2116,48 @@
      "n": 544,
      "start": "2016-07-10",
      "was": "lower"
+    },
+    {
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "counted": false,
+     "bin": "clearly worse",
+     "diff": 0.003960060982113461,
+     "ci90": [
+      0.00025784386112710284,
+      0.00813571886325843
+     ],
+     "n": 544,
+     "start": "2016-07-10",
+     "was": "tied"
+    },
+    {
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "counted": false,
+     "bin": "clearly worse",
+     "diff": 0.0037411900627015715,
+     "ci90": [
+      0.001969220049713936,
+      0.005230213884565449
+     ],
+     "n": 544,
+     "start": "2016-07-10",
+     "was": "clearly worse"
+    },
+    {
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "counted": false,
+     "bin": "clearly worse",
+     "diff": 0.007186968229416418,
+     "ci90": [
+      0.0027522833750306354,
+      0.011219077978008203
+     ],
+     "n": 544,
+     "start": "2016-07-10",
+     "was": "clearly worse"
     }
    ],
    "counts": {
@@ -2106,7 +2190,7 @@
     }
    },
    "bins_all": {
-    "clearly worse": 47,
+    "clearly worse": 50,
     "tied": 8,
     "lower": 1
    },
@@ -3091,6 +3175,48 @@
      "n": 541,
      "start": "2016-07-10",
      "was": "lower"
+    },
+    {
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "counted": false,
+     "bin": "tied",
+     "diff": 0.013761292163186722,
+     "ci90": [
+      -0.0003345192938443065,
+      0.03174773553686382
+     ],
+     "n": 541,
+     "start": "2016-07-10",
+     "was": "lower"
+    },
+    {
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "counted": false,
+     "bin": "clearly worse",
+     "diff": 0.03316658645492193,
+     "ci90": [
+      0.016349324241657325,
+      0.05017313282515445
+     ],
+     "n": 541,
+     "start": "2016-07-10",
+     "was": "lower"
+    },
+    {
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "counted": false,
+     "bin": "clearly worse",
+     "diff": 0.04976407249669257,
+     "ci90": [
+      0.02763008776129186,
+      0.07135208318553737
+     ],
+     "n": 541,
+     "start": "2016-07-10",
+     "was": "clearly worse"
     }
    ],
    "counts": {
@@ -3124,8 +3250,8 @@
     }
    },
    "bins_all": {
-    "clearly worse": 51,
-    "tied": 0,
+    "clearly worse": 53,
+    "tied": 1,
     "lower": 2
    },
    "q": [
@@ -4109,6 +4235,48 @@
      "n": 533,
      "start": "2016-07-10",
      "was": "tied"
+    },
+    {
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "counted": false,
+     "bin": "tied",
+     "diff": 0.0465506409955897,
+     "ci90": [
+      -0.01571953825449108,
+      0.133686262793297
+     ],
+     "n": 533,
+     "start": "2016-07-10",
+     "was": "lower"
+    },
+    {
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "counted": false,
+     "bin": "clearly worse",
+     "diff": 0.142403996438761,
+     "ci90": [
+      0.10333277469623678,
+      0.19069134732442586
+     ],
+     "n": 533,
+     "start": "2016-07-10",
+     "was": "lower"
+    },
+    {
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "counted": false,
+     "bin": "clearly worse",
+     "diff": 0.1846046654194634,
+     "ci90": [
+      0.14063555052198357,
+      0.23452350750199333
+     ],
+     "n": 533,
+     "start": "2016-07-10",
+     "was": "clearly worse"
     }
    ],
    "counts": {
@@ -4142,8 +4310,8 @@
     }
    },
    "bins_all": {
-    "clearly worse": 51,
-    "tied": 0,
+    "clearly worse": 53,
+    "tied": 1,
     "lower": 2
    },
    "q": [

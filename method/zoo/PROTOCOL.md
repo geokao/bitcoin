@@ -1,6 +1,6 @@
 # PROTOCOL — the standing rival-model test · v1.0 · frozen 2026-12-21 09:20 CST, before any zoo result
 
-One harness, one registry, every length the live page shows. This REPLACES per-round pre-registration files (like method/PREREG-nearterm-2026-12-20.md) for rival models: after this freeze a new model needs only a registry entry + `run.py --register ID`; no new spec, no new script, no new review. A protocol change = a dated amendment at the foot of this file + a re-run of every registered model. Reviewed once before freezing (an AI reviewer, 2026-12-21: 15 findings, all folded in below). Amendments A1 and A2 (foot of this file) apply throughout.
+One harness, one registry, every length the live page shows. This REPLACES per-round pre-registration files (like method/PREREG-nearterm-2026-12-20.md) for rival models: after this freeze a new model needs only a registry entry + `run.py --register ID`; no new spec, no new script, no new review. A protocol change = a dated amendment at the foot of this file + a re-run of every registered model. Reviewed once before freezing (an AI reviewer, 2026-12-21: 15 findings, all folded in below). Amendments A1, A2 and A3 (foot of this file) apply throughout.
 
 ## 0. The asks (the owner, 2026-12-21, verbatim)
 1. "1 month and 3 months always seem to be the same number so it seems to invalidate the model. the top says it beats 3 published models. are we only winning against 3 models or didn't we take into account dozens? if not, we should take into account more models. for example, what can we learn from the patterns of Realized Price … and the Actual / Real (MVRV)? for example it says we are 18 days below realized price while previous bear markets were: 179, 140, 303, 122."
@@ -13,7 +13,7 @@ One harness, one registry, every length the live page shows. This REPLACES per-r
 - Shipped B_ENS was chosen as the minimum of 9 on the same W16 origins it is scored on (winner's curse); its CI vs C_ENS at 365 d includes 0 ([-0.037, +0.001]).
 - Realized price (PriceUSD ÷ CapMVRVCur). Counting rule: total days with CapMVRVCur < 1 inside one bear (spells less than 120 days apart joined), Coin Metrics community data. 2011–12: 152 (114 + 38) · 2014–15: 304 (10 + 294) · 2018–19: 134 · 2022–23: 179 (+ 6 days Mar 2020) · current: from 2026-12-04, 16 days to 12-19, 17 to 12-20. Bitbo prints 122 · 303 · 140 · 179 · 18 (its own realized-cap source). From each bear's 18th day below: 365 d later ×2.51 / ×1.33 / ×2.15 / ×1.58; 90 d ×0.81 / ×0.80 / ×1.10 / ×1.01; 180 d ×0.93 / ×0.77 / ×2.18 / ×0.86. Today's shipped 1-year point is ×3.02. Because these outcomes are known, regime candidates are REPORT-ONLY (§ 5 R).
 
-## 2. Data (amended: A1 (b), (c))
+## 2. Data (amended: A1 (b), (c); A3 (c))
 - `data/coinmetrics-btc-2026-12-19.json` (sha256 56c4341b…ff609; the file both frozen tests used) + `zoo/data/extra-2026-12-21.json` (extra free series, truncated ≤ 2026-12-19). Every series has `avail_lag_days` (Coin Metrics 0; FRED M2: usable from the 1st of the second following month; alternative.me 0; Deribit 0); the harness applies it, so an origin sees only values published by then.
 - Untestable on free data (listed, never scored): CVDD, terminal and balanced price (coin-days destroyed), NVT on adjusted volume, ETF flows (from 2024), futures basis and option densities history, paid composites, deep nets with single splits, rules whose formula is not public. One-shot dated calls (family D) are listed only; the harness never scores them.
 - ⛔ Rivals are reimplemented from their published description. Never download, clone or run anyone's code (outside submissions included).
@@ -24,7 +24,7 @@ h ∈ {1, 7, 30, 90, 180, 365, 1826, 3652}. G16 weekly from 2016-07-10 → prima
 ## 4. Registry entry (one file per model: `zoo/models/<ID>.py`, so adding a model changes no other model's sha)
 `id` · `name` · `author` · `source` (URL) · `family` A/B/C/R · `kin` (one idea = one kin; e.g. PL_CAL, PL_QUANT, PL_BLOCK, PL_DECAY, CYCLE, LPPL, S2F, NETWORK, SIGMOID, VOL) · `ours` (set of lengths where this model is a component of the shipped model there) · `published` (date of the coefficients/rule used; each later revision = its own entry, suffix _R2…) · `needs` (series) · `check` = (fit end date, published figure, tolerance) or None · module docstring = the formula as the source states it, copied in at registration · `fn(D, t, h) -> log10 point or None`, data ≤ t only. No `check` → "unverified reimplementation": shown, never counted.
 
-## 5. Generic rules (in `zoo/run.py`; no model writes its own)
+## 5. Generic rules (in `zoo/run.py`; no model writes its own; one exception: A3 (b))
 - **A-wf:** the published form, coefficients refit on data ≤ origin.
 - **A-fixed:** earliest published coefficients, scored only on origins after `published`; shown, never counted, never shipped. Note on the page: our own selection was made in 2026.
 - **B-anchor (h ≤ 365 only):** anchor A_t; r = log10(P/A); forecast = log10 A_t + g_t·h + ρ_h·(r_t − m_t), g_t = trailing-365-day log10 growth of A per day, m_t = median r over u ≤ t, ρ_h = OLS slope of (r_{u+h} − m_u) on (r_u − m_u) over u + h ≤ t, ≥ 365 pairs.
@@ -50,7 +50,7 @@ h ∈ {1, 7, 30, 90, 180, 365, 1826, 3652}. G16 weekly from 2016-07-10 → prima
 - Cache key = (model sha, harness sha, data sha): a new model costs only its own run; a harness change re-runs everything.
 - A shipping decision (§ 7.1) counts only if that registration line was pushed to the public repo before the run (outside witness; the working copy has no version history).
 
-## 9. Controls (each must be able to fail; run on every full run)
+## 9. Controls (each must be able to fail; run on every full run; a failed one ends the run before any score: A3 (g))
 - Shipped rows reproduce data/nearterm/results.json and data/horizons/results.json scores on the same origins (max |diff| 0).
 - Look-ahead: forecasts from data truncated at 2013-06-30, 2016-07-10, 2018-12-16, 2020-05-10, 2022-06-19, 2024-09-29 equal the full-data forecasts for every model (max diff 0). One injected leak per generic rule — B-anchor m_t on the full sample · band z pool including u + h > t · B-signal OLS on all pairs · a series read without its avail lag — each must make the check fail.
 - R pools: assert max(u) + h ≤ t at every origin.
@@ -95,3 +95,20 @@ C: DVOL. R: R1 · R2. Control rows: the shipped model per length.
 (c) **One more control.** `zoo/untestable.json` § `first_search` places every model of the first search in exactly one of: registered (under its own id or the ids in `as`), untestable, the same as a registered entry, a shipped baseline, or the project's own (excluded, never a rival). Every run checks each placement against the registry, the untestable list, the mapped list and the shipped rows, and runs the same check on a perturbed copy that must be flagged.
 
 (d) Every model is registered again under the amended harness sha, and phase 1 (§ 9 controls, no rival scored) is re-run before any scoring.
+
+### Amendment A3 (2026-12-23, before any batch-4 model was scored)
+(a) **Batch 4.** Three more published ideas: GARCH_11_T (A-wf, kin GARCH), TSMOM (A-wf, kin MOMENTUM) and NVT_SIGNAL (B-signal, kin NVT). They were picked before any score of theirs was seen, and § 4–5 apply unchanged except for (b). `zoo/PREREG-2026-12-23-PASS3.md` holds the choices made for them, the data checks, three sensitivity runs and one separate test. An AI reviewer read it, the code and this amendment before the freeze (13 findings, all folded in).
+
+(b) **A model that states its own range.** § 5 gives every point model one range rule at 1–90 days. GARCH_11_T's published form is itself a forecast distribution, so it gives its own 10th and 90th percentiles at those lengths (`band(D, t, h)` in its model file), as DVOL does. The dates, the score, the bootstrap and the controls stay the same. EUTHYMIA (its fan) and SANTOSTASI_QUANTILE_GH (its quantile bands) also publish a range. They keep the common rule: they were registered and scored under it before this amendment, and changing it now would be a choice made with their scores in view. GARCH_11_T under the common rule is one of the sensitivity runs. `common.py` refuses any other A-wf file that defines `band`; a new one needs its own amendment. One more injected leak, a range that reads one day past the origin, must make the look-ahead check fail.
+
+(c) **Data.** `zoo/data/extra-2026-12-23.json` replaces `extra-2026-12-21.json`. It holds the same nine series, value for value, plus TxVolUSD: blockchain.info's estimated transaction volume in US dollars, daily from 2010-08-28 to 2026-12-08, `avail_lag_days` 15. On 2026-12-23 the newest value was 15 days old. That is the only delay that could be seen; past delays can't be checked, and a one-day lag is one of the sensitivity runs. A missing day keeps the last value, as in every daily series.
+
+(d) **A failed check.** GARCH_11_T doesn't reproduce its published figure (`zoo/checks.json`; the model file says why). It stays an unverified reimplementation: shown, never counted (§ 4). The check was fixed before the file was first run and is not replaced.
+
+(e) **Re-run.** Every model is registered again under the amended harness sha. The 57 earlier models are registered and scored first, and their rows must equal the previous run's exactly, since their data and draws are the same. Only then are the three new models registered, phase 1 is re-run with all 60, and the full run follows.
+
+(f) **No shipping decision.** The registration lines of this batch were not in the public repository before the run, so under § 7.1 and § 8 no result here can change a shipped method. Registering these models in public later doesn't change that for the dates scored here: only test dates after 2026-12-19 could count.
+
+(g) **A hard stop.** A run now ends before any rival is scored if a control fails: a shipped row or a stored interval isn't reproduced, a look-ahead difference is above 0, two models share a cache key, an injected leak isn't detected, an R pool reads past its date, or a planted entry lands in the wrong bin. Every run also breaks each of these controls once on a copy, and each broken copy must trip the stop. A failed published-figure check doesn't stop a run; it keeps its entry uncounted (§ 4).
+
+(h) **Files fixed with this amendment** (sha256 before the first registration): `PREREG-2026-12-23-PASS3.md` 75a465350a4eb984723eae5d75aaee41c39fa1e44a93340aed9358ee86632af9 · `pass3_sensitivity.py` 60fb974aea4ff1943a14ef973d3c5ce15037baaca1e0d157ae06e90bca44d6fb · `dvol_blend_test.py` (beside `near_update.py`) 92914b48fd2b6b5a7c1b38195df02229d32a661ec50c89f7922b91a5506b0ec3.

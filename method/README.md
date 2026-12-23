@@ -18,7 +18,7 @@ python3 get_data.py --end 2026-12-19      # Coin Metrics community data, 2009-01
 python3 test_nearterm.py                  # 1 day .. 3 months, about 15 s; writes data/params-nearterm.json, data/nearterm/results.json
 python3 test_horizons.py                  # 6 months .. 10 years, about 10 s; writes data/params-horizons.json, data/horizons/results.json
 python3 y20.py data/coinmetrics-btc-2026-12-19.json   # 20 years (untested), controls C0-C8; writes data/y20/results.json
-python3 build_params.py --out /tmp/params.json     # also reads zoo/results.json, near_update.json and gate_audit.json (all committed)
+python3 build_params.py --out /tmp/params.json     # also reads zoo/results.json and the committed outputs of the scripts below
 cmp /tmp/params.json ../docs/params.json && echo "identical to the page's settings"
 node twin_test.mjs                        # the page's maths (docs/forecaster.js) = live_reference.py, to 1e-9 and to the dollar
 ```
@@ -27,6 +27,9 @@ To re-create the committed files too, run the zoo first (`zoo/CONTRIBUTING.md`),
 
 ```
 python3 near_update.py                    # the 1-month and 3-month method and every version tried; writes near_update.json
+python3 dvol_blend_test.py                # the page's ranges with half of their variance from DVOL; writes dvol_blend_test.json
+python3 dvol_weekday_check.py             # the same test from every start day, added after its results; writes dvol_weekday_check.json
+python3 sweep_weekday_check.py            # the 1-year comparison from every start day, added after its results; writes sweep_weekday_check.json
 python3 gate_audit.py                     # how strict the first run's bar was; writes gate_audit.json
 python3 challenge_gate.py                 # the bar from now on, with planted good and bad challengers
 python3 near_grid.py 30                   # 125 settings of the 1-month method, and again with 90; writes near_grid-30.json, near_grid-90.json
@@ -133,18 +136,48 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
 - The page body gives the forecast, the range, the tested share, the recent record and one line on the method. Every detail behind those
   lines is in the fold-out at the bottom, "The fine print: how to rebuild or beat this forecast (for people and AI)"; this file calls
   it the rebuild notes. Its first part, "Past tests at this length, in full", follows the length chosen at the top.
+- The three numbers in the box at the top (rule 20). 5,999: the daily closing prices (PriceUSD) from 2010-07-18 through 2026-12-19, with no
+  day missing; the 6,560 daily block counts since 2009-01-03 are extra. 56: the outside models and indicators in `zoo/results.json` with a scored
+  forecast at one length or more (56 at 1 day and 1 week, 53 at 1 month and 3 months, 52 at 6 months and 1 year, 21 at 5 years, 17 at
+  10 years), versions of 24 separate ideas; three have 2 or 3 test dates so far. 168,156: their test dates added up over the lengths.
+  Test dates are weekly, so above 1 week the tests overlap: this counts comparisons with the real price, not separate stretches of
+  history. Left out here and in every count on the page: R1 and R2, this project's own regime rules; B_LINE, the page's own method at 5,
+  10 and 20 years; and the other versions tried of the page's own methods. `zoo/RESULTS.md` also scores those three entries, so its
+  counts are 3 higher from 1 day to 1 year and 1 higher at 5 and 10 years.
+- The subtitle's claims (since 2026-12-23; the fine print defines them, and rule 19 stops the build when one is not true). "Matching or beating every free public model
+  we tested": on the test dates used here, no outside model did clearly better at any length up to 1 year (a lower score with the whole 90% interval below zero).
+  Some scored better by a margin too close to call: 12 of 56 at 1 day, 5 of 56 at 1 week, 1 of 53 at 1 month and at 3 months, 4 of 52 at 6 months.
+  The closest is DVOL at 1 day, which counts here from 2022 on. Counted from its first value, 2021-03-24, it did clearly better (0.00303 lower, 90% interval 0.000687 to 0.00551,
+  299 tests). With a test starting every day since then it did worse (0.00073 higher, 2,096 tests). At 10 years 3 of 17 scored better, on tests that cover less than one
+  separate 10-year stretch, too few to decide. "Free public model" means the 56 outside models and indicators; 27 of them are public indicators run through this project's correction
+  rule. "A clean sweep at 1 year": the page's method scored better than all 52, 37 clearly and 15 by a margin too close to call, in tests that start on Sundays.
+  With a test starting every day it also beat the 33 rerun (`sweep_weekday_check.py`), the closest by 0.3%; the other 19 need a new fit for every date. On some single weekdays AHR999, MACD_12_26_9 and PUELL
+  each scored better, by up to 2.9%. "A dedicated model built for that
+  horizon": some lengths share a method (RW-TERM at 1 month and 3 months, B-ENS at 6 months and 1 year, B-LINE at 5 and 10 years), and each has its own range, from past
+  price swings or past errors at that length.
+- "The best model for each length" (the fine print) means the one picked after these tests. At 6 months, 1 year and
+  10 years it also had the best score of all the project's own methods. At 1 day and 1 week a later version (RW-TERM) scored better by
+  less than 1%: 0.0584 against 0.0587, and 0.1467 against 0.1480. At 1 month and 3 months, 69 and 34 of the 125 settings of RW-TERM
+  scored better than the ones in use (`near_grid.py`). So did the fixed band (N2: 0.3384 against 0.3408, and 0.5964 against 0.6230), but its
+  range came from the full history, so it had seen the outcomes it was scored on. At 5 years B-PULL did better, on 284 of the 285 test dates; the rule fixed before the
+  tests left it out for the missing one. The lowest share of outside models beaten is 44 of 56 (79%), at 1 day; the table under "The
+  counts and shares in the page's short sentences" has all eight.
 - "80% range" where the measured share of tests the range held is 75–85%, "Likely range" where it is outside that, and "Range" at 5, 10
   and 20 years, where it cannot be measured. The card prints the measured share; at 5 and 10 years it gives the number of past tests
   whose misses the range comes from (the middle 80% of them).
 - 50% range (rule 18): shown where it held in 45% to 55% of the weekly tests: 1 week, 1 month, 3 months and 6 months. It held in 39.6% at
-  1 day and 65.0% at 1 year, so it is left out there. At 1 week, 1 month and 3 months the card leads with it, then gives the 80% range
-  with its share. At 6 months and longer the card leads with the forecast.
+  1 day and 65.0% at 1 year, so it is left out there. At 1 week, 1 month and 3 months the card leads with it, named beside the date,
+  and with its growth, then gives its share and the 80% range. At 6 months and longer the card leads with the forecast.
+- The chart: at the target date, the shaded range is the tested one. Between today and that date it follows the forecast line, at a
+  distance that grows with the square root of time. That shape is for the drawing and was not tested. At 5, 10 and 20 years the chart
+  shows the range at the target date and nothing in between.
 - Wherever the method's middle is today's price (1 day, 1 month and 3 months; read from `params.json`), the card gives a range and says
   why: the share of all start days since 2016 with a higher close that much later, each between 40% and 60% (rule 19; the build stops
   outside that). The rebuild notes state that the forecast is today's price.
 - The counts (rule 19): "more accurate than", "scored better than" and "beat" count every model and indicator scored at that length with
   a worse score than the page's method, close calls included. The generated section "The counts and shares in the page's short
-  sentences" below has them per length. "Each one beat at least 3 out of 4 rival models" stops the build when it is not true.
+  sentences" below has them per length. The build stops when a length beats fewer than 3 out of 4 of them, when an outside model does clearly better
+  at a length up to 1 year, or when one scores lower at 1 year.
 - 20 years (rule 11): the growth curve's value, the range (labelled "Range"), the yearly growth, the gold multiple stated from the live
   curve (k to two significant figures), the lowest and highest of the 2046 listing (all of it is in the rebuild notes) and no scorecard. The five sentences of `PREREG-20y-2026-12-21.md` section 6
   are in the rebuild notes, verbatim, filled at the 2026-12-19 close. `twin_test.mjs` checks the page's 20-year point, range,
@@ -171,12 +204,11 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
   method shown, the runner-up (5 and 10 years), Cycle Repeat (where it is defined) and "price stays put"; at 5 years, the B-PULL note.
 - Trend gap. For a method built on a trend (PULL-VOL: calendar; B-ENS, B-LINE: block clock), `build_params.py` stores the lowest and
   highest gap to that trend (log10 price minus the trend fitted on data up to that day) over the test dates of the period the method
-  was picked on. The page computes today's gap live; outside that span the card says today's price is further from the line than on
-  any weekly test date since the month that method's tests start (July 2016, or January 2013 at 10 and 20 years), and the rebuild notes say the method has never been tested from there. On
+  was picked on (since July 2016, or January 2013 at 10 and 20 years), and the gap on the stored close. Where that close lies outside
+  the span, the rebuild notes name the length and say the method has never been tested from there. On
   the 2026-12-19 close the block-clock gap is −0.441 (price about 0.36 times the trend), below the lowest tested gap at 6 months and
-  1 year (−0.369, 2023-01-01) and at 5 years (−0.296), so the note shows there. The 10-year tests (since 2013) reached −0.543
-  (2015-08-30) and the 1-week calendar gap at a test date reached −0.503 (2026-12-06), so on that close there is no note at those
-  two lengths; the page re-checks with the live price.
+  1 year (−0.369, 2023-01-01) and at 5 years (−0.296). The 10-year tests (since 2013) reached −0.543
+  (2015-08-30) and the 1-week calendar gap at a test date reached −0.503 (2026-12-06), so at those lengths the close was inside.
 - Where the method's forecast was above the real price in more than 70% of the tests it was picked on, the card says so as a
   record (10 years: 81%). At 5 and 10 years the range line says why the range reaches further one way than the other: its two ends come
   from the forecast's own past misses, so it is not centered on the forecast. At 10 years that sentence carries the 81%; at 5 years (upper
@@ -192,14 +224,15 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
   date and how far bitcoin fell since it at 1 day to 1 month; the rebuild notes give the counts, the dates and how many ran high.
 - 6 months and 1 year (B-ENS): a note that part of the method replays the last four years, so the forecast updates each day as
   that window moves. The page does not smooth this, so it stays the method that was tested.
-- The box at the top (rules 10, 13 and 19, added after the results; reworded 2026-12-21) gives two counts: 52 at 1 year, and 51 at 1 month
-  and at 3 months. Behind them, in the rebuild notes: at 1 year, none of the 52 bitcoin
-  price models and indicators scored on the page's weekly tests since 2016 beat the method shown (36 clearly worse, 16 too close to
+- The box at the top (rules 10, 13 and 19, added after the results; reworded 2026-12-21, recounted 2026-12-22 and 2026-12-23) gives two counts: 52 at 1 year, and 52 at 1 month
+  and at 3 months. Both hold every outside model that scored worse, close calls included. Until 2026-12-23 the second held only those that did clearly worse; the
+  two were equal until then. Behind them, in the rebuild notes: at 1 year, none of the 52 outside bitcoin
+  price models and indicators scored on the page's weekly tests since 2016 beat the method shown (37 clearly worse, 15 too close to
   call, 0 lower). The 6 that count (4 distinct ideas; each rebuilt from its formula and matched to a figure its own source
   published) all scored clearly worse than the method shown (B-ENS, typical miss ×1.36 on the 493 weekly tests since 2016). The
   notes also say that at 1 month and 3 months 51 of the 53 scored did clearly worse (against RW-TERM, from `near_update.json`). The box links
-  the full list of 125 (`zoo/RESULTS.md`), and the notes link the 68 that could not be tested (`zoo/untestable.json`, with each reason).
-  The 52 include this project's own regime rules (family R) and public indicators run through this project's correction rule
+  the full list of 128 (`zoo/RESULTS.md`), and the notes link the 68 that could not be tested (`zoo/untestable.json`, with each reason).
+  The 52 include public indicators run through this project's correction rule
   (family B), so the box says "models and indicators", not "public models". In the rebuild notes, each length gets one line from
   the same results: 1 day to 1 year, how many count, how many scored clearly worse, how many were too close to call, and which
   counted rivals scored lower, by name (DVOL, the options market's volatility gauge, on its dates from 2022, at 1 day to 3 months;
@@ -219,16 +252,21 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
   alone, DVOL gives p 0.0045 and EUTHYMIA 0.0255 at 1 month; studentized, p is 0.0115 at 1 month, 0.069 after a Bonferroni
   correction over all 6 decided lengths. Under that rule no rival replaced a method in the first run. This weakness was found
   after the scoring.
-- Growth: 1 year and longer, the yearly growth from today's price to the forecast's middle and range ends,
-  (target ÷ today's price)^(365.25 ÷ days) − 1; shorter lengths show the plain change. The growth calculator on the page applies the
-  same formula to a price paid and a start date the reader enters; those numbers stay in the browser (no storage, no requests).
+- Growth: under the card's price at every length and, rounded to a whole percent, under every length button. From 1 year on it is the
+  yearly growth (CAGR) from today's price to the forecast and its range ends, (target ÷ today's price)^(365.25 ÷ days) − 1; shorter
+  lengths show the plain change, because a yearly rate worked out from a day or a month turns a small move into a huge figure. Where
+  the card leads with a range (up to 3 months), the growth is a range too. Once the reader enters an average price and a start date in
+  the growth calculator, all of these figures count from that price and date to the target date (yearly when that span is 365 days or
+  more), and the page says so beside them; a link switches back to today's price. The
+  reader's price and date stay in the browser (no storage, no requests). The line under the length buttons says up to which length the
+  figures are totals; the rest are per year.
 
 ## Presentation notes (2026-12-21, at the owner's request; no frozen rule or result changed)
 
 - `zoo/PROTOCOL.md` § 7.3 places a rival that scored lower in the case box. The box now covers 1 year, where none scored lower, and the
-  count that did clearly worse at 1 month and 3 months;
+  count that scored worse at 1 month and 3 months;
   the counted rivals that scored lower at other lengths are named in the rebuild notes.
-  PROTOCOL.md is unedited.
+  That section of PROTOCOL.md is unedited.
 - `zoo/PROTOCOL.md` § 10 gives the line "the middle is today's price: no tested method beat 'no change' at this length". At 1 month
   EUTHYMIA and DVOL scored lower than the first method's "no change" with 90% intervals below zero (DVOL also at 3 months), so that
   line was not true of the rival models; the card gives a range around today's price and says why.
@@ -239,6 +277,12 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
 - Two notes on that spec's § 6 wording and set, also in the rebuild notes: 100 of the 207 past 10-year forecasts match today on none
   of the three measures (reach, step, ratio). They are in because the full 10-year record is a set of its own, so that the 20-year range
   can't be narrower than the 10-year one. The low end of the range comes from that record.
+- 2026-12-22: the page's counts leave out this project's own entries (R1, R2 and B_LINE; before that, 52 at 1 year and 51 at 1 month and 3 months),
+  and the highlighted note about today's gap to the growth curve came off the card; the rebuild notes keep that fact ("Limits of the tests").
+- 2026-12-23: three more outside models were scored under Amendment A3 of `zoo/PROTOCOL.md`: GARCH_11_T, TSMOM and NVT_SIGNAL (`zoo/PREREG-2026-12-23-PASS3.md`). The outside count went from 53 to 56, and from 49 to 52 at 1 year.
+  None of the earlier 57 entries' results changed in any digit. The same note records a test that mixed DVOL into the ranges (`dvol_blend_test.py`). No forecast or range on the page changed;
+  the fine print gained a passage on DVOL at 1 day and one on the weekday the 1-year tests start on.
+- 2026-12-23: a fix for anyone who rebuilds this. `test_horizons.py` now also writes one result under the name `zoo/run.py` reads; before, `run.py` stopped with a KeyError on a fresh copy.
 - The card body states figures without caveats; every caveat it used to carry is in the rebuild notes ("Limits of the tests",
   "20 years", "Rival tests in full"), complete.
 - DVOL's lower score at 1 day is not an established lead: its 90% interval reaches zero, and its sign changes when the weekly
@@ -271,6 +315,9 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
   (how to submit, run or add a model), `run.py` and `models/` (one file per model), and the scoring run the page reads,
   `results.json` with `RESULTS.md` (`page_counts.py` adds the page counts). `build_params.py` reads `zoo/results.json` (rule 13).
 - `CHALLENGE-RULES.md` what a challenger has to pass, and `challenge_gate.py`, which tests it (run after `zoo/run.py`).
+- `zoo/PREREG-2026-12-23-PASS3.md` the plan, written before any score, for the three models added on 2026-12-23, their variants (`zoo/pass3_sensitivity.py`) and `dvol_blend_test.py`
+  (the page's ranges with half of their variance from DVOL, the options market's volatility gauge). `dvol_weekday_check.py` repeats that test from every start day; it was written after the
+  results and decides nothing. So does `sweep_weekday_check.py` for the 1-year comparison. Each has its `.json` output. `build_params.py` reads the last three for two paragraphs of the fine print (rule 19).
 - `UPDATE-2026-12-21.md` the new method at 1 month and 3 months, `near_update.py` its test, and `near_update.json` its output, which
   `build_params.py` reads (rule 15).
 - `near_grid.py`, `near_grid-30.json`, `near_grid-90.json` 125 settings of the 1-month and 3-month method.
@@ -382,20 +429,33 @@ Weekly tests overlap when the length is over a week, so they cover far fewer sep
 
 ### The counts and shares in the page's short sentences (`build_params.py` rule 19)
 
-"More accurate than" and "beat" count every model and indicator scored at that length (published models, public indicators run through this
-project's correction rule, this project's own regime rules, and parts of the page's method scored alone) with a worse score than the page's method
-on the test dates both have, close calls included. The page's own method is left out where the zoo lists it (B_LINE at 5 and 10 years).
+"More accurate than" and "beat" count the outside models and indicators scored at that length (published models, and public indicators run through
+this project's correction rule) with a worse score than the page's method on the test dates both have, close calls included. C_LINE (the calendar
+power law) and CYCLE_REPEAT are public models that the page's methods also use as parts; they are in the count.
 
 | length | others scored | page's method scored better than | of those, clearly | too close to call | scored lower than the page's method |
 |---|---|---|---|---|---|
-| 1 day | 56 | 44 | 39 | 5 | 12: AHR999, BOLLINGER_PB, BPT_BANDS, DVOL, EUTHYMIA, FEAR_GREED, HASH_RIBBONS, MACD_12_26_9, PI_CYCLE, PI_CYCLE_BOTTOM, PUELL, R1 |
-| 1 week | 56 | 49 | 43 | 6 | 7: DVOL, FEAR_GREED, MACD_12_26_9, MA_50_200, PUELL, R1, R2 |
-| 1 month | 53 | 51 | 51 | 0 | 2: DVOL, R2 |
-| 3 months | 53 | 51 | 51 | 0 | 2: DVOL, R2 |
-| 6 months | 52 | 49 | 36 | 13 | 3: FEAR_GREED, HASH_RIBBONS, MACD_12_26_9 |
-| 1 year | 52 | 52 | 36 | 16 | 0 |
-| 5 years | 19 | 19 | 18 | 1 | 0 |
-| 10 years | 16 | 13 | 13 | 0 | 3: DACOINMINSTER, LPPL_PERRENOD_M1A, PLANC_T4 |
+| 1 day | 56 | 44 | 38 | 6 | 12: AHR999, BOLLINGER_PB, BPT_BANDS, DVOL, EUTHYMIA, FEAR_GREED, HASH_RIBBONS, MACD_12_26_9, PI_CYCLE, PI_CYCLE_BOTTOM, PUELL, TSMOM |
+| 1 week | 56 | 51 | 44 | 7 | 5: DVOL, FEAR_GREED, MACD_12_26_9, MA_50_200, PUELL |
+| 1 month | 53 | 52 | 51 | 1 | 1: DVOL |
+| 3 months | 53 | 52 | 51 | 1 | 1: DVOL |
+| 6 months | 52 | 48 | 36 | 12 | 4: FEAR_GREED, HASH_RIBBONS, MACD_12_26_9, NVT_SIGNAL |
+| 1 year | 52 | 52 | 37 | 15 | 0 |
+| 5 years | 21 | 21 | 20 | 1 | 0 |
+| 10 years | 17 | 14 | 14 | 0 | 3: DACOINMINSTER, LPPL_PERRENOD_M1A, PLANC_T4 |
+
+Left out of these counts, and of the 56 at the top of the page: R1 and R2, rules this project wrote, and B_LINE, the page's own method at 5 years, 10 years, 20 years. `zoo/RESULTS.md` carries them (59 scored entries in all). Earlier versions of the page counted them. How they did against the page's method (below zero = the entry scored lower, so better):
+
+| length | R1 | R2 | B_LINE |
+|---|---|---|---|
+| 1 day | −0.0002 [−0.0017, +0.0019], 47 tests (lower) | +0.0075 [+0.0032, +0.0144], 47 tests (clearly worse) | +0.9046 [+0.7565, +1.0653], 545 tests (clearly worse) |
+| 1 week | −0.0085 [−0.0162, −0.0002], 46 tests (lower) | −0.0126 [−0.0369, +0.0010], 46 tests (lower) | +0.8144 [+0.6730, +0.9697], 544 tests (clearly worse) |
+| 1 month | +0.0875 [+0.0521, +0.1321], 45 tests (clearly worse) | −0.0235 [−0.0643, +0.0001], 45 tests (lower) | +0.6417 [+0.5157, +0.7809], 541 tests (clearly worse) |
+| 3 months | +0.2304 [+0.0101, +0.6327], 45 tests (clearly worse) | −0.0561 [−0.1568, +0.0321], 45 tests (lower) | +0.4035 [+0.2893, +0.5318], 533 tests (clearly worse) |
+| 6 months | +0.1341 [+0.0719, +0.1787], 45 tests (clearly worse) | +0.0541 [−0.0643, +0.1238], 45 tests (too close to call) | +0.0584 [+0.0007, +0.0979], 520 tests (clearly worse) |
+| 1 year | +0.1844 [+0.0531, +0.3057], 45 tests (clearly worse) | +0.0290 [−0.0177, +0.0996], 45 tests (too close to call) | +0.0470 [−0.0189, +0.0896], 493 tests (too close to call) |
+| 5 years | not defined | not defined | the page's method |
+| 10 years | not defined | not defined | the page's method |
 
 Share of all start days since 2016-07-10 on which the close was higher later: 1 day 52.5% of 3,814 (about 3,814 separate stretches), 1 month 56.0% of 3,785 (about 126 separate stretches), 3 months 58.6% of 3,725 (about 41 separate stretches). At these three lengths the middle forecast is today's price, because no method that moved it scored better by enough to pass the rule in use.
 From the 2026-10-01 close to the 2026-12-19 close bitcoin changed by -44.5%.
@@ -527,7 +587,7 @@ The 50% range from the last close:
 ### Today's gap to the trend vs the tested gaps
 
 Gap = log10 price minus the trend fitted on data up to that day (block clock for the B- methods, calendar for PULL-VOL), at every
-test date of the period the method was picked on. The page warns when today's gap lies outside the tested ones.
+test date of the period the method was picked on. The page's fine print (Limits of the tests) names the lengths where this gap lies outside the tested ones.
 
 | length | method | trend | gap on 2026-12-19 | lowest tested (date) | highest tested (date) | test dates |
 |---|---|---|---|---|---|---|
@@ -599,11 +659,11 @@ At 5 and 10 years the tests cover under two separate stretches, too few for a bo
 - Refitted on the data through 2026-12-19, the curves level off at about $181,000 (Gompertz) and $174,000 (logistic). They give about $176,000 and $170,000 in 20 years, against $7,074,770 on the page's 20-year trend line. The fits are loosely pinned: an independent refit of the Gompertz curve levelled off between $184,000 and $193,000.
 - They forecast far too low in past tests. They remain the clearest way the 5-, 10- and 20-year figures could be far too high.
 - Metcalfe row: `zoo/untestable.json` says the Metcalfe part of Wheatley, Sornette and others is "not stated". It is stated: ln(market cap) = 1.51 + 1.69 ln(active addresses) ([paper](https://doi.org/10.1098/rsos.180538)). Scored on test dates after its publication (2019-06-05), with addresses held flat, its typical miss is ×20.191 at 1 year and ×44.471 at 5 years.
-- All three were scored here after the first run. The Gompertz curve and this Metcalfe formula aren't among the 52 scored or the 125 listed on the page; the paper behind the formula is listed as untestable (LPPLS_SORNETTE). The logistic curve is the formula the first run scored as LOGGROWTH_GENERIC, fitted here with other fitting steps, so its figures differ a little.
+- All three were scored here after the first run. The Gompertz curve and this Metcalfe formula aren't among the 56 tested or the 128 listed on the page; the paper behind the formula is listed as untestable (LPPLS_SORNETTE). The logistic curve is the formula the first run scored as LOGGROWTH_GENERIC, fitted here with other fitting steps, so its figures differ a little.
 
 ### The 100-week average cycle map (`ema100_test.py`, report only)
 
-PlanC's [cycle map](https://x.com/TheRealPlanC/status/2135139616042709447) (December 21, 2026) tracks cycle lows with a 100-week exponential average, a line 50% below it and a progress gauge. It states no price forecast. So the average was tested as an anchor and as a signal, and the gauge as a signal, with the rules this project uses for every average and indicator. The rules were written before scoring, but not registered here first. It isn't among the 52 scored or the 125 listed on the page.
+PlanC's [cycle map](https://x.com/TheRealPlanC/status/2135139616042709447) (December 21, 2026) tracks cycle lows with a 100-week exponential average, a line 50% below it and a progress gauge. It states no price forecast. So the average was tested as an anchor and as a signal, and the gauge as a signal, with the rules this project uses for every average and indicator. The rules were written before scoring, but not registered here first. It isn't among the 56 tested or the 128 listed on the page.
 
 | length | tests | the page's method | average as anchor | average as signal | gauge as signal (tests; the page's method on them) |
 |---|---|---|---|---|---|

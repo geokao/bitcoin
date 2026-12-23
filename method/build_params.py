@@ -79,17 +79,30 @@ Rules (fixed before any number was read; the page only displays what this file d
      b. 50% range: the 25th and 75th percentiles of the same past errors (at the lengths in RANGE_4Y: the four-year pool). It is stored, and
         shown, only where it held in 45% to 55% of the weekly tests (HALF_HELD); every tested share is kept under "ranges".
  19. The page's short sentences (added 2026-12-21 at the owner's request; wording only, nothing is chosen here): "front". Counts: at each
-     tested length, the rivals scored (this page's own method left out where the zoo lists it: B_LINE at 5 and 10 years) and how many this
-     page's method scored better than, close calls included. "updown": the share of all start days since 2016-07-10 on which the close was
+     tested length, the outside models and indicators scored and how many of them this page's method scored better than, close calls
+     included. Outside = every scored entry of the zoo except LEFT_OUT (since 2026-12-22, at the owner's request): R1 and R2, this project's own
+     rules, and B_LINE, this page's own method at 5, 10 and 20 years. The build stops if LEFT_OUT is not exactly the rules (family R) plus
+     the methods in use that the zoo lists. "left_out" keeps how those entries did at each length, because leaving them out moves the shares;
+     "first" = the same outside counts in the first run at the two updated lengths. The "zoo" block still mirrors the published run, all entries in. "updown": the share of all start days since 2016-07-10 on which the close was
      higher / lower 1, 30 and 90 days later. "since": the close on the recent record's first day and the last stored close. "rp_ways": the
      entries of ZOO_MVRV plus this project's own rules from the realized price (R1, R2), and which of them scored clearly lower where.
-     The build stops when a sentence stops being true: every length scores better than at least 3 out of 4; at 1 year no rival scored lower;
-     at 1 and 3 months the same number did clearly worse; each share of days is between 40% and 60% ("too close to call"); at 1 day, 1
+     The build stops when a sentence stops being true: up to 1 year no outside model did clearly better (a lower score with its whole 90% interval
+     below zero: "matching or beating", the subtitle since 2026-12-23; "dvol_long", from dvol_blend_test.json, names the lengths where DVOL did on its full set of
+     dates, which start before 2022, and "all_days" what a test on every day gives, from dvol_weekday_check.json); at 1 year no rival scored lower ("a clean sweep"), and none of those rerun from every start day did either
+     ("sweep_days", from sweep_weekday_check.json, which also names the ones that scored lower on a single weekday); every length scores better than at least 3 out of 4;
+     at 1 and 3 months the same number scored worse, and the same number clearly; each share of days is between 40% and 60% ("too close to call"); at 1 day, 1
      month and 3 months the middle is today's price; the pull shrinks the gap ("gap_left"; below zero = past gaps have on average ended on the other side of the curve, and the card says
      that) and the four-year replay is scaled down; at most one of
      the realized-price entries scored clearly lower, at one length. "known": the typical miss of three well-known models (KNOWN_IDS, the same three
      at every length; none whose rebuild failed its check) next to the page's method at 6 months to 10 years, kept only where the model was scored on exactly the same test dates; the build
      stops if one of them misses by less than the page's method.
+ 20. The three numbers in the box at the top (added 2026-12-22 at the owner's request; a count, nothing is chosen here): "front.proof".
+     "prices" = the days with a PriceUSD in the stored data file, first to last (the build stops if a day in between has none, or if the
+     last one is not the data end). "models" = the distinct outside entries (rule 19: without LEFT_OUT) of zoo/results.json that were scored at
+     one length or more; "scored" has the number per length. "forecasts" = the sum, over each of them at every length, of its test dates: each is
+     one forecast compared with the real price at its target date; "left_out" has the same sum for the entries left out. The dates are the same at 1 month and 3 months, where near_update.json scores the
+     same entries against the new method (the build stops if they differ). Left out of all three: the daily block counts, MVRV and the zoo's extra
+     series (not prices), registered entries that could not run, LEFT_OUT, and every version this project tried of its own methods.
  17. Forecast log: --log FILE appends this data end's nine forecasts (last stored close, whole dollars; at the first data end also
      the ranges replaced on 2026-12-21) to an append-only CSV and writes nothing else. FILE's sidecar (.check.json) holds its row count
      and sha256: an edited, removed or hand-added line stops the run, and so does a row that differs from this build's.
@@ -133,6 +146,7 @@ ZOO_GLOSS = {"DVOL": ("the options market’s volatility gauge", "its implied vo
              "LPPL_PERRENOD_M1A": ("a published boom-and-bust cycle curve", "")}
 UPDOWN = (1, 30, 90)                                                   # rule 19
 RP_OWN = ("R1", "R2")                                                 # rule 19: this project's own rules from the realized price
+LEFT_OUT = (*RP_OWN, "B_LINE")                                         # rules 19 and 20: scored in the zoo, but not outside models: left out of every count on the page
 ZOO_MVRV = [("mvrv", "MVRV used to correct this page’s forecast (plain, and as the MVRV Z-score)", ("MVRV", "MVRV_Z")),
             ("bands", "MVRV’s extreme bands", ("MVRV_EXTREME_BANDS",)),
             ("lines", "The realized price and the lines built from it (delta, top and investor price), each as a line the price is pulled toward",
@@ -373,7 +387,7 @@ def build(PN, RN, PH, RH):
     G = Gaps(os.path.join(DATA, f"coinmetrics-btc-{PN['data_end']}.json"))
     assert str(G.D.days[-1]) == PN["data_end"] and abs(G.D.P[-1] - PN["price_end"]) < 1e-6, "the data file is not the one the tests ran on"
     assert PN["data_end"] in DATA_SHA, "add the public data file's sha256 for this data end to DATA_SHA"
-    out = {"schema": 11, "data_end": PN["data_end"], "data_sha": DATA_SHA[PN["data_end"]], "show": [str(h) for h in SHOW + [Y20]],
+    out = {"schema": 14, "data_end": PN["data_end"], "data_sha": DATA_SHA[PN["data_end"]], "show": [str(h) for h in SHOW + [Y20]],
            "nearterm": {"ewma_lambda": PN["lambda"], "seed_returns": 30, "pool_start": PN["pool_start"], "horizons": {}},
            "long": {"horizons": {}}}
     assert PN["data_end"] == RN["data_end"] == RH["meta"]["data_through"] == PH["meta"]["data_through"], "the two tests ran on different data"
@@ -444,10 +458,11 @@ def build(PN, RN, PH, RH):
     out["realized"] = realized_bears(os.path.join(DATA, f"coinmetrics-btc-{PN['data_end']}.json"), dt.date.fromisoformat(PN["data_end"]))
     out["zoo"] = zoo_block(out, NJ, firsts)
     out["chance"], out["curves"], out["grid"] = outside_checks(out, RH)
-    out["front"] = front_block(out, G, NJ)
+    out["front"] = front_block(out, G, NJ); out["front"]["proof"] = proof_block(out)
     return out
 
 
+THIN = 10                  # rule 20: entries with fewer test dates than this at every length are named in the fine print
 KNOWN_IDS = ("C_LINE", "CYCLE_REPEAT", "RAINBOW_2014")     # not S2F_PLANB: the rebuild fails its check (zoo/RESULTS.md)
 
 
@@ -455,15 +470,39 @@ def front_block(P, G, NJ):
     """rule 19 (see the docstring at the top): the numbers behind the page's short sentences, and the conditions under which they are true"""
     Z = json.load(open(os.path.join(ZOO, "results.json"))); D = G.D; day = [str(d) for d in D.days]; ent = lambda h: P["nearterm"]["horizons"].get(h) or P["long"]["horizons"][h]
     rows = {h: [r for r in (NJ["lengths"][h]["rivals"] if h in P["update"]["lengths"] else Z["lengths"][h]["rows"]) if r.get("bin")] for h in map(str, SHOW)}
-    counts = {}
+    used = {ent(h)["model"] for h in rows} | {P["y20"]["model"]}; seen = {r["id"]: r for v in Z["lengths"].values() for r in v["rows"] if r.get("bin")}
+    assert {i for i, r in seen.items() if r["family"] == "R"} == set(RP_OWN) and set(LEFT_OUT) == set(RP_OWN) | (used & set(seen)), ("rule 19: LEFT_OUT is not this project's rules plus the page's own methods", used & set(seen))
+    tally = lambda rs: (lambda rv: {"of": len(rv), "better": sum(r["bin"] != "lower" for r in rv), "clear": sum(r["bin"] == "clearly worse" for r in rv), "close": sum(r["bin"] == "tied" for r in rv),
+                                    "lower": sorted(r["id"] for r in rv if r["bin"] == "lower")})([r for r in rs if r["id"] not in LEFT_OUT])
+    same = lambda rs, b: {k: sum(r["bin"] == k for r in rs) for k in ("clearly worse", "tied", "lower")} == b          # every entry, left out or not, as the zoo block has it
+    counts, omitted, first = {}, {}, {}
     for h, rs in rows.items():
-        me = ent(h)["model"]; own = [r["id"] for r in rs if r["id"] == me]; rv = [r for r in rs if r["id"] != me]; low = [r["id"] for r in rv if r["bin"] == "lower"]
-        assert all(r["diff"] < 0 if r["bin"] == "lower" else r["diff"] > 0 for r in rv), (h, "a tie counted as a better score")
-        assert len(rs) == P["zoo"]["lengths"][h]["scored"] == sum(P["zoo"]["lengths"][h]["bins_all"].values()) and len(low) == P["zoo"]["lengths"][h]["bins_all"]["lower"], h
-        counts[h] = {"of": len(rv), "better": len(rv) - len(low), "clear": sum(r["bin"] == "clearly worse" for r in rv), "close": sum(r["bin"] == "tied" for r in rv), "lower": sorted(low), "own": own}
+        assert all(r["diff"] < 0 if r["bin"] == "lower" else r["diff"] > 0 for r in rs if r["id"] != ent(h)["model"]), (h, "a tie counted as a better score")
+        assert len(rs) == P["zoo"]["lengths"][h]["scored"] and same(rs, P["zoo"]["lengths"][h]["bins_all"]), h
+        counts[h] = tally(rs); omitted[h] = [{k: r[k] for k in ("id", "bin", "diff", "ci90", "n")} for i in LEFT_OUT for r in rs if r["id"] == i and i != ent(h)["model"]]
+        assert counts[h]["of"] == len(rs) - sum(r["id"] in LEFT_OUT for r in rs)
         assert counts[h]["better"] / counts[h]["of"] >= 0.75, f"rule 19: 'beat at least 3 out of 4' is not true at {h} days: {counts[h]}"
+    for h in P["update"]["lengths"]:
+        rs = [r for r in Z["lengths"][h]["rows"] if r.get("bin")]; assert same(rs, P["zoo"]["lengths"][h]["first"]["bins_all"]), h; first[h] = tally(rs)
     assert not counts[str(CASE_H)]["lower"], "rule 19: a rival scored lower at 1 year"
-    assert counts["30"]["clear"] == counts["90"]["clear"], "rule 19: 1 month and 3 months no longer share one count"
+    sure = {h: [r["id"] for r in rs if r["id"] not in LEFT_OUT and r["bin"] == "lower" and r["ci90"][1] < 0] for h, rs in rows.items() if P["zoo"]["lengths"][h]["decided"]}
+    assert not any(sure.values()), ("rule 19: 'matching or beating' is not true: an outside model did clearly better", sure)
+    # DVOL is scored from 2022 on (PROTOCOL § 5), but it has values from March 2021: the lengths where it did clearly better on every one of its dates are named beside that sentence
+    DB = json.load(open(os.path.join(HERE, "dvol_blend_test.json"))); assert DB["data_end"] == P["data_end"], "rule 19: dvol_blend_test.json is for another data end; run dvol_blend_test.py"
+    for h, v in DB["lengths"].items():
+        a, b = v["windows"]["W22"]["dvol vs page"], next(r for r in rows[h] if r["id"] == "DVOL")
+        assert a["n"] == b["n"] and max(abs(x - y) for x, y in zip([a["diff"], *a["ci90"]], [b["diff"], *b["ci90"]])) < 1e-9, (h, "rule 19: dvol_blend_test.json and the rival tests disagree about DVOL")
+    DW = json.load(open(os.path.join(HERE, "dvol_weekday_check.json"))); assert DW["data_end"] == P["data_end"], "rule 19: dvol_weekday_check.json is for another data end; run dvol_weekday_check.py"
+    assert all(abs(DW["lengths"][h]["dvol vs page"]["by_weekday"]["Sunday"]["diff"] - v["windows"]["dvol"]["dvol vs page"]["diff"]) < 1e-12 for h, v in DB["lengths"].items()), "rule 19: the two DVOL checks disagree about the Sunday tests"
+    dvol = [{"h": int(h), "n": r["n"], "from": r["first"], "diff": r["diff"], "ci90": r["ci90"], "all_days": DW["lengths"][h]["dvol vs page"]["all_days"]} for h, v in DB["lengths"].items() for r in [v["windows"]["dvol"]["dvol vs page"]] if r["ci90"][1] < 0]
+    # the sweep's tests start on Sundays: what a test on every day gives, and which rivals did better on a single weekday (sweep_weekday_check.py)
+    SW = json.load(open(os.path.join(HERE, "sweep_weekday_check.json"))); by1 = {r["id"]: r for r in rows[str(CASE_H)]}; assert SW["data_end"] == P["data_end"] and SW["h"] == CASE_H, "rule 19: sweep_weekday_check.json is for another data end or length; run sweep_weekday_check.py"
+    assert all(v["by_weekday"]["Sunday"]["n"] == by1[i]["n"] and abs(v["by_weekday"]["Sunday"]["diff"] - by1[i]["diff"]) < 1e-12 for i, v in SW["models"].items()), "rule 19: sweep_weekday_check.json and the rival tests disagree about the Sunday tests"
+    assert not set(SW["models"]) & set(LEFT_OUT) and len(SW["models"]) + len(SW["not_run_refit_models"]) == counts[str(CASE_H)]["of"], "rule 19: sweep_weekday_check.json covers other models"
+    assert all(v["all_days"]["diff"] > 0 for v in SW["models"].values()), "rule 19: with a test every day a rival scores better at 1 year; the fine print says none does"
+    cl = min(SW["models"], key=lambda i: SW["models"][i]["all_days"]["diff"] / SW["models"][i]["all_days"]["ours"]); a1 = SW["models"][cl]["all_days"]; wk = [(i, -w["diff"] / w["ours"]) for i, v in SW["models"].items() for w in v["by_weekday"].values() if w["diff"] < 0]
+    sweep = {"run": len(SW["models"]), "rest": len(SW["not_run_refit_models"]), "closest": {"id": cl, "share": a1["diff"] / a1["ours"]}, "ahead": sorted({i for i, _ in wk}), "ahead_max": max((s for _, s in wk), default=0)}
+    assert all(counts["30"][k] == counts["90"][k] for k in ("of", "better", "clear")), "rule 19: 1 month and 3 months no longer share one count"
     i0 = day.index(NEAR_WINDOWS[0][1]); ud = {}
     for h in UPDOWN:
         v = [D.P[i + h] / D.P[i] - 1 for i in range(i0, len(day) - h)]; up, dn = sum(x > 0 for x in v), sum(x < 0 for x in v)
@@ -491,8 +530,29 @@ def front_block(P, G, NJ):
         assert all(abs(z[x["id"]]["shipped_score"] - ctl["score"]) < 1e-12 and x["miss"] > ours for x in ks_) and ks_, (h, ks_)
         sc = ent(h)["scorecard"]; me_ = next(r for r in sc["rows"] if r["role"] == "this")["miss"]; assert any(isinstance(v, float) and abs(v - ours) < 1e-9 for v in me_), (h, me_, ours)
         known[h] = {"n": ctl["n"], "ours": ours, "rows": ks_}
-    return {"counts": counts, "updown": {"from": NEAR_WINDOWS[0][1], "lengths": ud}, "since": {"from": LIVE_FROM, "close": D.P[j], "last": D.P[-1], "change": ch},
-            "replay": ks, "rp_ways": {"n": len(ids), "ids": ids, "clear": clear, "r1": r1}, "known": known}
+    return {"counts": counts, "left_out": omitted, "first": first, "updown": {"from": NEAR_WINDOWS[0][1], "lengths": ud}, "since": {"from": LIVE_FROM, "close": D.P[j], "last": D.P[-1], "change": ch},
+            "dvol_long": dvol, "sweep_days": sweep, "replay": ks, "rp_ways": {"n": len(ids), "ids": ids, "clear": clear, "r1": r1}, "known": known}
+
+
+def proof_block(P):
+    """rule 20 (see the docstring at the top): the three numbers in the box at the top, and what the fine print says about them"""
+    raw = json.load(open(os.path.join(DATA, f"coinmetrics-btc-{P['data_end']}.json")))["data"]; blk = [r["time"][:10] for r in raw if r.get("BlkCnt")]
+    px = [dt.date.fromisoformat(r["time"][:10]) for r in raw if r.get("PriceUSD")]
+    assert all((b - a).days == 1 for a, b in zip(px, px[1:])) and str(px[-1]) == P["data_end"], "rule 20: a day without a price, or the prices stop before the data end"
+    Z = json.load(open(os.path.join(ZOO, "results.json"))); ent, dates, left = {}, {}, {}
+    for h, v in Z["lengths"].items():
+        rs = [r for r in v["rows"] if r.get("bin")]; assert len(rs) == len({r["id"] for r in rs}) == P["zoo"]["lengths"][h]["scored"], (h, "rule 20: an entry scored twice")
+        for r in rs:
+            if r["id"] in LEFT_OUT: left[r["id"]] = left.get(r["id"], 0) + r["n"]
+            else: ent[r["id"]] = r; dates.setdefault(r["id"], {})[h] = r["n"]
+        assert sum(h in d for d in dates.values()) == P["front"]["counts"][h]["of"], (h, "rule 20: not the entries of rule 19")
+    use = {**{h: e["model"] for b in ("nearterm", "long") for h, e in P[b]["horizons"].items()}, str(P["y20"]["h"]): P["y20"]["model"]}
+    own = {i: [h for h in P["show"] if use[h] == i] for i in LEFT_OUT if i not in RP_OWN}; assert set(left) == set(LEFT_OUT) and all(own.values()), (left, own)
+    top = {i: max(v.values()) for i, v in dates.items()}; thin = sorted(i for i in top if top[i] < THIN)
+    assert 0 < len(ent) <= P["zoo"]["registered"] and all(v > 0 for d in dates.values() for v in d.values())
+    return {"prices": len(px), "from": str(px[0]), "to": str(px[-1]), "blocks": len(blk), "blocks_from": blk[0], "models": len(ent), "scored": {h: P["front"]["counts"][h]["of"] for h in Z["lengths"]},
+            "ideas": len({r["kin"] for r in ent.values()}), "left_out": {"rules": list(RP_OWN), "method": own, "forecasts": left},
+            "thin": {"ids": thin, "n": sorted({n for i in thin for n in dates[i].values()})}, "forecasts": sum(n for d in dates.values() for n in d.values())}
 
 
 def outside_checks(P, RH):
@@ -883,11 +943,20 @@ def tables(PN, RN, PH, RH, P):
     a(f"6 months and 1 year: the range used since {P['ranges']['date']} (section \"Tighter ranges\" below)."); a("")
     FR = P["front"]; nm = lambda h: DNAME.get(int(h)) or LNAME[int(h)]
     a("### The counts and shares in the page's short sentences (`build_params.py` rule 19)"); a("")
-    a("\"More accurate than\" and \"beat\" count every model and indicator scored at that length (published models, public indicators run through this")
-    a("project's correction rule, this project's own regime rules, and parts of the page's method scored alone) with a worse score than the page's method")
-    a("on the test dates both have, close calls included. The page's own method is left out where the zoo lists it (B_LINE at 5 and 10 years)."); a("")
+    PF = FR["proof"]; LO = PF["left_out"]
+    a("\"More accurate than\" and \"beat\" count the outside models and indicators scored at that length (published models, and public indicators run through")
+    a("this project's correction rule) with a worse score than the page's method on the test dates both have, close calls included. C_LINE (the calendar")
+    a("power law) and CYCLE_REPEAT are public models that the page's methods also use as parts; they are in the count."); a("")
     a("| length | others scored | page's method scored better than | of those, clearly | too close to call | scored lower than the page's method |"); a("|---|---|---|---|---|---|")
     for h, c in FR["counts"].items(): a(f"| {nm(h)} | {c['of']} | {c['better']} | {c['clear']} | {c['close']} | {len(c['lower'])}{': ' + ', '.join(c['lower']) if c['lower'] else ''} |")
+    f4 = lambda v: f"{v:+.4f}".replace("-", "−"); a("")
+    a(f"Left out of these counts, and of the {PF['models']} at the top of the page: {' and '.join(LO['rules'])}, rules this project wrote, and {', '.join(LO['method'])}, the page's own method at "
+      + ", ".join(nm(h) if int(h) != Y20 else "20 years" for h in LO["method"]["B_LINE"]) + f". `zoo/RESULTS.md` carries them ({PF['models'] + len(LEFT_OUT)} scored entries in all). Earlier versions of the page counted them. "
+      "How they did against the page's method (below zero = the entry scored lower, so better):"); a("")
+    a("| length | " + " | ".join(LEFT_OUT) + " |"); a("|---|" + "---|" * len(LEFT_OUT))
+    for h, v in FR["left_out"].items():
+        by_ = {q["id"]: q for q in v}; a(f"| {nm(h)} | " + " | ".join((f"{f4(by_[i]['diff'])} [{f4(by_[i]['ci90'][0])}, {f4(by_[i]['ci90'][1])}], {by_[i]['n']} tests ({ {'tied': 'too close to call'}.get(by_[i]['bin'], by_[i]['bin']) })" if i in by_
+                                                                 else "the page's method" if i in LO["method"] else "not defined") for i in LEFT_OUT) + " |")
     a(""); a(f"Share of all start days since {FR['updown']['from']} on which the close was higher later: " + ", ".join(f"{nm(h)} {pc(v['up'])} of {v['n']:,} (about {v['separate']:,.0f} separate stretches)" for h, v in FR["updown"]["lengths"].items())
       + ". At these three lengths the middle forecast is today's price, because no method that moved it scored better by enough to pass the rule in use.")
     a(f"From the {FR['since']['from']} close to the {P['data_end']} close bitcoin changed by {pc(FR['since']['change'])}."); a("")
@@ -938,7 +1007,7 @@ def tables(PN, RN, PH, RH, P):
     a("### Today's gap to the trend vs the tested gaps")
     a("")
     a("Gap = log10 price minus the trend fitted on data up to that day (block clock for the B- methods, calendar for PULL-VOL), at every")
-    a("test date of the period the method was picked on. The page warns when today's gap lies outside the tested ones.")
+    a("test date of the period the method was picked on. The page's fine print (Limits of the tests) names the lengths where this gap lies outside the tested ones.")
     a("")
     a(f"| length | method | trend | gap on {PN['data_end']} | lowest tested (date) | highest tested (date) | test dates |")
     a("|---|---|---|---|---|---|---|")
@@ -1001,13 +1070,13 @@ def tables(PN, RN, PH, RH, P):
     a(f"- Refitted on the data through {P['data_end']}, the curves level off at about {usd(round(g_['ceiling'], -3))} (Gompertz) and {usd(round(l_['ceiling'], -3))} (logistic). They give about {usd(round(g_['in_20_years'], -3))} and {usd(round(l_['in_20_years'], -3))} in 20 years, against {usd(P['y20']['at_data_end']['point'])} on the page's 20-year trend line. The fits are loosely pinned: an independent refit of the Gompertz curve levelled off between $184,000 and $193,000.")
     a("- They forecast far too low in past tests. They remain the clearest way the 5-, 10- and 20-year figures could be far too high.")
     a(f"- Metcalfe row: `zoo/untestable.json` says the Metcalfe part of Wheatley, Sornette and others is \"not stated\". It is stated: ln(market cap) = 1.51 + 1.69 ln(active addresses) ([paper](https://doi.org/10.1098/rsos.180538)). Scored on test dates after its publication (2019-06-05), with addresses held flat, its typical miss is {x(m1['miss'])} at 1 year and {x(m5['miss'])} at 5 years.")
-    a("- All three were scored here after the first run. The Gompertz curve and this Metcalfe formula aren't among the 52 scored or the 125 listed on the page; the paper behind the formula is listed as untestable (LPPLS_SORNETTE). The logistic curve is the formula the first run scored as LOGGROWTH_GENERIC, fitted here with other fitting steps, so its figures differ a little."); a("")
+    a(f"- All three were scored here after the first run. The Gompertz curve and this Metcalfe formula aren't among the {FR['proof']['models']} tested or the {P['zoo']['listed']} listed on the page; the paper behind the formula is listed as untestable (LPPLS_SORNETTE). The logistic curve is the formula the first run scored as LOGGROWTH_GENERIC, fitted here with other fitting steps, so its figures differ a little."); a("")
     if os.path.exists(EMA100):                                     # README only; the page's settings never read it
         E1 = json.load(open(EMA100)); assert E1["data_end"] == P["data_end"], "ema100_test.json is for another data end"; Q = E1["depth"]; ER = {(r["model"], r["length"]): r for r in E1["rows"]}
         a("### The 100-week average cycle map (`ema100_test.py`, report only)"); a("")
         a(f"PlanC's [cycle map]({E1['source']}) (December 21, 2026) tracks cycle lows with a 100-week exponential average, a line 50% below it and a progress gauge. It states no price forecast. "
           "So the average was tested as an anchor and as a signal, and the gauge as a signal, with the rules this project uses for every average and indicator. The rules were written before scoring, but not registered here first. "
-          "It isn't among the 52 scored or the 125 listed on the page."); a("")
+          f"It isn't among the {FR['proof']['models']} tested or the {P['zoo']['listed']} listed on the page."); a("")
         a("| length | tests | the page's method | average as anchor | average as signal | gauge as signal (tests; the page's method on them) |"); a("|---|---|---|---|---|---|")
         fm = lambda h, v: f"{v:.4f}" if h <= 90 else f"×{10 ** v:.2f}"
         for h in (1, 7, 30, 90, 180, 365):
@@ -1061,6 +1130,8 @@ def main():
     print(f"VERIFIED: zoo (results sha {Zb['results_sha'][:12]}): listed {Zb['listed']} = {Zb['registered']} registered + {Zb['untestable']} untestable; "
           + " · ".join(f"{h} d scored {v['scored']} counted {v['counted']} worse {v['worse']} tied {v['tied']} lower {[x['id'] for x in v['lower']]}"
                        + ("" if v["decided"] else " (undecided)") for h, v in Zb["lengths"].items()) + f"; reality-check p {Zb['rc_p_range']}")
+    pf = P["front"]["proof"]; print(f"VERIFIED: rule 20: {pf['prices']:,} daily prices {pf['from']}..{pf['to']}, {pf['models']} outside models and indicators scored {pf['scored']}, {pf['forecasts']:,} test forecasts; {pf['ideas']} ideas, "
+          f"left out {pf['left_out']}, few dates {pf['thin']}, {pf['blocks']:,} block counts from {pf['blocks_from']}")
     print(f"VERIFIED: block-clock gap on the {P['data_end']} close {g['gap_at_data_end']:+.4f} log10 (price = ×{10 ** g['gap_at_data_end']:.3f} the trend); "
           f"lowest gap at a 1-year test date since {g['chosen_on']}: {g['gap_tested']['min']:+.4f} on {g['gap_tested']['min_date']} ({g['gap_tested']['n']} dates)")
     for h in SHOW:

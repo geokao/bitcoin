@@ -132,7 +132,7 @@
   }
  },
  "cache_order": {
-  "compared": 2649,
+  "compared": 2793,
   "differing": [],
   "max_diff": 0.0,
   "planted_flagged": true
@@ -228,6 +228,17 @@
   "FEAR_GREED": {
    "status": "no check",
    "value": null
+  },
+  "GARCH_11_T": {
+   "fit_end": "2019-08-16",
+   "gap": 0.057970240344506596,
+   "passed": false,
+   "published": 0.806773,
+   "quantity": "beta of a GARCH(1,1) with Student-t errors, daily closes 2014-01-01 to 2019-08-16 (published standard error 0.023828)",
+   "role": "reimplementation check",
+   "secondary": true,
+   "tolerance": 0.047656,
+   "value": 0.8647432403445066
   },
   "GOLDEN_RATIO": {
    "status": "no check",
@@ -342,6 +353,10 @@
    "value": null
   },
   "MVRV_Z": {
+   "status": "no check",
+   "value": null
+  },
+  "NVT_SIGNAL": {
    "status": "no check",
    "value": null
   },
@@ -463,10 +478,14 @@
   "TOP_CAP": {
    "status": "no check",
    "value": null
+  },
+  "TSMOM": {
+   "status": "no check",
+   "value": null
   }
  },
  "checks_file": {
-  "compared": 14,
+  "compared": 15,
   "in_checks_json_only": [],
   "mismatched": {},
   "perturbed_copy_flagged": true
@@ -1453,6 +1472,57 @@
    "registered": true,
    "rule": "B-signal",
    "status": "implemented"
+  },
+  {
+   "batch": 4,
+   "check_passed": false,
+   "check_role": "reimplementation check",
+   "check_value": 0.8647432403445066,
+   "family": "A",
+   "id": "GARCH_11_T",
+   "kin": "GARCH",
+   "lookahead_max_diff": 0.0,
+   "model_sha": "62d28e411a851b8c5cb312fc598316d872cafe2a3136aea4ff76a67d33eabf98",
+   "name": "AR(1)-GARCH(1,1) with Student-t errors",
+   "ours": [],
+   "published": "2026-12-23",
+   "registered": true,
+   "rule": "A-wf",
+   "status": "implemented"
+  },
+  {
+   "batch": 4,
+   "check_passed": null,
+   "check_role": null,
+   "check_value": null,
+   "family": "A",
+   "id": "TSMOM",
+   "kin": "MOMENTUM",
+   "lookahead_max_diff": 0.0,
+   "model_sha": "953a3404c0a5e0e28845356b9ac328ec76e12f49f9b2d10cdb5081fe524800d4",
+   "name": "Time-series momentum (12-month return, volatility-scaled)",
+   "ours": [],
+   "published": "2026-12-23",
+   "registered": true,
+   "rule": "A-wf",
+   "status": "implemented"
+  },
+  {
+   "batch": 4,
+   "check_passed": null,
+   "check_role": null,
+   "check_value": null,
+   "family": "B",
+   "id": "NVT_SIGNAL",
+   "kin": "NVT",
+   "lookahead_max_diff": 0.0,
+   "model_sha": "d1fbdbf7d0adde8a3963c4420705e74daec0c4db5adc3bbd2a8ca3ff461b86a7",
+   "name": "NVT Signal (log)",
+   "ours": [],
+   "published": "2026-12-23",
+   "registered": true,
+   "rule": "B-signal",
+   "status": "implemented"
   }
  ],
  "first_search_partition": {
@@ -1495,6 +1565,13 @@
    "fails_as_required": true,
    "max_diff": 0.16562008103574044,
    "max_finite_diff": 0.16562008103574044
+  },
+  "extra: a model's own range reads day t+1 (GARCH_11_T, Amendment A3)": {
+   "at": "2018-12-16 h30",
+   "definedness_mismatches": 0,
+   "fails_as_required": true,
+   "max_diff": 0.06523564571589091,
+   "max_finite_diff": 0.06523564571589091
   },
   "extra: memoised quantile fit reads day t+1 (PLANC_T1 form)": {
    "at": "2024-09-29 h180",
@@ -3240,6 +3317,93 @@
      "start": "2016-07-10",
      "status": "decidable",
      "window": "W16"
+    },
+    {
+     "bias": 1.0007113255442723,
+     "bin": "clearly worse",
+     "ci90": [
+      0.0009843273754424253,
+      0.003121885152016771
+     ],
+     "counted": false,
+     "coverage": 0.6862385321100918,
+     "decidable": true,
+     "diff": 0.0019313723750228745,
+     "eff_blocks": 41.92,
+     "family": "A",
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "n": 545,
+     "ours": false,
+     "point_miss": 1.0168727879845059,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.0606379533369674,
+     "share_high": 0.5100917431192661,
+     "shipped_score": 0.058706580961944525,
+     "shown_because": "unverified reimplementation (check failed)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 1.0006704108008808,
+     "bin": "lower",
+     "ci90": [
+      -0.00042651332357379336,
+      6.899259970219015e-05
+     ],
+     "counted": false,
+     "coverage": 0.7321100917431193,
+     "decidable": true,
+     "diff": -0.00017786909748427476,
+     "eff_blocks": 41.92,
+     "family": "A",
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "n": 545,
+     "ours": false,
+     "point_miss": 1.017418039962426,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.05852871186446025,
+     "share_high": 0.5137614678899083,
+     "shipped_score": 0.058706580961944525,
+     "shown_because": "unverified reimplementation (no check)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 0.9996483157391968,
+     "bin": "tied",
+     "ci90": [
+      -1.6641154251167163e-05,
+      0.0002629648390821044
+     ],
+     "counted": false,
+     "coverage": 0.7302752293577982,
+     "decidable": true,
+     "diff": 0.0001191991263500905,
+     "eff_blocks": 41.92,
+     "family": "B",
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "n": 545,
+     "ours": false,
+     "point_miss": 1.0171807945542433,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "B-signal",
+     "score": 0.058825780088294616,
+     "share_high": 0.4954128440366973,
+     "shipped_score": 0.058706580961944525,
+     "shown_because": "family B (rule ours)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
     }
    ],
    "shipped": "RW_VOL",
@@ -4912,6 +5076,93 @@
      "start": "2016-07-10",
      "status": "decidable",
      "window": "W16"
+    },
+    {
+     "bias": 1.0923347307268236,
+     "bin": "clearly worse",
+     "ci90": [
+      0.021326435147754806,
+      0.1299079235578745
+     ],
+     "counted": false,
+     "coverage": null,
+     "decidable": true,
+     "diff": 0.06309702543128459,
+     "eff_blocks": 20.0,
+     "family": "A",
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "n": 520,
+     "ours": false,
+     "point_miss": 1.5191213097104488,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.1815924559129789,
+     "share_high": 0.5653846153846154,
+     "shipped_score": 0.11849543048169431,
+     "shown_because": "unverified reimplementation (check failed)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 1.237763204069558,
+     "bin": "clearly worse",
+     "ci90": [
+      0.02621597047352139,
+      0.16162599656320617
+     ],
+     "counted": false,
+     "coverage": null,
+     "decidable": true,
+     "diff": 0.07244448076127386,
+     "eff_blocks": 20.0,
+     "family": "A",
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "n": 520,
+     "ours": false,
+     "point_miss": 1.5521722373627822,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.19093991124296816,
+     "share_high": 0.6634615384615384,
+     "shipped_score": 0.11849543048169431,
+     "shown_because": "unverified reimplementation (no check)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 0.918794271335935,
+     "bin": "lower",
+     "ci90": [
+      -0.03689760789195062,
+      0.01393078459064388
+     ],
+     "counted": false,
+     "coverage": null,
+     "decidable": true,
+     "diff": -0.015157959483336203,
+     "eff_blocks": 20.0,
+     "family": "B",
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "n": 520,
+     "ours": false,
+     "point_miss": 1.2686372847664242,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "B-signal",
+     "score": 0.1033374709983581,
+     "share_high": 0.39615384615384613,
+     "shipped_score": 0.11849543048169431,
+     "shown_because": "family B (rule ours)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
     }
    ],
    "shipped": "B_ENS",
@@ -5938,6 +6189,73 @@
      "family": "B",
      "id": "MA_50_200",
      "kin": "TECHNICAL",
+     "revision": 1,
+     "revisions": 1,
+     "status": "not defined at this length"
+    },
+    {
+     "bias": 3.739254334339319,
+     "bin": "clearly worse",
+     "ci90": [
+      0.4498709741098361,
+      0.5575506239337225
+     ],
+     "counted": false,
+     "coverage": null,
+     "decidable": false,
+     "diff": 0.5628523690499332,
+     "eff_blocks": 1.09,
+     "family": "A",
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "n": 285,
+     "ours": false,
+     "point_miss": 5.112536896151865,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.7086364552427504,
+     "share_high": 0.8491228070175438,
+     "shipped_score": 0.14578408619281724,
+     "shown_because": "not decidable",
+     "start": "2016-07-10",
+     "status": "shown (not decidable: n < 52 or < 8 effective blocks)",
+     "window": "W16"
+    },
+    {
+     "bias": 20.223303053811577,
+     "bin": "clearly worse",
+     "ci90": [
+      1.1834885466411444,
+      1.2076126248183154
+     ],
+     "counted": false,
+     "coverage": null,
+     "decidable": false,
+     "diff": 1.1841659466991468,
+     "eff_blocks": 0.85,
+     "family": "A",
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "n": 223,
+     "ours": false,
+     "point_miss": 20.849949035868903,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 1.31910499775256,
+     "share_high": 0.9327354260089686,
+     "shipped_score": 0.1349390510534132,
+     "shown_because": "not decidable",
+     "start": "2017-09-17",
+     "status": "shown (not decidable: n < 52 or < 8 effective blocks)",
+     "window": "W16"
+    },
+    {
+     "counted": false,
+     "family": "B",
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
      "revision": 1,
      "revisions": 1,
      "status": "not defined at this length"
@@ -7639,6 +7957,93 @@
      "start": "2016-07-10",
      "status": "decidable",
      "window": "W16"
+    },
+    {
+     "bias": 1.0142084869623749,
+     "bin": "lower",
+     "ci90": [
+      -0.05322403392515541,
+      0.002286344840321277
+     ],
+     "counted": false,
+     "coverage": 0.6506469500924215,
+     "decidable": true,
+     "diff": -0.028084792809512704,
+     "eff_blocks": 41.62,
+     "family": "A",
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "n": 541,
+     "ours": false,
+     "point_miss": 1.131724969310637,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.35460746305001895,
+     "share_high": 0.5341959334565619,
+     "shipped_score": 0.38269225585953165,
+     "shown_because": "unverified reimplementation (check failed)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 1.0311777725284788,
+     "bin": "lower",
+     "ci90": [
+      -0.01664876434684669,
+      0.00037330581183170016
+     ],
+     "counted": false,
+     "coverage": 0.8151571164510166,
+     "decidable": true,
+     "diff": -0.008679498517777495,
+     "eff_blocks": 41.62,
+     "family": "A",
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "n": 541,
+     "ours": false,
+     "point_miss": 1.1378544384864515,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.37401275734175415,
+     "share_high": 0.5748613678373382,
+     "shipped_score": 0.38269225585953165,
+     "shown_because": "unverified reimplementation (no check)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 0.9886634154646238,
+     "bin": "clearly worse",
+     "ci90": [
+      0.0008770366532299455,
+      0.016667324752517716
+     ],
+     "counted": false,
+     "coverage": 0.8022181146025879,
+     "decidable": true,
+     "diff": 0.007917987523993142,
+     "eff_blocks": 41.62,
+     "family": "B",
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "n": 541,
+     "ours": false,
+     "point_miss": 1.1330959502578561,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "B-signal",
+     "score": 0.3906102433835248,
+     "share_high": 0.4731977818853974,
+     "shipped_score": 0.38269225585953165,
+     "shown_because": "family B (rule ours)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
     }
    ],
    "shipped": "RW_VOL",
@@ -9311,6 +9716,93 @@
      "start": "2016-07-10",
      "status": "decidable",
      "window": "W16"
+    },
+    {
+     "bias": 1.238743543074742,
+     "bin": "clearly worse",
+     "ci90": [
+      0.01835407067202639,
+      0.2007625645125534
+     ],
+     "counted": false,
+     "coverage": null,
+     "decidable": true,
+     "diff": 0.14571169856599697,
+     "eff_blocks": 9.3,
+     "family": "A",
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "n": 493,
+     "ours": false,
+     "point_miss": 1.89927460706304,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.2785877618460817,
+     "share_high": 0.5780933062880325,
+     "shipped_score": 0.13287606328008472,
+     "shown_because": "unverified reimplementation (check failed)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 1.9862879249966179,
+     "bin": "clearly worse",
+     "ci90": [
+      0.0487761091987613,
+      0.37426418300875025
+     ],
+     "counted": false,
+     "coverage": null,
+     "decidable": true,
+     "diff": 0.25303258885551116,
+     "eff_blocks": 9.3,
+     "family": "A",
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "n": 493,
+     "ours": false,
+     "point_miss": 2.4316924822480774,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.3859086521355959,
+     "share_high": 0.7099391480730223,
+     "shipped_score": 0.13287606328008472,
+     "shown_because": "unverified reimplementation (no check)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 1.0029775802127776,
+     "bin": "tied",
+     "ci90": [
+      -0.007168548542486297,
+      0.028968168243949186
+     ],
+     "counted": false,
+     "coverage": null,
+     "decidable": true,
+     "diff": 0.0029019609322529227,
+     "eff_blocks": 9.3,
+     "family": "B",
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "n": 493,
+     "ours": false,
+     "point_miss": 1.367029933206432,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "B-signal",
+     "score": 0.13577802421233764,
+     "share_high": 0.5010141987829615,
+     "shipped_score": 0.13287606328008472,
+     "shown_because": "family B (rule ours)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
     }
    ],
    "shipped": "B_ENS",
@@ -10301,6 +10793,61 @@
      "family": "B",
      "id": "MA_50_200",
      "kin": "TECHNICAL",
+     "revision": 1,
+     "revisions": 1,
+     "status": "not defined at this length"
+    },
+    {
+     "bias": 1.866246618294513,
+     "bin": "clearly worse",
+     "ci90": [
+      0.30911213957165806,
+      0.30911213957165806
+     ],
+     "counted": false,
+     "coverage": null,
+     "decidable": false,
+     "diff": 0.30911213957165806,
+     "eff_blocks": 0.4,
+     "family": "A",
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "n": 207,
+     "ours": false,
+     "point_miss": 3.0316436675026086,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.48167815397464153,
+     "share_high": 0.6714975845410628,
+     "shipped_score": 0.17256601440298347,
+     "shown_because": "not decidable",
+     "start": "2013-01-06",
+     "status": "shown (not decidable: n < 52 or < 8 effective blocks)",
+     "window": "W13"
+    },
+    {
+     "bin": null,
+     "counted": false,
+     "eff_blocks": 0.0,
+     "family": "A",
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "n": 0,
+     "ours": false,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "shown_because": "no scoreable origins",
+     "start": null,
+     "status": "no scoreable origins",
+     "window": "W13"
+    },
+    {
+     "counted": false,
+     "family": "B",
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
      "revision": 1,
      "revisions": 1,
      "status": "not defined at this length"
@@ -12036,6 +12583,93 @@
      "start": "2016-07-10",
      "status": "decidable",
      "window": "W16"
+    },
+    {
+     "bias": 1.0069236588083568,
+     "bin": "tied",
+     "ci90": [
+      -0.0019991974447220685,
+      0.008532417573976684
+     ],
+     "counted": false,
+     "coverage": 0.7316176470588235,
+     "decidable": true,
+     "diff": 0.002688273699500726,
+     "eff_blocks": 41.85,
+     "family": "A",
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "n": 544,
+     "ours": false,
+     "point_miss": 1.0446871832169495,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.1506880161039094,
+     "share_high": 0.5349264705882353,
+     "shipped_score": 0.14799974240440866,
+     "shown_because": "unverified reimplementation (check failed)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 1.007602733768844,
+     "bin": "clearly worse",
+     "ci90": [
+      0.00042196833854351277,
+      0.005193987757246496
+     ],
+     "counted": false,
+     "coverage": 0.8216911764705882,
+     "decidable": true,
+     "diff": 0.0024694027800888363,
+     "eff_blocks": 41.85,
+     "family": "A",
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "n": 544,
+     "ours": false,
+     "point_miss": 1.0444060122331562,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.1504691451844975,
+     "share_high": 0.5514705882352942,
+     "shipped_score": 0.14799974240440866,
+     "shown_because": "unverified reimplementation (no check)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 1.0324649795920084,
+     "bin": "clearly worse",
+     "ci90": [
+      0.0018625731083023005,
+      0.010164518025101436
+     ],
+     "counted": false,
+     "coverage": 0.8180147058823529,
+     "decidable": true,
+     "diff": 0.005915180946803683,
+     "eff_blocks": 41.85,
+     "family": "B",
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "n": 544,
+     "ours": false,
+     "point_miss": 1.0565911104310637,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "B-signal",
+     "score": 0.15391492335121235,
+     "share_high": 0.6691176470588235,
+     "shipped_score": 0.14799974240440866,
+     "shown_because": "family B (rule ours)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
     }
    ],
    "shipped": "PULL_VOL",
@@ -13734,6 +14368,93 @@
      "start": "2016-07-10",
      "status": "decidable",
      "window": "W16"
+    },
+    {
+     "bias": 1.0618961793926582,
+     "bin": "lower",
+     "ci90": [
+      -0.1777170858596065,
+      -0.010247470468038733
+     ],
+     "counted": false,
+     "coverage": 0.651031894934334,
+     "decidable": true,
+     "diff": -0.10214423306524367,
+     "eff_blocks": 20.5,
+     "family": "A",
+     "id": "GARCH_11_T",
+     "kin": "GARCH",
+     "n": 533,
+     "ours": false,
+     "point_miss": 1.3086043868505952,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.6695794953822078,
+     "share_high": 0.5553470919324578,
+     "shipped_score": 0.7717237284474515,
+     "shown_because": "unverified reimplementation (check failed)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 1.1410781487937336,
+     "bin": "lower",
+     "ci90": [
+      -0.04232976548029201,
+      0.031875367440360826
+     ],
+     "counted": false,
+     "coverage": 0.8911819887429644,
+     "decidable": true,
+     "diff": -0.006290877622072366,
+     "eff_blocks": 20.5,
+     "family": "A",
+     "id": "TSMOM",
+     "kin": "MOMENTUM",
+     "n": 533,
+     "ours": false,
+     "point_miss": 1.3463906323348513,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "A-wf",
+     "score": 0.7654328508253792,
+     "share_high": 0.6303939962476548,
+     "shipped_score": 0.7717237284474515,
+     "shown_because": "unverified reimplementation (no check)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
+    },
+    {
+     "bias": 0.8962356210839055,
+     "bin": "clearly worse",
+     "ci90": [
+      0.012125708752268174,
+      0.0615020859758721
+     ],
+     "counted": false,
+     "coverage": 0.8630393996247655,
+     "decidable": true,
+     "diff": 0.03590979135863004,
+     "eff_blocks": 20.5,
+     "family": "B",
+     "id": "NVT_SIGNAL",
+     "kin": "NVT",
+     "n": 533,
+     "ours": false,
+     "point_miss": 1.3110504199246056,
+     "revision": 1,
+     "revisions": 1,
+     "rule": "B-signal",
+     "score": 0.8076335198060816,
+     "share_high": 0.41275797373358347,
+     "shipped_score": 0.7717237284474515,
+     "shown_because": "family B (rule ours)",
+     "start": "2016-07-10",
+     "status": "decidable",
+     "window": "W16"
     }
    ],
    "shipped": "RW_VOL",
@@ -13742,8 +14463,8 @@
   }
  },
  "lookahead": {
-  "both_defined": 2259,
-  "comparisons": 3120,
+  "both_defined": 2381,
+  "comparisons": 3264,
   "max_diff": 0.0,
   "per_model": {
    "AHR999": {
@@ -13814,6 +14535,11 @@
    "FEAR_GREED": {
     "at": "2013-06-30 h1",
     "both_defined": 18,
+    "max_diff": 0.0
+   },
+   "GARCH_11_T": {
+    "at": "2013-06-30 h1",
+    "both_defined": 48,
     "max_diff": 0.0
    },
    "GOLDEN_RATIO": {
@@ -13922,6 +14648,11 @@
     "max_diff": 0.0
    },
    "MVRV_Z": {
+    "at": "2013-06-30 h1",
+    "both_defined": 34,
+    "max_diff": 0.0
+   },
+   "NVT_SIGNAL": {
     "at": "2013-06-30 h1",
     "both_defined": 34,
     "max_diff": 0.0
@@ -14070,6 +14801,11 @@
     "at": "2013-06-30 h1",
     "both_defined": 36,
     "max_diff": 0.0
+   },
+   "TSMOM": {
+    "at": "2013-06-30 h1",
+    "both_defined": 40,
+    "max_diff": 0.0
    }
   },
   "vacuous_models": [
@@ -14079,17 +14815,17 @@
  "meta": {
   "coinmetrics_file_sha": "56c4341b3c6adbd82cc6f512fa24ef920a81fb7a84961dce24e99c1d2d3ff609",
   "data_end": "2026-12-19",
-  "data_sha": "f8a87840a133319278026398b1574bf03d952187948f19e29938945a56b91cc1",
-  "harness_sha": "73fe25f9f2bacbd82323a40a3b48b40e7ebd450c767946a7e92f4ac38d3d8bf4",
-  "made_utc": "2026-12-21T19:23:43Z",
+  "data_sha": "d5ee3315ea51fad31b8b7297ac92a58723c1e9747413539eb3b09c938750db9d",
+  "harness_sha": "8ce6b6d1e3fd1438d6b5374016924b1d45fcb8406792c1b74459b7d41cb4fa47",
+  "made_utc": "2026-12-23T10:58:50Z",
   "phase": "scoring",
-  "protocol": "PROTOCOL.md v1.0 (frozen 2026-12-21) + Amendments A1-A2",
+  "protocol": "PROTOCOL.md v1.0 (frozen 2026-12-21) + Amendments A1-A3",
   "protocol_data_sha": "56c4341b3c6adbd82cc6f512fa24ef920a81fb7a84961dce24e99c1d2d3ff609",
-  "runtime_s": 55.8
+  "runtime_s": 58.3
  },
  "page": {
   "about": "PROTOCOL \u00a7 7.3 counts and \u00a7 3 secondary windows, from run.py's output (page_counts.py)",
-  "headline_1y": "1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) scored clearly worse than ours, 0 tied (none), 0 scored lower (none). Parts of ours, shown separately: B_LINE (tied), CYCLE_REPEAT (clearly worse). Of 125 listed: 52 scored, 68 untestable (reasons: zoo/untestable.json).",
+  "headline_1y": "1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) scored clearly worse than ours, 0 tied (none), 0 scored lower (none). Parts of ours, shown separately: B_LINE (tied), CYCLE_REPEAT (clearly worse). Of 128 listed: 55 scored, 68 untestable (reasons: zoo/untestable.json).",
   "lengths": {
    "1": {
     "count_eligible": 7,
@@ -14132,9 +14868,9 @@
      }
     },
     "listed": {
-     "line": "of 125 listed: 56 scored, 68 untestable (reasons: zoo/untestable.json)",
-     "listed": 125,
-     "scored": 56,
+     "line": "of 128 listed: 59 scored, 68 untestable (reasons: zoo/untestable.json)",
+     "listed": 128,
+     "scored": 59,
      "untestable": 68
     },
     "lower_case_box": [
@@ -14447,6 +15183,26 @@
        "n": 259,
        "same_sign_as_primary": true,
        "score": 0.05157130225847102,
+       "scoreable": true,
+       "shipped_score": 0.05178007609925763
+      }
+     },
+     "GARCH_11_T": {
+      "W19": {
+       "diff": 0.0024439153695701363,
+       "eff_blocks": 31.92,
+       "n": 415,
+       "same_sign_as_primary": true,
+       "score": 0.059524032065694316,
+       "scoreable": true,
+       "shipped_score": 0.05708011669612418
+      },
+      "W22": {
+       "diff": 0.000775340210742527,
+       "eff_blocks": 19.92,
+       "n": 259,
+       "same_sign_as_primary": true,
+       "score": 0.05255541631000016,
        "scoreable": true,
        "shipped_score": 0.05178007609925763
       }
@@ -14871,6 +15627,26 @@
        "shipped_score": 0.05178007609925763
       }
      },
+     "NVT_SIGNAL": {
+      "W19": {
+       "diff": 7.086496760649874e-06,
+       "eff_blocks": 31.92,
+       "n": 415,
+       "same_sign_as_primary": true,
+       "score": 0.05708720319288483,
+       "scoreable": true,
+       "shipped_score": 0.05708011669612418
+      },
+      "W22": {
+       "diff": -1.9378977845686818e-05,
+       "eff_blocks": 19.92,
+       "n": 259,
+       "same_sign_as_primary": false,
+       "score": 0.051760697121411944,
+       "scoreable": true,
+       "shipped_score": 0.05178007609925763
+      }
+     },
      "PI_CYCLE": {
       "W19": {
        "diff": -0.00015762232422716904,
@@ -15290,6 +16066,26 @@
        "scoreable": true,
        "shipped_score": 0.05178007609925763
       }
+     },
+     "TSMOM": {
+      "W19": {
+       "diff": -0.00019528193838213442,
+       "eff_blocks": 31.92,
+       "n": 415,
+       "same_sign_as_primary": true,
+       "score": 0.056884834757742045,
+       "scoreable": true,
+       "shipped_score": 0.05708011669612418
+      },
+      "W22": {
+       "diff": -0.00017972745445861416,
+       "eff_blocks": 19.92,
+       "n": 259,
+       "same_sign_as_primary": true,
+       "score": 0.05160034864479902,
+       "scoreable": true,
+       "shipped_score": 0.05178007609925763
+      }
      }
     },
     "shipped": "RW_VOL",
@@ -15638,6 +16434,27 @@
       "id": "MA_50_200",
       "reason": "family B (rule ours)",
       "rule": "B-signal"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "A",
+      "id": "GARCH_11_T",
+      "reason": "unverified reimplementation (check failed)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "lower",
+      "family": "A",
+      "id": "TSMOM",
+      "reason": "unverified reimplementation (no check)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "tied",
+      "family": "B",
+      "id": "NVT_SIGNAL",
+      "reason": "family B (rule ours)",
+      "rule": "B-signal"
      }
     ],
     "status": "decidable (\u2265 8 effective blocks)",
@@ -15679,9 +16496,9 @@
      }
     },
     "listed": {
-     "line": "of 125 listed: 52 scored, 68 untestable (reasons: zoo/untestable.json)",
-     "listed": 125,
-     "scored": 52,
+     "line": "of 128 listed: 55 scored, 68 untestable (reasons: zoo/untestable.json)",
+     "listed": 128,
+     "scored": 55,
      "untestable": 68
     },
     "lower_case_box": [],
@@ -15966,6 +16783,26 @@
        "n": 234,
        "same_sign_as_primary": true,
        "score": 0.10068979573255588,
+       "scoreable": true,
+       "shipped_score": 0.1049301492028003
+      }
+     },
+     "GARCH_11_T": {
+      "W19": {
+       "diff": 0.03455941535897189,
+       "eff_blocks": 15.0,
+       "n": 390,
+       "same_sign_as_primary": true,
+       "score": 0.14322511326978304,
+       "scoreable": true,
+       "shipped_score": 0.10866569791081115
+      },
+      "W22": {
+       "diff": 0.002710610501567068,
+       "eff_blocks": 9.0,
+       "n": 234,
+       "same_sign_as_primary": true,
+       "score": 0.10764075970436737,
        "scoreable": true,
        "shipped_score": 0.1049301492028003
       }
@@ -16346,6 +17183,26 @@
        "n": 234,
        "same_sign_as_primary": true,
        "score": 0.11517821952518936,
+       "scoreable": true,
+       "shipped_score": 0.1049301492028003
+      }
+     },
+     "NVT_SIGNAL": {
+      "W19": {
+       "diff": -0.02151869182234467,
+       "eff_blocks": 15.0,
+       "n": 390,
+       "same_sign_as_primary": true,
+       "score": 0.08714700608846648,
+       "scoreable": true,
+       "shipped_score": 0.10866569791081115
+      },
+      "W22": {
+       "diff": -0.015825804900627016,
+       "eff_blocks": 9.0,
+       "n": 234,
+       "same_sign_as_primary": true,
+       "score": 0.08910434430217329,
        "scoreable": true,
        "shipped_score": 0.1049301492028003
       }
@@ -16749,6 +17606,26 @@
        "scoreable": true,
        "shipped_score": 0.1049301492028003
       }
+     },
+     "TSMOM": {
+      "W19": {
+       "diff": 0.062410058604014385,
+       "eff_blocks": 15.0,
+       "n": 390,
+       "same_sign_as_primary": true,
+       "score": 0.17107575651482554,
+       "scoreable": true,
+       "shipped_score": 0.10866569791081115
+      },
+      "W22": {
+       "diff": 0.018724522141950306,
+       "eff_blocks": 9.0,
+       "n": 234,
+       "same_sign_as_primary": true,
+       "score": 0.12365467134475061,
+       "scoreable": true,
+       "shipped_score": 0.1049301492028003
+      }
      }
     },
     "shipped": "B_ENS",
@@ -17062,6 +17939,27 @@
       "id": "MA_50_200",
       "reason": "family B (rule ours)",
       "rule": "B-signal"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "A",
+      "id": "GARCH_11_T",
+      "reason": "unverified reimplementation (check failed)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "A",
+      "id": "TSMOM",
+      "reason": "unverified reimplementation (no check)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "lower",
+      "family": "B",
+      "id": "NVT_SIGNAL",
+      "reason": "family B (rule ours)",
+      "rule": "B-signal"
      }
     ],
     "status": "decidable (\u2265 8 effective blocks)",
@@ -17102,9 +18000,9 @@
      }
     },
     "listed": {
-     "line": "of 125 listed: 20 scored, 68 untestable (reasons: zoo/untestable.json)",
-     "listed": 125,
-     "scored": 20,
+     "line": "of 128 listed: 22 scored, 68 untestable (reasons: zoo/untestable.json)",
+     "listed": 128,
+     "scored": 22,
      "untestable": 68
     },
     "lower_case_box": [],
@@ -17186,6 +18084,20 @@
        "n": 155,
        "same_sign_as_primary": true,
        "score": 0.15474705426150415,
+       "scoreable": false,
+       "shipped_score": 0.1349390510534132
+      },
+      "W22": {
+       "n": 0
+      }
+     },
+     "GARCH_11_T": {
+      "W19": {
+       "diff": 0.3799993257380798,
+       "eff_blocks": 0.59,
+       "n": 155,
+       "same_sign_as_primary": true,
+       "score": 0.514938376791493,
        "scoreable": false,
        "shipped_score": 0.1349390510534132
       },
@@ -17402,6 +18314,20 @@
       "W22": {
        "n": 0
       }
+     },
+     "TSMOM": {
+      "W19": {
+       "diff": 1.1609573464939782,
+       "eff_blocks": 0.59,
+       "n": 155,
+       "same_sign_as_primary": true,
+       "score": 1.2958963975473914,
+       "scoreable": false,
+       "shipped_score": 0.1349390510534132
+      },
+      "W22": {
+       "n": 0
+      }
      }
     },
     "shipped": "B_LINE",
@@ -17505,6 +18431,20 @@
       "id": "S2FX",
       "reason": "A-fixed (shown, never counted)",
       "rule": "A-fixed"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "A",
+      "id": "GARCH_11_T",
+      "reason": "unverified reimplementation (check failed)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "A",
+      "id": "TSMOM",
+      "reason": "unverified reimplementation (no check)",
+      "rule": "A-wf"
      }
     ],
     "status": "shown, never decided (\u00a7 7.2: too few independent outcomes)",
@@ -17551,9 +18491,9 @@
      }
     },
     "listed": {
-     "line": "of 125 listed: 53 scored, 68 untestable (reasons: zoo/untestable.json)",
-     "listed": 125,
-     "scored": 53,
+     "line": "of 128 listed: 56 scored, 68 untestable (reasons: zoo/untestable.json)",
+     "listed": 128,
+     "scored": 56,
      "untestable": 68
     },
     "lower_case_box": [
@@ -17866,6 +18806,26 @@
        "n": 255,
        "same_sign_as_primary": false,
        "score": 0.2843092503226128,
+       "scoreable": true,
+       "shipped_score": 0.3005532248484152
+      }
+     },
+     "GARCH_11_T": {
+      "W19": {
+       "diff": -0.03202024057652608,
+       "eff_blocks": 31.62,
+       "n": 411,
+       "same_sign_as_primary": true,
+       "score": 0.3119373585494011,
+       "scoreable": true,
+       "shipped_score": 0.34395759912592716
+      },
+      "W22": {
+       "diff": -0.03141800297707725,
+       "eff_blocks": 19.62,
+       "n": 255,
+       "same_sign_as_primary": true,
+       "score": 0.2691352218713379,
        "scoreable": true,
        "shipped_score": 0.3005532248484152
       }
@@ -18246,6 +19206,26 @@
        "n": 255,
        "same_sign_as_primary": false,
        "score": 0.2980384631275869,
+       "scoreable": true,
+       "shipped_score": 0.3005532248484152
+      }
+     },
+     "NVT_SIGNAL": {
+      "W19": {
+       "diff": -0.0019026674886934436,
+       "eff_blocks": 31.62,
+       "n": 411,
+       "same_sign_as_primary": false,
+       "score": 0.3420549316372337,
+       "scoreable": true,
+       "shipped_score": 0.34395759912592716
+      },
+      "W22": {
+       "diff": -0.006985390005324055,
+       "eff_blocks": 19.62,
+       "n": 255,
+       "same_sign_as_primary": false,
+       "score": 0.2935678348430911,
        "scoreable": true,
        "shipped_score": 0.3005532248484152
       }
@@ -18649,6 +19629,26 @@
        "scoreable": true,
        "shipped_score": 0.3005532248484152
       }
+     },
+     "TSMOM": {
+      "W19": {
+       "diff": -0.012136085103087502,
+       "eff_blocks": 31.62,
+       "n": 411,
+       "same_sign_as_primary": true,
+       "score": 0.33182151402283966,
+       "scoreable": true,
+       "shipped_score": 0.34395759912592716
+      },
+      "W22": {
+       "diff": -0.014149189705336351,
+       "eff_blocks": 19.62,
+       "n": 255,
+       "same_sign_as_primary": true,
+       "score": 0.28640403514307883,
+       "scoreable": true,
+       "shipped_score": 0.3005532248484152
+      }
      }
     },
     "shipped": "RW_VOL",
@@ -18976,6 +19976,27 @@
       "id": "MA_50_200",
       "reason": "family B (rule ours)",
       "rule": "B-signal"
+     },
+     {
+      "bin": "lower",
+      "family": "A",
+      "id": "GARCH_11_T",
+      "reason": "unverified reimplementation (check failed)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "lower",
+      "family": "A",
+      "id": "TSMOM",
+      "reason": "unverified reimplementation (no check)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "B",
+      "id": "NVT_SIGNAL",
+      "reason": "family B (rule ours)",
+      "rule": "B-signal"
      }
     ],
     "status": "decidable (\u2265 8 effective blocks)",
@@ -19017,9 +20038,9 @@
      }
     },
     "listed": {
-     "line": "of 125 listed: 52 scored, 68 untestable (reasons: zoo/untestable.json)",
-     "listed": 125,
-     "scored": 52,
+     "line": "of 128 listed: 55 scored, 68 untestable (reasons: zoo/untestable.json)",
+     "listed": 128,
+     "scored": 55,
      "untestable": 68
     },
     "lower_case_box": [],
@@ -19304,6 +20325,26 @@
        "n": 207,
        "same_sign_as_primary": true,
        "score": 0.10739968834893876,
+       "scoreable": false,
+       "shipped_score": 0.09312282505447822
+      }
+     },
+     "GARCH_11_T": {
+      "W19": {
+       "diff": 0.14899319791737398,
+       "eff_blocks": 6.85,
+       "n": 363,
+       "same_sign_as_primary": true,
+       "score": 0.26572840247497176,
+       "scoreable": false,
+       "shipped_score": 0.11673520455759778
+      },
+      "W22": {
+       "diff": 0.061068982699628016,
+       "eff_blocks": 3.91,
+       "n": 207,
+       "same_sign_as_primary": true,
+       "score": 0.15419180775410624,
        "scoreable": false,
        "shipped_score": 0.09312282505447822
       }
@@ -19684,6 +20725,26 @@
        "n": 207,
        "same_sign_as_primary": true,
        "score": 0.09980742922741648,
+       "scoreable": false,
+       "shipped_score": 0.09312282505447822
+      }
+     },
+     "NVT_SIGNAL": {
+      "W19": {
+       "diff": -0.0019583011945982776,
+       "eff_blocks": 6.85,
+       "n": 363,
+       "same_sign_as_primary": false,
+       "score": 0.1147769033629995,
+       "scoreable": false,
+       "shipped_score": 0.11673520455759778
+      },
+      "W22": {
+       "diff": 0.001047056180778938,
+       "eff_blocks": 3.91,
+       "n": 207,
+       "same_sign_as_primary": true,
+       "score": 0.09416988123525716,
        "scoreable": false,
        "shipped_score": 0.09312282505447822
       }
@@ -20087,6 +21148,26 @@
        "scoreable": false,
        "shipped_score": 0.09312282505447822
       }
+     },
+     "TSMOM": {
+      "W19": {
+       "diff": 0.20847105014008793,
+       "eff_blocks": 6.85,
+       "n": 363,
+       "same_sign_as_primary": true,
+       "score": 0.3252062546976857,
+       "scoreable": false,
+       "shipped_score": 0.11673520455759778
+      },
+      "W22": {
+       "diff": 0.1437356943135768,
+       "eff_blocks": 3.91,
+       "n": 207,
+       "same_sign_as_primary": true,
+       "score": 0.23685851936805502,
+       "scoreable": false,
+       "shipped_score": 0.09312282505447822
+      }
      }
     },
     "shipped": "B_ENS",
@@ -20400,6 +21481,27 @@
       "id": "MA_50_200",
       "reason": "family B (rule ours)",
       "rule": "B-signal"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "A",
+      "id": "GARCH_11_T",
+      "reason": "unverified reimplementation (check failed)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "A",
+      "id": "TSMOM",
+      "reason": "unverified reimplementation (no check)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "tied",
+      "family": "B",
+      "id": "NVT_SIGNAL",
+      "reason": "family B (rule ours)",
+      "rule": "B-signal"
      }
     ],
     "status": "decidable (\u2265 8 effective blocks)",
@@ -20443,9 +21545,9 @@
      }
     },
     "listed": {
-     "line": "of 125 listed: 17 scored, 68 untestable (reasons: zoo/untestable.json)",
-     "listed": 125,
-     "scored": 17,
+     "line": "of 128 listed: 18 scored, 68 untestable (reasons: zoo/untestable.json)",
+     "listed": 128,
+     "scored": 18,
      "untestable": 68
     },
     "lower_case_box": [
@@ -20504,6 +21606,14 @@
       }
      },
      "DACOINMINSTER": {
+      "W19": {
+       "n": 0
+      },
+      "W22": {
+       "n": 0
+      }
+     },
+     "GARCH_11_T": {
       "W19": {
        "n": 0
       },
@@ -20696,6 +21806,13 @@
       "id": "S2F_463D",
       "reason": "unverified reimplementation (no check)",
       "rule": "A-wf"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "A",
+      "id": "GARCH_11_T",
+      "reason": "unverified reimplementation (check failed)",
+      "rule": "A-wf"
      }
     ],
     "status": "shown, never decided (\u00a7 7.2: too few independent outcomes)",
@@ -20740,9 +21857,9 @@
      }
     },
     "listed": {
-     "line": "of 125 listed: 56 scored, 68 untestable (reasons: zoo/untestable.json)",
-     "listed": 125,
-     "scored": 56,
+     "line": "of 128 listed: 59 scored, 68 untestable (reasons: zoo/untestable.json)",
+     "listed": 128,
+     "scored": 59,
      "untestable": 68
     },
     "lower_case_box": [
@@ -21052,6 +22169,26 @@
        "n": 258,
        "same_sign_as_primary": true,
        "score": 0.11567077764559532,
+       "scoreable": true,
+       "shipped_score": 0.11707152108117518
+      }
+     },
+     "GARCH_11_T": {
+      "W19": {
+       "diff": -0.0028386687501968377,
+       "eff_blocks": 31.85,
+       "n": 414,
+       "same_sign_as_primary": false,
+       "score": 0.13309904498843333,
+       "scoreable": true,
+       "shipped_score": 0.13593771373863017
+      },
+      "W22": {
+       "diff": -0.0036510165396952815,
+       "eff_blocks": 19.85,
+       "n": 258,
+       "same_sign_as_primary": false,
+       "score": 0.1134205045414799,
        "scoreable": true,
        "shipped_score": 0.11707152108117518
       }
@@ -21476,6 +22613,26 @@
        "shipped_score": 0.11707152108117518
       }
      },
+     "NVT_SIGNAL": {
+      "W19": {
+       "diff": 0.0031614304085740286,
+       "eff_blocks": 31.85,
+       "n": 414,
+       "same_sign_as_primary": true,
+       "score": 0.1390991441472042,
+       "scoreable": true,
+       "shipped_score": 0.13593771373863017
+      },
+      "W22": {
+       "diff": 0.003313767151123234,
+       "eff_blocks": 19.85,
+       "n": 258,
+       "same_sign_as_primary": true,
+       "score": 0.12038528823229841,
+       "scoreable": true,
+       "shipped_score": 0.11707152108117518
+      }
+     },
      "PI_CYCLE": {
       "W19": {
        "diff": 7.980155001946487e-05,
@@ -21895,6 +23052,26 @@
        "scoreable": true,
        "shipped_score": 0.11707152108117518
       }
+     },
+     "TSMOM": {
+      "W19": {
+       "diff": 0.0005686666114356753,
+       "eff_blocks": 31.85,
+       "n": 414,
+       "same_sign_as_primary": true,
+       "score": 0.13650638035006585,
+       "scoreable": true,
+       "shipped_score": 0.13593771373863017
+      },
+      "W22": {
+       "diff": -0.00040371418479015486,
+       "eff_blocks": 19.85,
+       "n": 258,
+       "same_sign_as_primary": false,
+       "score": 0.11666780689638502,
+       "scoreable": true,
+       "shipped_score": 0.11707152108117518
+      }
      }
     },
     "shipped": "PULL_VOL",
@@ -22243,6 +23420,27 @@
       "id": "MA_50_200",
       "reason": "family B (rule ours)",
       "rule": "B-signal"
+     },
+     {
+      "bin": "tied",
+      "family": "A",
+      "id": "GARCH_11_T",
+      "reason": "unverified reimplementation (check failed)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "A",
+      "id": "TSMOM",
+      "reason": "unverified reimplementation (no check)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "B",
+      "id": "NVT_SIGNAL",
+      "reason": "family B (rule ours)",
+      "rule": "B-signal"
      }
     ],
     "status": "decidable (\u2265 8 effective blocks)",
@@ -22289,9 +23487,9 @@
      }
     },
     "listed": {
-     "line": "of 125 listed: 53 scored, 68 untestable (reasons: zoo/untestable.json)",
-     "listed": 125,
-     "scored": 53,
+     "line": "of 128 listed: 56 scored, 68 untestable (reasons: zoo/untestable.json)",
+     "listed": 128,
+     "scored": 56,
      "untestable": 68
     },
     "lower_case_box": [
@@ -22604,6 +23802,26 @@
        "n": 247,
        "same_sign_as_primary": true,
        "score": 0.46465021006622315,
+       "scoreable": true,
+       "shipped_score": 0.5526052942851332
+      }
+     },
+     "GARCH_11_T": {
+      "W19": {
+       "diff": -0.1046023461301383,
+       "eff_blocks": 15.5,
+       "n": 403,
+       "same_sign_as_primary": true,
+       "score": 0.578299636305013,
+       "scoreable": true,
+       "shipped_score": 0.6829019824351513
+      },
+      "W22": {
+       "diff": -0.11603554442389463,
+       "eff_blocks": 9.5,
+       "n": 247,
+       "same_sign_as_primary": true,
+       "score": 0.43656974986123853,
        "scoreable": true,
        "shipped_score": 0.5526052942851332
       }
@@ -22984,6 +24202,26 @@
        "n": 247,
        "same_sign_as_primary": true,
        "score": 0.5614470968854006,
+       "scoreable": true,
+       "shipped_score": 0.5526052942851332
+      }
+     },
+     "NVT_SIGNAL": {
+      "W19": {
+       "diff": 0.003053804144197869,
+       "eff_blocks": 15.5,
+       "n": 403,
+       "same_sign_as_primary": true,
+       "score": 0.6859557865793492,
+       "scoreable": true,
+       "shipped_score": 0.6829019824351513
+      },
+      "W22": {
+       "diff": -0.009258638146506515,
+       "eff_blocks": 9.5,
+       "n": 247,
+       "same_sign_as_primary": false,
+       "score": 0.5433466561386266,
        "scoreable": true,
        "shipped_score": 0.5526052942851332
       }
@@ -23387,6 +24625,26 @@
        "scoreable": true,
        "shipped_score": 0.5526052942851332
       }
+     },
+     "TSMOM": {
+      "W19": {
+       "diff": -0.00743317523442899,
+       "eff_blocks": 15.5,
+       "n": 403,
+       "same_sign_as_primary": true,
+       "score": 0.6754688072007223,
+       "scoreable": true,
+       "shipped_score": 0.6829019824351513
+      },
+      "W22": {
+       "diff": -0.031690824081859414,
+       "eff_blocks": 9.5,
+       "n": 247,
+       "same_sign_as_primary": true,
+       "score": 0.5209144702032737,
+       "scoreable": true,
+       "shipped_score": 0.5526052942851332
+      }
      }
     },
     "shipped": "RW_VOL",
@@ -23712,6 +24970,27 @@
       "bin": "tied",
       "family": "B",
       "id": "MA_50_200",
+      "reason": "family B (rule ours)",
+      "rule": "B-signal"
+     },
+     {
+      "bin": "lower",
+      "family": "A",
+      "id": "GARCH_11_T",
+      "reason": "unverified reimplementation (check failed)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "lower",
+      "family": "A",
+      "id": "TSMOM",
+      "reason": "unverified reimplementation (no check)",
+      "rule": "A-wf"
+     },
+     {
+      "bin": "clearly worse",
+      "family": "B",
+      "id": "NVT_SIGNAL",
       "reason": "family B (rule ours)",
       "rule": "B-signal"
      }
@@ -24508,6 +25787,11 @@
    "stored": 0.7717237284474515
   }
  },
+ "stop": {
+  "broken_copies": 12,
+  "broken_copies_that_stop": 12,
+  "failed": []
+ },
  "untestable": {
   "about": "Models found in two searches for published bitcoin price models (2026-12-20 and 2026-12-21) that are not registered here. `untestable`: every such model that cannot be tested on free data, listed once, with its author, a public source (or \"no public source located\") and the reason; this is the page's untestable count. `already_listed_untestable`: which of those the second search found again; they are already in `untestable` and are not counted again. `mapped_to_existing`: names found that are the same as a registered model (see zoo/models/<id>.py); they are not counted separately. `first_search`: where each model of the first search went, including the project's own models, which are excluded and never counted.",
   "already_listed_untestable": [
@@ -24525,7 +25809,7 @@
    },
    {
     "id": "NVT_PRICE",
-    "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ"
+    "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ, and one is tested as NVT_SIGNAL"
    },
    {
     "id": "DIFF_REGRESSION",
@@ -25467,7 +26751,7 @@
     "author": "W. Woo, D. Kalichkin",
     "id": "NVT_PRICE",
     "name": "NVT / NVT signal price",
-    "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ",
+    "reason": "needs adjusted on-chain transaction volume (paid data); free proxies differ, and one is tested as NVT_SIGNAL",
     "source": "https://charts.bitbo.io/nvt/"
    },
    {
@@ -25892,6 +27176,26 @@
     "kin": "PL_CAL",
     "log10": null,
     "name": "My BTC Cycle Model (trend + error-regression fan, median)",
+    "note": "no value at 20 years",
+    "ours_long": false,
+    "rule": "A-wf",
+    "usd": null
+   },
+   {
+    "id": "GARCH_11_T",
+    "kin": "GARCH",
+    "log10": null,
+    "name": "AR(1)-GARCH(1,1) with Student-t errors",
+    "note": "no value at 20 years",
+    "ours_long": false,
+    "rule": "A-wf",
+    "usd": null
+   },
+   {
+    "id": "TSMOM",
+    "kin": "MOMENTUM",
+    "log10": null,
+    "name": "Time-series momentum (12-month return, volatility-scaled)",
     "note": "no value at 20 years",
     "ours_long": false,
     "rule": "A-wf",

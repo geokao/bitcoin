@@ -10,10 +10,11 @@
 //    today_reference for 5 and 10 years, range_robust.json "final" for 6 months and 1 year where rule 18 of build_params.py is in
 //    use, data/y20/results.json for 20 years); the 50% range equals range_test.json / range_robust.json; those figures are also checked against the literal values below.
 //    Planted control: the last close × (1 + 1e-4) must FAIL it.
-// 5. today's gap to the trend (forecaster.js trendGap, which the page's "never been tested from here" note uses) on the last
-//    close = the gap build_params.py computed in Python from the tests' own fits (params.json gap_at_data_end), to 1e-9, at
-//    every length whose method uses a trend; the trend line ahead (trendAhead) = the C_LINE / B_LINE points. Planted control:
-//    the last close × (1 + 1e-4) must FAIL it.
+// 5. the price's gap to the trend line the chart draws (forecaster.js trendPast) on the last close = the gap build_params.py
+//    computed in Python from the tests' own fits (params.json gap_at_data_end), to 1e-9, at every length whose method uses a
+//    trend; the trend line ahead (trendAhead) = the C_LINE / B_LINE points. Planted control: the last close × (1 + 1e-4) must
+//    FAIL it. The highlighted note the page once showed about that gap was removed on 2026-12-22: no part of it may be left in
+//    docs/. Planted control: each of its old lines, put back, must FAIL.
 // 6. 20 years (build_params.py rule 11): B_LINE at 7,305 days with params.json's y20 band on the last close = data/y20/results.json
 //    point, low and high (|Δlog10| <= 1e-9 and to the dollar), and forecaster.js y20Slots = its matched middle (to the dollar) and
 //    gold multiple (relative 1e-9). Planted controls: a results point $1 off, a band 1e-6 lower and a matched-middle multiplier
@@ -181,7 +182,7 @@ const tested = h => { if (h <= 90) { const r = PN.ranges_end[String(h)], u = NU.
   if (h === 7305) return [Y20.point, Y20.lo, Y20.hi].map(v => Math.round(v));
   const r = PH.horizons[String(h)].today_reference; if (R4.includes(h)) return [r.point, ...rob(h).final.now].map(v => Math.round(v)); return [r.point, r.lo, r.hi].map(v => Math.round(v)); };
 const halfTested = h => { const v = R4.includes(h) ? rob(h)['half 4y'] : (RT.half.find(x => x.length === h) || {})['50%']; return v && v.held >= 0.45 && v.held <= 0.55 ? v.now.map(x => Math.round(x)) : null; };
-check(PJ.schema === 11 && !('mock' in PJ) && JSON.stringify(PJ.show) === JSON.stringify(SHOWN.map(String)) && PJ.y20 && PJ.y20.h === 7305,
+check(PJ.schema === 14 && !('mock' in PJ) && JSON.stringify(PJ.show) === JSON.stringify(SHOWN.map(String)) && PJ.y20 && PJ.y20.h === 7305,
   `docs/params.json is the real one (schema ${PJ.schema}) with exactly the 9 shown lengths (${PJ.show}), the 20-year row from data/y20/results.json`);
 check(SHOWN.every(h => LITERAL[h].every((v, j) => v === null || v === tested(h)[j])),
   `the tests' printed figures equal the literal list: ${SHOWN.map(h => h + 'd ' + tested(h).join('/')).join(' · ')}`);
@@ -218,17 +219,21 @@ const entry = h => PJ.nearterm.horizons[String(h)] || PJ.long.horizons[String(h)
 const TRENDED = SHOWN.filter(h => entry(h).trend);
 function gaps(rowsIn) {
   const D = F.build(F.completeDays(rowsIn)), t = D.m - 1, c = F.context(D, t, t);
-  return Object.fromEntries(TRENDED.map(h => [h, F.trendGap(c, entry(h).trend)]));
+  return Object.fromEntries(TRENDED.map(h => [h, D.y[t] - F.trendPast(c, entry(h).trend, t)]));
 }
 const g0 = gaps(rows), gdiff = Math.max(...TRENDED.map(h => Math.abs(g0[h] - entry(h).gap_at_data_end)));
 check(TRENDED.join(',') === '7,180,365,1826,3652,7305' && gdiff <= TOL,
   `trend gap on the last close, JS = Python at ${TRENDED.join(', ')} d: max |diff| ${gdiff.toExponential(2)} (${TRENDED.map(h => h + 'd ' + entry(h).trend + ' ' + g0[h].toFixed(4)).join(' · ')})`);
 const D0 = F.build(F.completeDays(rows)), c0 = F.context(D0, D0.m - 1, D0.m - 1);
 const ldiff = Math.max(...[1, 30, 365, 3652].map(s => Math.max(Math.abs(F.trendAhead(c0, 'block', s) - F.point(c0, 'B_LINE', s)), Math.abs(F.trendAhead(c0, 'calendar', s) - F.point(c0, 'C_LINE', s)))),
-  Math.abs(F.trendPast(c0, 'block', D0.m - 1) + g0[365] - D0.y[D0.m - 1]), Math.abs(F.trendPast(c0, 'calendar', D0.m - 1) + g0[7] - D0.y[D0.m - 1]));
-check(ldiff <= 1e-12, `trend line: ahead = C_LINE / B_LINE, and today's trend + gap = today's price (max |diff| ${ldiff.toExponential(2)})`);
+  Math.abs(F.trendPast(c0, 'block', D0.m - 1) + c0._b.e[c0.t] - D0.y[D0.m - 1]), Math.abs(F.trendPast(c0, 'calendar', D0.m - 1) + c0.e[c0.t] - D0.y[D0.m - 1]));
+check(ldiff <= 1e-12, `trend line: ahead = C_LINE / B_LINE, and today's trend + the fit's own miss = today's price (max |diff| ${ldiff.toExponential(2)})`);
 const g1 = gaps(bent2), gdc = Math.max(...TRENDED.map(h => Math.abs(g1[h] - entry(h).gap_at_data_end)));
 check(gdc > TOL, `planted control: last close × (1 + 1e-4) makes the trend-gap check fail (max |diff| ${gdc.toExponential(2)})`);
+const NOTE = [/trendGap/, /["'.]caveat\b/, /\bcaveats\(/, /dataset\.gap/, /than on any of our test dates since/], noteIn = s => NOTE.filter(x => x.test(s)).map(String);
+const DOCSRC = ['index.html', 'app.js', 'forecaster.js'].map(f => readFileSync(join(DOCS, f), 'utf8')).join('\n');
+const OLD = ['.card .caveat{font-size:15px}', '<p class="caveat" id="caveat" hidden></p>', "show('caveat', caveats(e, z, C));", 'F.trendGap(C.c, e.trend)', "card.dataset.gap = '';", "', further ' + dir + ' than on any of our test dates since '"], caught = OLD.filter(x => noteIn(DOCSRC + x).length).length;
+check(!noteIn(DOCSRC).length && caught === OLD.length, `the highlighted growth-curve note is gone from docs/ (left: ${noteIn(DOCSRC).join(', ') || 'nothing'}); planted control: ${caught} of its ${OLD.length} old pieces, put back one at a time, are caught`);
 
 // 6. 20 years: the page's figures on the last close = data/y20/results.json (y20.py, the Python side)
 function y20Figures(Y, want) {

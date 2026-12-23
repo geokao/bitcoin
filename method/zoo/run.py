@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""zoo/run.py — the standing rival-model test (PROTOCOL.md v1.0, frozen 2026-12-21; Amendments A1-A2). Every shared rule lives in common.py.
+"""zoo/run.py — the standing rival-model test (PROTOCOL.md v1.0, frozen 2026-12-21; Amendments A1-A3). Every shared rule lives in common.py.
 
 Usage (from any directory; paths resolve relative to this file):
   python3 run.py --register ID [ID ...] | --register ALL   append registration lines to registered.jsonl; scores nothing
-  python3 run.py --phase1                                  controls only (refuses unless every batch-1, -2 and -3 entry is registered)
+  python3 run.py --phase1                                  controls only (refuses unless every entry of batches 1 to 4 is registered)
   python3 run.py --controls                                the same controls without the registration gate (development)
   python3 run.py [--only ID]                               score every registered model (or one) against the shipped models
 Options: --workers N (parallel nonlinear fits, default 8) · --dev-fits FILE (development fit cache, content-keyed; the
 official cache is zoo/cache/, keyed by model sha + harness sha + data sha).
-Needs the main data file with the PROTOCOL sha (get_data.py --end 2026-12-19; aborts otherwise) and zoo/data/extra-2026-12-21.json
+Needs the main data file with the PROTOCOL sha (get_data.py --end 2026-12-19; aborts otherwise) and zoo/data/extra-2026-12-23.json
 (fetch_extra.py). Writes results.json and RESULTS.md (generated tables). Console: one line per new/changed model + a short totals
 block. Report-only (never scored): each A-family model's value 7,305 days after the data end, and the untestable list."""
-import os, sys, json, math, time, argparse, datetime as dt
+import os, sys, json, math, time, copy, argparse, datetime as dt
 from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -34,7 +34,9 @@ BATCH2 = ["S2F_463D", "S2FX", "HALVING_GEOMEAN",                                
           "AHR999", "PI_CYCLE", "PI_CYCLE_BOTTOM", "BPT_BANDS"]                              # B-signal
 BATCH3 = ["EUTHYMIA",                                                                     # A (Amendment A2)
           "MACD_12_26_9", "BOLLINGER_PB", "MA_50_200"]                                    # B-signal
-BATCHES = BATCH1 + BATCH2 + BATCH3
+BATCH4 = ["GARCH_11_T", "TSMOM",                                                          # A (Amendment A3)
+          "NVT_SIGNAL"]                                                                    # B-signal
+BATCHES = BATCH1 + BATCH2 + BATCH3 + BATCH4
 CHECKS_JSON = os.path.join(HERE, "checks.json")
 UNTESTABLE_JSON = os.path.join(HERE, "untestable.json")
 Y20 = 7305                                  # report-only: what each A-family model says 20 years after the data end
@@ -508,6 +510,38 @@ def y20_listing(D, models):
                 rows=rows)
 
 
+STOP_TOL = 1e-9
+
+
+def failed_controls(sr, be, la, co, leaks, rp, pl):
+    """The controls whose failure ends a run before any rival is scored (Amendment A3 (g)). A failed published-figure check is not one of
+    them: it keeps its entry uncounted (PROTOCOL § 4)."""
+    bad = [f"shipped row {h} d" for h, r in sr.items() if not (r["diff"] <= STOP_TOL and r["n"] == r["n_stored"])]
+    bad += [f"bootstrap {k}" for k, r in be.items() if not r["diff"] <= STOP_TOL]
+    if la["worst"] != 0: bad.append("look-ahead: " + ", ".join(sorted(m for m, v in la["per"].items() if v[0] > 0)))
+    if co["differing"] or not co["planted_flagged"]: bad.append("cache isolation")
+    bad += [f"leak not detected: {k}" for k, v in leaks.items() if not v["worst"] > 0]
+    if (rp["checked"] and not rp["passed"]) or not rp["leaked_pool_raises"]: bad.append("R pools")
+    for h, r in pl.items():
+        o, c = r["rows"]
+        if h <= C.DECIDABLE_MAX and not (o["bin"] == "lower" and r["p"] is not None and r["p"] < 0.05): bad.append(f"planted oracle {h} d")
+        if c["bin"] != "tied": bad.append(f"planted copy {h} d")
+    return bad
+
+
+def ctrl_stop(**kw):
+    """(controls that failed, broken copies that stop the run, broken copies tried): each control is broken once on a copy, and every copy must stop the run"""
+    first = lambda v: next(iter(v.values()))
+    tests = [("sr", lambda v: first(v).update(diff=1e-3)), ("sr", lambda v: first(v).update(n=1)), ("be", lambda v: first(v).update(diff=1e-3)),
+             ("la", lambda v: v.update(worst=1e-12)), ("co", lambda v: v.update(differing=["X"])), ("co", lambda v: v.update(planted_flagged=False)),
+             ("leaks", lambda v: first(v).update(worst=0.0)), ("rp", lambda v: v.update(checked=1, passed=False)), ("rp", lambda v: v.update(leaked_pool_raises=False)),
+             ("pl", lambda v: v[365]["rows"][0].update(bin="tied")), ("pl", lambda v: v[365].update(p=0.2)), ("pl", lambda v: v[365]["rows"][1].update(bin="lower"))]
+    base = failed_controls(**kw); hit = 0
+    for k, f in tests:
+        x = copy.deepcopy(kw); f(x[k]); hit += len(failed_controls(**x)) > len(base)
+    return base, hit, len(tests)
+
+
 def ctrl_planted(D, out):
     """ORACLE (point = true y_{t+h}) must be 'lower' with p < 0.05 at every decidable length; COPY of shipped must be 'tied'.
     Runs through the same score_length path as the rivals (the planted pair is the only counted set here)."""
@@ -589,7 +623,7 @@ def main():
     have = len(C._MEMO)
     extra_t = [D.last] + [D.idx(dt.date.fromisoformat(c)) for c in C.LA_DATES]
     prefetch(D, mods, a.workers, extra_t)
-    out = dict(meta=dict(protocol="PROTOCOL.md v1.0 (frozen 2026-12-21) + Amendments A1-A2", phase="1 (controls only; no rival scored)",
+    out = dict(meta=dict(protocol="PROTOCOL.md v1.0 (frozen 2026-12-21) + Amendments A1-A3", phase="1 (controls only; no rival scored)",
                          harness_sha=hs, data_sha=ds, coinmetrics_file_sha=cm_sha, protocol_data_sha=C.DATA_SHA_PROTOCOL,
                          data_end=day(D, D.last), made_utc=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
     lines = []
@@ -637,6 +671,9 @@ def main():
     L6 = C.Model("LEAK_MEMO", dict(id="LEAK_MEMO"),
                  lambda DD, t, h: (lambda ab: ab[0] + ab[1] * math.log10(DD.dsg[t] + h))(C.qr_fit(DD.X[:t + 2], DD.y[:t + 2], 0.5)))
     leaks["extra: memoised quantile fit reads day t+1 (PLANC_T1 form)"] = ctrl_lookahead(D, {"x": L6}, C.LA_DATES, "leak", hs=[180])
+    mg = mods.get("GARCH_11_T") or C.load_model("GARCH_11_T")
+    L7 = C.Model("LEAK_OWN_RANGE", dict(id="LEAK_OWN_RANGE"), mg.fn, band_kind="own", band_fn=lambda DD, t, h, leak=False: mg.band(DD, t, h, leak=True))
+    leaks["extra: a model's own range reads day t+1 (GARCH_11_T, Amendment A3)"] = ctrl_lookahead(D, {"x": L7}, C.LA_DATES, "leak", hs=C.NEAR)
     out["leaks"] = {k: dict(max_diff=v["worst"], max_finite_diff=v["finite"], definedness_mismatches=v["mismatches"],
                             fails_as_required=bool(v["worst"] > 0), at=v["per"]["x"][1] if v["per"] else None) for k, v in leaks.items()}
     for k, v in leaks.items():
@@ -670,6 +707,12 @@ def main():
     lines.append(f"VERIFIED: checks.json vs model files → {cf['compared']} stated figures compared, {len(cf['mismatched'])} mismatched"
                  f"{' (' + ', '.join(cf['mismatched']) + ')' if cf['mismatched'] else ''}, {len(cf['in_checks_json_only'])} only in checks.json; "
                  f"perturbed copy flagged: {cf['perturbed_copy_flagged']}")
+    # 7 the hard stop (Amendment A3 (g)): a failed control ends the run here, before any rival is scored
+    bad, hit, tried = ctrl_stop(sr=sr, be=be, la=la, co=co, leaks=leaks, rp=rp, pl=pl); out["stop"] = dict(failed=bad, broken_copies_that_stop=hit, broken_copies=tried)
+    lines.append(f"VERIFIED: hard stop → {len(bad)} control(s) failed; {hit} of {tried} broken copies stop the run")
+    if bad or hit != tried:
+        for l in lines: log(l)
+        log(f"STOPPED before scoring (Amendment A3 (g)): {'; '.join(bad) or 'the stop itself does not work'}"); sys.exit(3)
     # descriptive outputs
     out["bears"] = C.bear_table(D)
     out["r2_forward"] = r2_forward(D, models.get("R2"))
@@ -680,7 +723,7 @@ def main():
         me = mods[m].META; c = ck.get(m, {})
         out["entries"].append(dict(id=m, name=me["name"], family=me["family"], rule=me["rule"], kin=me["kin"], ours=me["ours"],
                                    published=me["published"], status=me["status"], model_sha=shas[m], registered=registered_now(m, hs),
-                                   batch=1 if m in BATCH1 else (2 if m in BATCH2 else (3 if m in BATCH3 else None)),
+                                   batch=next((i for i, b in enumerate((BATCH1, BATCH2, BATCH3, BATCH4), 1) if m in b), None),
                                    check_value=c.get("value"), check_passed=c.get("passed"), check_role=c.get("role"),
                                    lookahead_max_diff=per.get(m, (None,))[0]))
     scoring = not (a.phase1 or a.controls)
@@ -793,7 +836,7 @@ def write_md(out):
                          f"{r.get('eff_blocks', '-')} | {fmt(r.get('score'))} | {fmt(r.get('shipped_score'))} | {fmt(r.get('diff'))} | {cis} | {r.get('bin', '-')} | "
                          f"{fmt(r.get('point_miss'), 3)} | {fmt(r.get('bias'), 3)} | {fmt(r.get('coverage'), 3)} | "
                          f"{'counted' if r.get('counted') else (r.get('shown_because') or r.get('status', '-'))} |")
-    L.append("\n## Registry (batches 1-3)\n")
+    L.append("\n## Registry (batches 1-4)\n")
     L.append("A-fixed rows forecast with the author's published coefficients; their check column is a data-match diagnostic (does our "
              "data give the author's fit?), not a test of the reimplementation.\n")
     L.append("| id | batch | family / rule | kin | ours | published | check value | check | look-ahead | status |\n|---|---|---|---|---|---|---|---|---|---|")

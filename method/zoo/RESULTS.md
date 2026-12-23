@@ -1,6 +1,6 @@
 # Model zoo — generated results (do not edit; run.py writes this file)
 
-Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-12-19 · made 2026-12-21T19:23:43Z
+Phase scoring · harness `8ce6b6d1e3fd` · data `d5ee3315ea51` · data end 2026-12-19 · made 2026-12-23T10:58:50Z
 
 ## Controls
 
@@ -16,15 +16,16 @@ Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-
 | shipped 3652 d B_LINE | score 0.1725660144 vs stored 0.1725660144, diff 0, n 207 |
 | bootstrap 7d RW_VOL-PULL_VOL | CI [0.001566, 0.007493] vs stored [0.001566, 0.007493] |
 | bootstrap 180d B_ENS-C_ENS | CI [-0.018430, 0.000802] vs stored [-0.018430, 0.000802] |
-| look-ahead (6 dates, every model) | max diff 0 over 3120 comparisons |
-| cache isolation (fresh data, reverse order) | max diff 0 over 2649 points; planted shared key flagged: True |
-| checks.json vs model files | 14 figures, 0 mismatched; perturbed copy flagged: True |
+| look-ahead (6 dates, every model) | max diff 0 over 3264 comparisons |
+| cache isolation (fresh data, reverse order) | max diff 0 over 2793 points; planted shared key flagged: True |
+| checks.json vs model files | 15 figures, 0 mismatched; perturbed copy flagged: True |
 | leak: B-anchor m_t on the full sample (REALIZED_PRICE) | max diff 0.0763 — detected |
 | leak: band z pool including u + h > t (RW_VOL) | max diff 0.0349 — detected |
 | leak: B-signal OLS on all pairs (MVRV) | max diff inf — detected |
 | leak: series read without its avail lag (M2, FRED month+2) | max diff 0.244 — detected |
 | leak: extra: A-wf refit on the full sample (C_LINE form) | max diff 0.166 — detected |
 | leak: extra: memoised quantile fit reads day t+1 (PLANC_T1 form) | max diff 0.000934 — detected |
+| leak: extra: a model's own range reads day t+1 (GARCH_11_T, Amendment A3) | max diff 0.0652 — detected |
 | R pools max(u)+h <= t | 4823 pools, max excess 0, pass |
 
 ## Planted gate controls (ORACLE must be lower with p < 0.05 at decidable lengths; COPY must be tied)
@@ -102,6 +103,9 @@ Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-
 | MACD_12_26_9 | 1/1 | TECHNICAL | B | 545 | 2016-07-10 | 41.92 | 0.0587 | 0.0587 | -0.0000 | [-0.0001, 0.0001] | lower | 1.017 | 0.999 | 0.734 | family B (rule ours) |
 | BOLLINGER_PB | 1/1 | TECHNICAL | B | 545 | 2016-07-10 | 41.92 | 0.0584 | 0.0587 | -0.0003 | [-0.0009, 0.0004] | lower | 1.018 | 0.998 | 0.736 | family B (rule ours) |
 | MA_50_200 | 1/1 | TECHNICAL | B | 545 | 2016-07-10 | 41.92 | 0.0587 | 0.0587 | 0.0000 | [-0.0001, 0.0001] | tied | 1.017 | 0.999 | 0.728 | family B (rule ours) |
+| GARCH_11_T | 1/1 | GARCH | A | 545 | 2016-07-10 | 41.92 | 0.0606 | 0.0587 | 0.0019 | [0.0010, 0.0031] | clearly worse | 1.017 | 1.001 | 0.686 | unverified reimplementation (check failed) |
+| TSMOM | 1/1 | MOMENTUM | A | 545 | 2016-07-10 | 41.92 | 0.0585 | 0.0587 | -0.0002 | [-0.0004, 0.0001] | lower | 1.017 | 1.001 | 0.732 | unverified reimplementation (no check) |
+| NVT_SIGNAL | 1/1 | NVT | B | 545 | 2016-07-10 | 41.92 | 0.0588 | 0.0587 | 0.0001 | [-0.0000, 0.0003] | tied | 1.017 | 1.000 | 0.730 | family B (rule ours) |
 
 ## 7 d — shipped PULL_VOL (W16, 544 origins, score 0.1480) · counted 6 models / 5 kin · reality-check p 0.8270
 
@@ -165,6 +169,9 @@ Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-
 | MACD_12_26_9 | 1/1 | TECHNICAL | B | 544 | 2016-07-10 | 41.85 | 0.1472 | 0.1480 | -0.0008 | [-0.0017, 0.0003] | lower | 1.047 | 1.009 | 0.812 | family B (rule ours) |
 | BOLLINGER_PB | 1/1 | TECHNICAL | B | 544 | 2016-07-10 | 41.85 | 0.1509 | 0.1480 | 0.0029 | [-0.0005, 0.0066] | tied | 1.054 | 1.000 | 0.838 | family B (rule ours) |
 | MA_50_200 | 1/1 | TECHNICAL | B | 544 | 2016-07-10 | 41.85 | 0.1471 | 0.1480 | -0.0009 | [-0.0024, 0.0007] | lower | 1.045 | 1.002 | 0.812 | family B (rule ours) |
+| GARCH_11_T | 1/1 | GARCH | A | 544 | 2016-07-10 | 41.85 | 0.1507 | 0.1480 | 0.0027 | [-0.0020, 0.0085] | tied | 1.045 | 1.007 | 0.732 | unverified reimplementation (check failed) |
+| TSMOM | 1/1 | MOMENTUM | A | 544 | 2016-07-10 | 41.85 | 0.1505 | 0.1480 | 0.0025 | [0.0004, 0.0052] | clearly worse | 1.044 | 1.008 | 0.822 | unverified reimplementation (no check) |
+| NVT_SIGNAL | 1/1 | NVT | B | 544 | 2016-07-10 | 41.85 | 0.1539 | 0.1480 | 0.0059 | [0.0019, 0.0102] | clearly worse | 1.057 | 1.032 | 0.818 | family B (rule ours) |
 
 ## 30 d — shipped RW_VOL (W16, 541 origins, score 0.3827) · counted 7 models / 5 kin · reality-check p 0.6750
 
@@ -228,6 +235,9 @@ Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-
 | MACD_12_26_9 | 1/1 | TECHNICAL | B | 541 | 2016-07-10 | 41.62 | 0.3763 | 0.3827 | -0.0064 | [-0.0099, -0.0012] | lower | 1.133 | 0.970 | 0.791 | family B (rule ours) |
 | BOLLINGER_PB | 1/1 | TECHNICAL | B | 541 | 2016-07-10 | 41.62 | 0.3622 | 0.3827 | -0.0205 | [-0.0305, -0.0052] | lower | 1.147 | 0.955 | 0.819 | family B (rule ours) |
 | MA_50_200 | 1/1 | TECHNICAL | B | 541 | 2016-07-10 | 41.62 | 0.3818 | 0.3827 | -0.0009 | [-0.0033, 0.0013] | lower | 1.133 | 0.965 | 0.799 | family B (rule ours) |
+| GARCH_11_T | 1/1 | GARCH | A | 541 | 2016-07-10 | 41.62 | 0.3546 | 0.3827 | -0.0281 | [-0.0532, 0.0023] | lower | 1.132 | 1.014 | 0.651 | unverified reimplementation (check failed) |
+| TSMOM | 1/1 | MOMENTUM | A | 541 | 2016-07-10 | 41.62 | 0.3740 | 0.3827 | -0.0087 | [-0.0166, 0.0004] | lower | 1.138 | 1.031 | 0.815 | unverified reimplementation (no check) |
+| NVT_SIGNAL | 1/1 | NVT | B | 541 | 2016-07-10 | 41.62 | 0.3906 | 0.3827 | 0.0079 | [0.0009, 0.0167] | clearly worse | 1.133 | 0.989 | 0.802 | family B (rule ours) |
 
 ## 90 d — shipped RW_VOL (W16, 533 origins, score 0.7717) · counted 7 models / 5 kin · reality-check p 0.5490
 
@@ -291,6 +301,9 @@ Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-
 | MACD_12_26_9 | 1/1 | TECHNICAL | B | 533 | 2016-07-10 | 20.5 | 0.7627 | 0.7717 | -0.0090 | [-0.0139, -0.0041] | lower | 1.274 | 0.912 | 0.826 | family B (rule ours) |
 | BOLLINGER_PB | 1/1 | TECHNICAL | B | 533 | 2016-07-10 | 20.5 | 0.7294 | 0.7717 | -0.0423 | [-0.0597, -0.0281] | lower | 1.304 | 0.897 | 0.827 | family B (rule ours) |
 | MA_50_200 | 1/1 | TECHNICAL | B | 533 | 2016-07-10 | 20.5 | 0.7764 | 0.7717 | 0.0047 | [-0.0066, 0.0145] | tied | 1.294 | 0.919 | 0.854 | family B (rule ours) |
+| GARCH_11_T | 1/1 | GARCH | A | 533 | 2016-07-10 | 20.5 | 0.6696 | 0.7717 | -0.1021 | [-0.1777, -0.0102] | lower | 1.309 | 1.062 | 0.651 | unverified reimplementation (check failed) |
+| TSMOM | 1/1 | MOMENTUM | A | 533 | 2016-07-10 | 20.5 | 0.7654 | 0.7717 | -0.0063 | [-0.0423, 0.0319] | lower | 1.346 | 1.141 | 0.891 | unverified reimplementation (no check) |
+| NVT_SIGNAL | 1/1 | NVT | B | 533 | 2016-07-10 | 20.5 | 0.8076 | 0.7717 | 0.0359 | [0.0121, 0.0615] | clearly worse | 1.311 | 0.896 | 0.863 | family B (rule ours) |
 
 ## 180 d — shipped B_ENS (W16, 520 origins, score 0.1185) · counted 6 models / 4 kin · reality-check p 0.9980
 
@@ -354,6 +367,9 @@ Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-
 | MACD_12_26_9 | 1/1 | TECHNICAL | B | 520 | 2016-07-10 | 20.0 | 0.1173 | 0.1185 | -0.0012 | [-0.0022, 0.0020] | lower | 1.310 | 1.082 | - | family B (rule ours) |
 | BOLLINGER_PB | 1/1 | TECHNICAL | B | 520 | 2016-07-10 | 20.0 | 0.1208 | 0.1185 | 0.0023 | [-0.0034, 0.0122] | tied | 1.321 | 1.056 | - | family B (rule ours) |
 | MA_50_200 | 1/1 | TECHNICAL | B | 520 | 2016-07-10 | 20.0 | 0.1326 | 0.1185 | 0.0141 | [-0.0067, 0.0426] | tied | 1.357 | 0.952 | - | family B (rule ours) |
+| GARCH_11_T | 1/1 | GARCH | A | 520 | 2016-07-10 | 20.0 | 0.1816 | 0.1185 | 0.0631 | [0.0213, 0.1299] | clearly worse | 1.519 | 1.092 | - | unverified reimplementation (check failed) |
+| TSMOM | 1/1 | MOMENTUM | A | 520 | 2016-07-10 | 20.0 | 0.1909 | 0.1185 | 0.0724 | [0.0262, 0.1616] | clearly worse | 1.552 | 1.238 | - | unverified reimplementation (no check) |
+| NVT_SIGNAL | 1/1 | NVT | B | 520 | 2016-07-10 | 20.0 | 0.1033 | 0.1185 | -0.0152 | [-0.0369, 0.0139] | lower | 1.269 | 0.919 | - | family B (rule ours) |
 
 ## 365 d — shipped B_ENS (W16, 493 origins, score 0.1329) · counted 6 models / 4 kin · reality-check p 1.0000
 
@@ -417,6 +433,9 @@ Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-
 | MACD_12_26_9 | 1/1 | TECHNICAL | B | 493 | 2016-07-10 | 9.3 | 0.1330 | 0.1329 | 0.0001 | [-0.0053, 0.0066] | tied | 1.358 | 1.055 | - | family B (rule ours) |
 | BOLLINGER_PB | 1/1 | TECHNICAL | B | 493 | 2016-07-10 | 9.3 | 0.1453 | 0.1329 | 0.0125 | [-0.0091, 0.0356] | tied | 1.397 | 1.007 | - | family B (rule ours) |
 | MA_50_200 | 1/1 | TECHNICAL | B | 493 | 2016-07-10 | 9.3 | 0.1427 | 0.1329 | 0.0098 | [0.0026, 0.0187] | clearly worse | 1.389 | 1.065 | - | family B (rule ours) |
+| GARCH_11_T | 1/1 | GARCH | A | 493 | 2016-07-10 | 9.3 | 0.2786 | 0.1329 | 0.1457 | [0.0184, 0.2008] | clearly worse | 1.899 | 1.239 | - | unverified reimplementation (check failed) |
+| TSMOM | 1/1 | MOMENTUM | A | 493 | 2016-07-10 | 9.3 | 0.3859 | 0.1329 | 0.2530 | [0.0488, 0.3743] | clearly worse | 2.432 | 1.986 | - | unverified reimplementation (no check) |
+| NVT_SIGNAL | 1/1 | NVT | B | 493 | 2016-07-10 | 9.3 | 0.1358 | 0.1329 | 0.0029 | [-0.0072, 0.0290] | tied | 1.367 | 1.003 | - | family B (rule ours) |
 
 ## 1826 d — shipped B_LINE (W16, 285 origins, score 0.1458) · counted 0 models / 0 kin · reality-check p -
 
@@ -480,6 +499,9 @@ Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-
 | MACD_12_26_9 | 1/1 | TECHNICAL | B | - | - | - | - | - | - | - | - | - | - | - | not defined at this length |
 | BOLLINGER_PB | 1/1 | TECHNICAL | B | - | - | - | - | - | - | - | - | - | - | - | not defined at this length |
 | MA_50_200 | 1/1 | TECHNICAL | B | - | - | - | - | - | - | - | - | - | - | - | not defined at this length |
+| GARCH_11_T | 1/1 | GARCH | A | 285 | 2016-07-10 | 1.09 | 0.7086 | 0.1458 | 0.5629 | [0.4499, 0.5576] | clearly worse | 5.113 | 3.739 | - | not decidable |
+| TSMOM | 1/1 | MOMENTUM | A | 223 | 2017-09-17 | 0.85 | 1.3191 | 0.1349 | 1.1842 | [1.1835, 1.2076] | clearly worse | 20.850 | 20.223 | - | not decidable |
+| NVT_SIGNAL | 1/1 | NVT | B | - | - | - | - | - | - | - | - | - | - | - | not defined at this length |
 
 ## 3652 d — shipped B_LINE (W13, 207 origins, score 0.1726) · counted 0 models / 0 kin · reality-check p -
 
@@ -543,8 +565,11 @@ Phase scoring · harness `73fe25f9f2ba` · data `f8a87840a133` · data end 2026-
 | MACD_12_26_9 | 1/1 | TECHNICAL | B | - | - | - | - | - | - | - | - | - | - | - | not defined at this length |
 | BOLLINGER_PB | 1/1 | TECHNICAL | B | - | - | - | - | - | - | - | - | - | - | - | not defined at this length |
 | MA_50_200 | 1/1 | TECHNICAL | B | - | - | - | - | - | - | - | - | - | - | - | not defined at this length |
+| GARCH_11_T | 1/1 | GARCH | A | 207 | 2013-01-06 | 0.4 | 0.4817 | 0.1726 | 0.3091 | [0.3091, 0.3091] | clearly worse | 3.032 | 1.866 | - | not decidable |
+| TSMOM | 1/1 | MOMENTUM | A | 0 | None | 0.0 | - | - | - | - | None | - | - | - | no scoreable origins |
+| NVT_SIGNAL | 1/1 | NVT | B | - | - | - | - | - | - | - | - | - | - | - | not defined at this length |
 
-## Registry (batches 1-3)
+## Registry (batches 1-4)
 
 A-fixed rows forecast with the author's published coefficients; their check column is a data-match diagnostic (does our data give the author's fit?), not a test of the reimplementation.
 
@@ -607,6 +632,9 @@ A-fixed rows forecast with the author's published coefficients; their check colu
 | MACD_12_26_9 | 3 | B / B-signal | TECHNICAL | - | 2026-12-21 | - | - | 0.000 | implemented |
 | BOLLINGER_PB | 3 | B / B-signal | TECHNICAL | - | 2026-12-21 | - | - | 0.000 | implemented |
 | MA_50_200 | 3 | B / B-signal | TECHNICAL | - | 2026-12-21 | - | - | 0.000 | implemented |
+| GARCH_11_T | 4 | A / A-wf | GARCH | - | 2026-12-23 | 0.864743 | FAIL | 0.000 | implemented |
+| TSMOM | 4 | A / A-wf | MOMENTUM | - | 2026-12-23 | - | - | 0.000 | implemented |
+| NVT_SIGNAL | 4 | B / B-signal | NVT | - | 2026-12-23 | - | - | 0.000 | implemented |
 
 ## Listed but untestable on free data (68; part of the page denominator)
 
@@ -659,7 +687,7 @@ A-fixed rows forecast with the author's published coefficients; their check colu
 | CAPRIOLE_MACRO | Bitcoin Macro Index | inputs are mostly paid data |
 | PETERSON_METCALFE | Metcalfe's law with Gompertz adoption | Gompertz parameters not public; account counts not in the free data |
 | PETERSON_LPF | Lowest Price Forward | the floor is the minimum of FUTURE prices, so it is not a forecast |
-| NVT_PRICE | NVT / NVT signal price | needs adjusted on-chain transaction volume (paid data); free proxies differ |
+| NVT_PRICE | NVT / NVT signal price | needs adjusted on-chain transaction volume (paid data); free proxies differ, and one is tested as NVT_SIGNAL |
 | HODL_ROOT | Rational Root HODL model | needs supply by coin age (paid data) |
 | EDWARDS_ENERGY | Energy Value | needs mining-hardware efficiency (joules per hash), not in the free data |
 | EDWARDS_PRODCOST | Production (electrical) cost floor | needs electricity-cost and hardware inputs that are not in the free data |
@@ -688,7 +716,7 @@ A-fixed rows forecast with the author's published coefficients; their check colu
 | CVDD | needs coin-days destroyed, not in the free data |
 | BALANCED_PRICE | needs coin-days destroyed, not in the free data |
 | TERMINAL_PRICE | needs coin-days destroyed, not in the free data |
-| NVT_PRICE | needs adjusted on-chain transaction volume (paid data); free proxies differ |
+| NVT_PRICE | needs adjusted on-chain transaction volume (paid data); free proxies differ, and one is tested as NVT_SIGNAL |
 | DIFF_REGRESSION | constants not public; the stated form is unconfirmed |
 | EDWARDS_PRODCOST | needs electricity-cost and hardware inputs that are not in the free data |
 | EDWARDS_ENERGY | needs mining-hardware efficiency (joules per hash), not in the free data |
@@ -765,6 +793,8 @@ report-only: no model is tested at 20 years; A-fixed rows use the published coef
 | HALVING_ANALOG | A-wf | CYCLE | - | not implementable: the entry bundles five different rules (asymmetric damping, vol-scaled echo, conformal bands, realized-price harmonic, L1 power law + addresses) with no single stated formula |
 | HALVING_GEOMEAN | A-wf | CYCLE | - | no value at 20 years |
 | EUTHYMIA | A-wf | PL_CAL | - | no value at 20 years |
+| GARCH_11_T | A-wf | GARCH | - | no value at 20 years |
+| TSMOM | A-wf | MOMENTUM | - | no value at 20 years |
 
 ## Realized-price bears (days with MVRV < 1; spells < 120 days apart joined)
 
@@ -790,18 +820,18 @@ report-only: no model is tested at 20 years; A-fixed rows use the published coef
 
 ## Page counts (PROTOCOL § 7.3; written by page_counts.py)
 
-Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) scored clearly worse than ours, 0 tied (none), 0 scored lower (none). Parts of ours, shown separately: B_LINE (tied), CYCLE_REPEAT (clearly worse). Of 125 listed: 52 scored, 68 untestable (reasons: zoo/untestable.json).
+Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) scored clearly worse than ours, 0 tied (none), 0 scored lower (none). Parts of ours, shown separately: B_LINE (tied), CYCLE_REPEAT (clearly worse). Of 128 listed: 55 scored, 68 untestable (reasons: zoo/untestable.json).
 
 | h | shipped | score | eff blocks | status | reality-check p | count-eligible (kin) | clearly worse: models (kin) | tied | lower (named) | parts of ours | listed |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | RW_VOL | 0.0587 | 41.92 | decidable (≥ 8 effective blocks) | 0.778 | 7 (5) | 5 (4) | - | DVOL, EUTHYMIA | - | of 125 listed: 56 scored, 68 untestable (reasons: zoo/untestable.json) |
-| 180 | B_ENS | 0.1185 | 20.0 | decidable (≥ 8 effective blocks) | 0.998 | 6 (4) | 6 (4) | - | - | B_LINE (clearly worse), CYCLE_REPEAT (clearly worse) | of 125 listed: 52 scored, 68 untestable (reasons: zoo/untestable.json) |
-| 1826 | B_LINE | 0.1458 | 1.09 | shown, never decided (§ 7.2: too few independent outcomes) | - | 5 (4) | 5 (4) | - | - | B_LINE (tied) | of 125 listed: 20 scored, 68 untestable (reasons: zoo/untestable.json) |
-| 30 | RW_VOL | 0.3827 | 41.62 | decidable (≥ 8 effective blocks) | 0.675 | 7 (5) | 5 (4) | - | DVOL, EUTHYMIA | - | of 125 listed: 53 scored, 68 untestable (reasons: zoo/untestable.json) |
-| 365 | B_ENS | 0.1329 | 9.3 | decidable (≥ 8 effective blocks) | 1.000 | 6 (4) | 6 (4) | - | - | B_LINE (tied), CYCLE_REPEAT (clearly worse) | of 125 listed: 52 scored, 68 untestable (reasons: zoo/untestable.json) |
-| 3652 | B_LINE | 0.1726 | 0.4 | shown, never decided (§ 7.2: too few independent outcomes) | - | 5 (4) | 4 (4) | - | LPPL_PERRENOD_M1A | B_LINE (tied) | of 125 listed: 17 scored, 68 untestable (reasons: zoo/untestable.json) |
-| 7 | PULL_VOL | 0.1480 | 41.85 | decidable (≥ 8 effective blocks) | 0.827 | 6 (5) | 5 (4) | - | DVOL | C_LINE (clearly worse) | of 125 listed: 56 scored, 68 untestable (reasons: zoo/untestable.json) |
-| 90 | RW_VOL | 0.7717 | 20.5 | decidable (≥ 8 effective blocks) | 0.549 | 7 (5) | 5 (4) | - | DVOL, EUTHYMIA | - | of 125 listed: 53 scored, 68 untestable (reasons: zoo/untestable.json) |
+| 1 | RW_VOL | 0.0587 | 41.92 | decidable (≥ 8 effective blocks) | 0.778 | 7 (5) | 5 (4) | - | DVOL, EUTHYMIA | - | of 128 listed: 59 scored, 68 untestable (reasons: zoo/untestable.json) |
+| 180 | B_ENS | 0.1185 | 20.0 | decidable (≥ 8 effective blocks) | 0.998 | 6 (4) | 6 (4) | - | - | B_LINE (clearly worse), CYCLE_REPEAT (clearly worse) | of 128 listed: 55 scored, 68 untestable (reasons: zoo/untestable.json) |
+| 1826 | B_LINE | 0.1458 | 1.09 | shown, never decided (§ 7.2: too few independent outcomes) | - | 5 (4) | 5 (4) | - | - | B_LINE (tied) | of 128 listed: 22 scored, 68 untestable (reasons: zoo/untestable.json) |
+| 30 | RW_VOL | 0.3827 | 41.62 | decidable (≥ 8 effective blocks) | 0.675 | 7 (5) | 5 (4) | - | DVOL, EUTHYMIA | - | of 128 listed: 56 scored, 68 untestable (reasons: zoo/untestable.json) |
+| 365 | B_ENS | 0.1329 | 9.3 | decidable (≥ 8 effective blocks) | 1.000 | 6 (4) | 6 (4) | - | - | B_LINE (tied), CYCLE_REPEAT (clearly worse) | of 128 listed: 55 scored, 68 untestable (reasons: zoo/untestable.json) |
+| 3652 | B_LINE | 0.1726 | 0.4 | shown, never decided (§ 7.2: too few independent outcomes) | - | 5 (4) | 4 (4) | - | LPPL_PERRENOD_M1A | B_LINE (tied) | of 128 listed: 18 scored, 68 untestable (reasons: zoo/untestable.json) |
+| 7 | PULL_VOL | 0.1480 | 41.85 | decidable (≥ 8 effective blocks) | 0.827 | 6 (5) | 5 (4) | - | DVOL | C_LINE (clearly worse) | of 128 listed: 59 scored, 68 untestable (reasons: zoo/untestable.json) |
+| 90 | RW_VOL | 0.7717 | 20.5 | decidable (≥ 8 effective blocks) | 0.549 | 7 (5) | 5 (4) | - | DVOL, EUTHYMIA | - | of 128 listed: 56 scored, 68 untestable (reasons: zoo/untestable.json) |
 
 ### Lower than shipped (named in the case box)
 
@@ -869,6 +899,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 1 | MACD_12_26_9 | B-signal | lower | family B (rule ours) |
 | 1 | BOLLINGER_PB | B-signal | lower | family B (rule ours) |
 | 1 | MA_50_200 | B-signal | tied | family B (rule ours) |
+| 1 | GARCH_11_T | A-wf | clearly worse | unverified reimplementation (check failed) |
+| 1 | TSMOM | A-wf | lower | unverified reimplementation (no check) |
+| 1 | NVT_SIGNAL | B-signal | tied | family B (rule ours) |
 | 180 | PLANC_T1 | A-wf | clearly worse | unverified reimplementation (no check) |
 | 180 | PLANC_T3 | A-wf | clearly worse | unverified reimplementation (no check) |
 | 180 | PLANC_T4 | A-wf | clearly worse | unverified reimplementation (no check) |
@@ -913,6 +946,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 180 | MACD_12_26_9 | B-signal | lower | family B (rule ours) |
 | 180 | BOLLINGER_PB | B-signal | tied | family B (rule ours) |
 | 180 | MA_50_200 | B-signal | tied | family B (rule ours) |
+| 180 | GARCH_11_T | A-wf | clearly worse | unverified reimplementation (check failed) |
+| 180 | TSMOM | A-wf | clearly worse | unverified reimplementation (no check) |
+| 180 | NVT_SIGNAL | B-signal | lower | family B (rule ours) |
 | 1826 | PLANC_T1 | A-wf | clearly worse | unverified reimplementation (no check) |
 | 1826 | PLANC_T3 | A-wf | clearly worse | unverified reimplementation (no check) |
 | 1826 | PLANC_T4 | A-wf | clearly worse | unverified reimplementation (no check) |
@@ -927,6 +963,8 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 1826 | METCALFE_ADDR | A-wf | clearly worse | unverified reimplementation (no check) |
 | 1826 | S2F_463D | A-wf | clearly worse | unverified reimplementation (no check) |
 | 1826 | S2FX | A-fixed | clearly worse | A-fixed (shown, never counted) |
+| 1826 | GARCH_11_T | A-wf | clearly worse | unverified reimplementation (check failed) |
+| 1826 | TSMOM | A-wf | clearly worse | unverified reimplementation (no check) |
 | 30 | B_LINE | A-wf | clearly worse | unverified reimplementation (no check) |
 | 30 | CYCLE_REPEAT | A-wf | clearly worse | unverified reimplementation (no check) |
 | 30 | PLANC_T1 | A-wf | clearly worse | unverified reimplementation (no check) |
@@ -973,6 +1011,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 30 | MACD_12_26_9 | B-signal | lower | family B (rule ours) |
 | 30 | BOLLINGER_PB | B-signal | lower | family B (rule ours) |
 | 30 | MA_50_200 | B-signal | lower | family B (rule ours) |
+| 30 | GARCH_11_T | A-wf | lower | unverified reimplementation (check failed) |
+| 30 | TSMOM | A-wf | lower | unverified reimplementation (no check) |
+| 30 | NVT_SIGNAL | B-signal | clearly worse | family B (rule ours) |
 | 365 | PLANC_T1 | A-wf | tied | unverified reimplementation (no check) |
 | 365 | PLANC_T3 | A-wf | tied | unverified reimplementation (no check) |
 | 365 | PLANC_T4 | A-wf | tied | unverified reimplementation (no check) |
@@ -1017,6 +1058,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 365 | MACD_12_26_9 | B-signal | tied | family B (rule ours) |
 | 365 | BOLLINGER_PB | B-signal | tied | family B (rule ours) |
 | 365 | MA_50_200 | B-signal | clearly worse | family B (rule ours) |
+| 365 | GARCH_11_T | A-wf | clearly worse | unverified reimplementation (check failed) |
+| 365 | TSMOM | A-wf | clearly worse | unverified reimplementation (no check) |
+| 365 | NVT_SIGNAL | B-signal | tied | family B (rule ours) |
 | 3652 | PLANC_T1 | A-wf | clearly worse | unverified reimplementation (no check) |
 | 3652 | PLANC_T3 | A-wf | clearly worse | unverified reimplementation (no check) |
 | 3652 | PLANC_T4 | A-wf | lower | unverified reimplementation (no check) |
@@ -1028,6 +1072,7 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 3652 | RAINBOW_2014 | A-fixed | clearly worse | A-fixed (shown, never counted) |
 | 3652 | METCALFE_ADDR | A-wf | clearly worse | unverified reimplementation (no check) |
 | 3652 | S2F_463D | A-wf | clearly worse | unverified reimplementation (no check) |
+| 3652 | GARCH_11_T | A-wf | clearly worse | unverified reimplementation (check failed) |
 | 7 | B_LINE | A-wf | clearly worse | unverified reimplementation (no check) |
 | 7 | CYCLE_REPEAT | A-wf | clearly worse | unverified reimplementation (no check) |
 | 7 | PLANC_T1 | A-wf | clearly worse | unverified reimplementation (no check) |
@@ -1077,6 +1122,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 7 | MACD_12_26_9 | B-signal | lower | family B (rule ours) |
 | 7 | BOLLINGER_PB | B-signal | tied | family B (rule ours) |
 | 7 | MA_50_200 | B-signal | lower | family B (rule ours) |
+| 7 | GARCH_11_T | A-wf | tied | unverified reimplementation (check failed) |
+| 7 | TSMOM | A-wf | clearly worse | unverified reimplementation (no check) |
+| 7 | NVT_SIGNAL | B-signal | clearly worse | family B (rule ours) |
 | 90 | B_LINE | A-wf | clearly worse | unverified reimplementation (no check) |
 | 90 | CYCLE_REPEAT | A-wf | clearly worse | unverified reimplementation (no check) |
 | 90 | PLANC_T1 | A-wf | clearly worse | unverified reimplementation (no check) |
@@ -1123,6 +1171,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 90 | MACD_12_26_9 | B-signal | lower | family B (rule ours) |
 | 90 | BOLLINGER_PB | B-signal | lower | family B (rule ours) |
 | 90 | MA_50_200 | B-signal | tied | family B (rule ours) |
+| 90 | GARCH_11_T | A-wf | lower | unverified reimplementation (check failed) |
+| 90 | TSMOM | A-wf | lower | unverified reimplementation (no check) |
+| 90 | NVT_SIGNAL | B-signal | clearly worse | family B (rule ours) |
 
 ## Secondary windows W19 and W22 (PROTOCOL § 3; rival minus shipped on the same origins; written by page_counts.py)
 
@@ -1184,6 +1235,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 1 | MACD_12_26_9 | -0.0000 | 415 | -0.0000 | True | 259 | -0.0001 | True |
 | 1 | BOLLINGER_PB | -0.0003 | 415 | -0.0005 | True | 259 | -0.0006 | True |
 | 1 | MA_50_200 | 0.0000 | 415 | 0.0000 | True | 259 | -0.0000 | False |
+| 1 | GARCH_11_T | 0.0019 | 415 | 0.0024 | True | 259 | 0.0008 | True |
+| 1 | TSMOM | -0.0002 | 415 | -0.0002 | True | 259 | -0.0002 | True |
+| 1 | NVT_SIGNAL | 0.0001 | 415 | 0.0000 | True | 259 | -0.0000 | False |
 | 180 | C_LINE | 0.0772 | 390 | 0.0650 | True | 234 | 0.1189 | True |
 | 180 | B_LINE | 0.0584 | 390 | 0.0478 | True | 234 | 0.0511 | True |
 | 180 | CYCLE_REPEAT | 0.0914 | 390 | 0.0943 | True | 234 | 0.0916 | True |
@@ -1236,6 +1290,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 180 | MACD_12_26_9 | -0.0012 | 390 | -0.0013 | True | 234 | -0.0007 | True |
 | 180 | BOLLINGER_PB | 0.0023 | 390 | 0.0043 | True | 234 | 0.0051 | True |
 | 180 | MA_50_200 | 0.0141 | 390 | 0.0097 | True | 234 | -0.0043 | False |
+| 180 | GARCH_11_T | 0.0631 | 390 | 0.0346 | True | 234 | 0.0027 | True |
+| 180 | TSMOM | 0.0724 | 390 | 0.0624 | True | 234 | 0.0187 | True |
+| 180 | NVT_SIGNAL | -0.0152 | 390 | -0.0215 | True | 234 | -0.0158 | True |
 | 1826 | C_LINE | 0.0859 | 155 | -0.0058 | False | 0 | - | - |
 | 1826 | B_LINE | 0.0000 | 155 | 0.0000 | True | 0 | - | - |
 | 1826 | PLANC_T1 | 0.0508 | 155 | -0.0340 | False | 0 | - | - |
@@ -1256,6 +1313,8 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 1826 | MULTI_SIGMOID | 0.8878 | 155 | 0.8454 | True | 0 | - | - |
 | 1826 | S2F_463D | 0.8720 | 155 | 1.0582 | True | 0 | - | - |
 | 1826 | S2FX | 1.7546 | 86 | 1.7546 | True | 0 | - | - |
+| 1826 | GARCH_11_T | 0.5629 | 155 | 0.3800 | True | 0 | - | - |
+| 1826 | TSMOM | 1.1842 | 155 | 1.1610 | True | 0 | - | - |
 | 30 | C_LINE | 0.6294 | 411 | 0.5320 | True | 255 | 0.3904 | True |
 | 30 | B_LINE | 0.5999 | 411 | 0.5093 | True | 255 | 0.3467 | True |
 | 30 | CYCLE_REPEAT | 0.2242 | 411 | 0.1525 | True | 255 | 0.1207 | True |
@@ -1309,6 +1368,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 30 | MACD_12_26_9 | -0.0064 | 411 | -0.0072 | True | 255 | -0.0073 | True |
 | 30 | BOLLINGER_PB | -0.0205 | 411 | -0.0189 | True | 255 | -0.0197 | True |
 | 30 | MA_50_200 | -0.0009 | 411 | -0.0022 | True | 255 | -0.0036 | True |
+| 30 | GARCH_11_T | -0.0281 | 411 | -0.0320 | True | 255 | -0.0314 | True |
+| 30 | TSMOM | -0.0087 | 411 | -0.0121 | True | 255 | -0.0141 | True |
+| 30 | NVT_SIGNAL | 0.0079 | 411 | -0.0019 | False | 255 | -0.0070 | False |
 | 365 | C_LINE | 0.0697 | 363 | 0.0850 | True | 207 | 0.0656 | True |
 | 365 | B_LINE | 0.0470 | 363 | 0.0557 | True | 207 | 0.0360 | True |
 | 365 | CYCLE_REPEAT | 0.1229 | 363 | 0.1402 | True | 207 | 0.1099 | True |
@@ -1361,6 +1423,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 365 | MACD_12_26_9 | 0.0001 | 363 | -0.0001 | False | 207 | 0.0057 | True |
 | 365 | BOLLINGER_PB | 0.0125 | 363 | 0.0024 | True | 207 | -0.0017 | False |
 | 365 | MA_50_200 | 0.0098 | 363 | 0.0111 | True | 207 | 0.0041 | True |
+| 365 | GARCH_11_T | 0.1457 | 363 | 0.1490 | True | 207 | 0.0611 | True |
+| 365 | TSMOM | 0.2530 | 363 | 0.2085 | True | 207 | 0.1437 | True |
+| 365 | NVT_SIGNAL | 0.0029 | 363 | -0.0020 | False | 207 | 0.0010 | True |
 | 3652 | C_LINE | 0.2708 | 0 | - | - | 0 | - | - |
 | 3652 | B_LINE | 0.0000 | 0 | - | - | 0 | - | - |
 | 3652 | PLANC_T1 | 0.3488 | 0 | - | - | 0 | - | - |
@@ -1378,6 +1443,7 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 3652 | METCALFE_ADDR | 2.2512 | 0 | - | - | 0 | - | - |
 | 3652 | MULTI_SIGMOID | 2.1109 | 0 | - | - | 0 | - | - |
 | 3652 | S2F_463D | 2.2052 | 0 | - | - | 0 | - | - |
+| 3652 | GARCH_11_T | 0.3091 | 0 | - | - | 0 | - | - |
 | 7 | C_LINE | 0.8429 | 414 | 0.7195 | True | 258 | 0.5396 | True |
 | 7 | B_LINE | 0.8144 | 414 | 0.6917 | True | 258 | 0.4850 | True |
 | 7 | CYCLE_REPEAT | 0.1727 | 414 | 0.1420 | True | 258 | 0.1138 | True |
@@ -1434,6 +1500,9 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 7 | MACD_12_26_9 | -0.0008 | 414 | -0.0010 | True | 258 | -0.0003 | True |
 | 7 | BOLLINGER_PB | 0.0029 | 414 | 0.0015 | True | 258 | 0.0037 | True |
 | 7 | MA_50_200 | -0.0009 | 414 | -0.0011 | True | 258 | -0.0014 | True |
+| 7 | GARCH_11_T | 0.0027 | 414 | -0.0028 | False | 258 | -0.0037 | False |
+| 7 | TSMOM | 0.0025 | 414 | 0.0006 | True | 258 | -0.0004 | False |
+| 7 | NVT_SIGNAL | 0.0059 | 414 | 0.0032 | True | 258 | 0.0033 | True |
 | 90 | C_LINE | 0.2935 | 403 | 0.2401 | True | 247 | 0.1692 | True |
 | 90 | B_LINE | 0.2548 | 403 | 0.2102 | True | 247 | 0.1375 | True |
 | 90 | CYCLE_REPEAT | 0.3606 | 403 | 0.2439 | True | 247 | 0.1771 | True |
@@ -1487,3 +1556,6 @@ Headline: 1 year: 6 tested models (4 distinct ideas) count here. 6 (4 ideas) sco
 | 90 | MACD_12_26_9 | -0.0090 | 403 | -0.0078 | True | 247 | -0.0010 | True |
 | 90 | BOLLINGER_PB | -0.0423 | 403 | -0.0319 | True | 247 | -0.0108 | True |
 | 90 | MA_50_200 | 0.0047 | 403 | 0.0017 | True | 247 | -0.0048 | False |
+| 90 | GARCH_11_T | -0.1021 | 403 | -0.1046 | True | 247 | -0.1160 | True |
+| 90 | TSMOM | -0.0063 | 403 | -0.0074 | True | 247 | -0.0317 | True |
+| 90 | NVT_SIGNAL | 0.0359 | 403 | 0.0031 | True | 247 | -0.0093 | False |

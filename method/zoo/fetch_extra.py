@@ -1,5 +1,7 @@
 """Fetch the free extra series the zoo needs and write zoo/data/extra-<made>.json, truncated to observations <= END.
-Stdlib only; parses JSON/CSV, executes nothing it downloads. Usage: python3 -I zoo/fetch_extra.py [--end 2026-12-19] [--made 2026-12-21]
+Stdlib only; parses JSON/CSV, executes nothing it downloads. Usage: python3 -I zoo/fetch_extra.py [--end 2026-12-19] [--made 2026-12-23]
+[--carry 2026-12-21]: copy every series of data/extra-2026-12-21.json unchanged and fetch only the series it lacks (how the 2026-12-23
+file was made: nine series carried over, TxVolUSD added; PROTOCOL Amendment A3).
 Every series carries `avail_lag_days`: an integer number of days after the observation date when the value is usable, or the
 string "month+2" (a monthly value for month m is usable from the 1st of month m+2: FRED M2SL release lag)."""
 import json, os, sys, csv, io, time, subprocess, datetime as dt
@@ -8,12 +10,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 UA = {"User-Agent": "research-client/1.0"}
 A = sys.argv
 END = dt.date.fromisoformat(A[A.index("--end") + 1]) if "--end" in A else dt.date(2026, 12, 19)
-MADE = A[A.index("--made") + 1] if "--made" in A else "2026-12-21"
+MADE = A[A.index("--made") + 1] if "--made" in A else "2026-12-23"
+CARRY = A[A.index("--carry") + 1] if "--carry" in A else None
 CM_METRICS = ["SplyCur", "AdrActCnt", "IssTotNtv", "FeeTotNtv", "HashRate", "CapMrktCurUSD"]
 CM_URL = ("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=" + ",".join(CM_METRICS)
           + "&frequency=1d&page_size=10000&start_time=2009-01-03")
 FNG_URL = "https://api.alternative.me/fng/?limit=0&format=json"
 M2_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL"
+TXVOL_URL = "https://api.blockchain.info/charts/estimated-transaction-volume-usd?timespan=all&sampled=false&format=json"   # sampled=false: without it, one point every four days
+TXVOL_LAG = 15        # days: on 2026-12-23 the newest value was 15 days old (Amendment A3 (c))
+TXVOL_END = dt.date(2026, 12, 8) if END == dt.date(2026, 12, 19) else END      # the newest value on that day, so a later copy of this file covers the same days
 DVOL_URL = "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&resolution=1D&start_timestamp={a}&end_timestamp={b}"
 
 
@@ -82,7 +88,41 @@ def dvol():
     return sorted([k, v] for k, v in seen.items()), calls
 
 
+def txvol():
+    """blockchain.info's estimated on-chain transfer value in USD per UTC day (coins returned to the sender as change left out)."""
+    doc = json.loads(get(TXVOL_URL))
+    if doc.get("status") != "ok" or doc.get("unit") != "USD" or doc.get("period") != "day": raise RuntimeError("unexpected reply for the transaction-volume chart")
+    seen = {dt.datetime.fromtimestamp(int(r["x"]), dt.timezone.utc).date(): float(r["y"]) for r in doc["values"] if r["y"] and r["y"] > 0}
+    newest = max(seen); days = sorted(d for d in seen if d <= min(END, TXVOL_END))
+    gaps = [(a, b) for a, b in zip(days, days[1:]) if (b - a).days > 1]
+    missing = [(a + dt.timedelta(k)).isoformat() for a, b in gaps for k in range(1, (b - a).days)]
+    return [[d.isoformat(), seen[d]] for d in days], newest.isoformat(), missing
+
+
+def add_txvol(S):
+    v, newest, missing = txvol()
+    S["TxVolUSD"] = dict(source=TXVOL_URL, avail_lag_days=TXVOL_LAG, unit="blockchain.info 'Estimated USD Transaction Value': USD per UTC day, change returned to the sender left out",
+                         data=v, fetched=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), newest_value_at_fetch=newest, missing_days=missing)
+
+
+def write(S, notes):
+    for k, s in S.items():
+        s["n"] = len(s["data"]); s["first"] = s["data"][0][0] if s["data"] else None; s["last"] = s["data"][-1][0] if s["data"] else None
+    out = os.path.join(HERE, "data", f"extra-{MADE}.json")
+    json.dump(dict(meta=dict(made=MADE, end=END.isoformat(), user_agent=UA["User-Agent"], notes=notes), series=S), open(out, "w"), sort_keys=True)
+    for k, s in S.items(): print(f"{k:14s} n {s['n']:6d}  {s['first']} .. {s['last']}  lag {s['avail_lag_days']}")
+    print("wrote", out)
+
+
+def carry():
+    """every series of an earlier file, unchanged, plus the ones it lacks (today: TxVolUSD)"""
+    old = json.load(open(os.path.join(HERE, "data", f"extra-{CARRY}.json"))); assert old["meta"]["end"] == END.isoformat(), "the earlier file has another data end"
+    S = dict(old["series"]); assert "TxVolUSD" not in S, "nothing to add"
+    add_txvol(S); write(S, dict(old["meta"]["notes"], carried=f"{len(S) - 1} series copied unchanged from extra-{CARRY}.json"))
+
+
 def main():
+    if CARRY: carry(); return
     S = {}; notes = {}
     c, pages, nrows = cm(); notes["coinmetrics"] = f"{pages} page(s), {nrows} rows"
     for m, v in c.items():
@@ -92,12 +132,7 @@ def main():
                                      "usable from the 1st of the second following month", data=v, csv_header=head)
     v, calls = dvol(); notes["deribit"] = f"{calls} call(s)"
     S["DVOL"] = dict(source=DVOL_URL.format(a="<ms>", b="<ms>"), avail_lag_days=0, unit="Deribit BTC DVOL daily close (annualised %, UTC day)", data=v)
-    for k, s in S.items():
-        s["n"] = len(s["data"]); s["first"] = s["data"][0][0] if s["data"] else None; s["last"] = s["data"][-1][0] if s["data"] else None
-    out = os.path.join(HERE, "data", f"extra-{MADE}.json")
-    json.dump(dict(meta=dict(made=MADE, end=END.isoformat(), user_agent=UA["User-Agent"], notes=notes), series=S), open(out, "w"), sort_keys=True)
-    for k, s in S.items(): print(f"{k:14s} n {s['n']:6d}  {s['first']} .. {s['last']}  lag {s['avail_lag_days']}")
-    print("wrote", out)
+    add_txvol(S); write(S, notes)
 
 
 if __name__ == "__main__":
