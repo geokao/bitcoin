@@ -96,7 +96,7 @@ Rules (fixed before any number was read; the page only displays what this file d
      the realized-price entries scored clearly lower, at one length. "known": the typical miss of three well-known models (KNOWN_IDS, the same three
      at every length; none whose rebuild failed its check) next to the page's method at 6 months to 10 years, kept only where the model was scored on exactly the same test dates; the build
      stops if one of them misses by less than the page's method.
- 20. The three numbers in the box at the top (added 2026-12-22 at the owner's request; a count, nothing is chosen here): "front.proof".
+ 20. The three numbers that open the page's case box (added 2026-12-22 at the owner's request; a count, nothing is chosen here): "front.proof".
      "prices" = the days with a PriceUSD in the stored data file, first to last (the build stops if a day in between has none, or if the
      last one is not the data end). "models" = the distinct outside entries (rule 19: without LEFT_OUT) of zoo/results.json that were scored at
      one length or more; "scored" has the number per length. "forecasts" = the sum, over each of them at every length, of its test dates: each is
@@ -535,7 +535,7 @@ def front_block(P, G, NJ):
 
 
 def proof_block(P):
-    """rule 20 (see the docstring at the top): the three numbers in the box at the top, and what the fine print says about them"""
+    """rule 20 (see the docstring at the top): the three numbers that open the case box, and what the fine print says about them"""
     raw = json.load(open(os.path.join(DATA, f"coinmetrics-btc-{P['data_end']}.json")))["data"]; blk = [r["time"][:10] for r in raw if r.get("BlkCnt")]
     px = [dt.date.fromisoformat(r["time"][:10]) for r in raw if r.get("PriceUSD")]
     assert all((b - a).days == 1 for a, b in zip(px, px[1:])) and str(px[-1]) == P["data_end"], "rule 20: a day without a price, or the prices stop before the data end"
@@ -950,7 +950,7 @@ def tables(PN, RN, PH, RH, P):
     a("| length | others scored | page's method scored better than | of those, clearly | too close to call | scored lower than the page's method |"); a("|---|---|---|---|---|---|")
     for h, c in FR["counts"].items(): a(f"| {nm(h)} | {c['of']} | {c['better']} | {c['clear']} | {c['close']} | {len(c['lower'])}{': ' + ', '.join(c['lower']) if c['lower'] else ''} |")
     f4 = lambda v: f"{v:+.4f}".replace("-", "−"); a("")
-    a(f"Left out of these counts, and of the {PF['models']} at the top of the page: {' and '.join(LO['rules'])}, rules this project wrote, and {', '.join(LO['method'])}, the page's own method at "
+    a(f"Left out of these counts, and of the {PF['models']} in the page's box: {' and '.join(LO['rules'])}, rules this project wrote, and {', '.join(LO['method'])}, the page's own method at "
       + ", ".join(nm(h) if int(h) != Y20 else "20 years" for h in LO["method"]["B_LINE"]) + f". `zoo/RESULTS.md` carries them ({PF['models'] + len(LEFT_OUT)} scored entries in all). Earlier versions of the page counted them. "
       "How they did against the page's method (below zero = the entry scored lower, so better):"); a("")
     a("| length | " + " | ".join(LEFT_OUT) + " |"); a("|---|" + "---|" * len(LEFT_OUT))

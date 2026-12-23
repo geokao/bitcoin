@@ -136,7 +136,7 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
 - The page body gives the forecast, the range, the tested share, the recent record and one line on the method. Every detail behind those
   lines is in the fold-out at the bottom, "The fine print: how to rebuild or beat this forecast (for people and AI)"; this file calls
   it the rebuild notes. Its first part, "Past tests at this length, in full", follows the length chosen at the top.
-- The three numbers in the box at the top (rule 20). 5,999: the daily closing prices (PriceUSD) from 2010-07-18 through 2026-12-19, with no
+- The three numbers in the box above "How it did in past tests" (rule 20). 5,999: the daily closing prices (PriceUSD) from 2010-07-18 through 2026-12-19, with no
   day missing; the 6,560 daily block counts since 2009-01-03 are extra. 56: the outside models and indicators in `zoo/results.json` with a scored
   forecast at one length or more (56 at 1 day and 1 week, 53 at 1 month and 3 months, 52 at 6 months and 1 year, 21 at 5 years, 17 at
   10 years), versions of 24 separate ideas; three have 2 or 3 test dates so far. 168,156: their test dates added up over the lengths.
@@ -224,7 +224,7 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
   date and how far bitcoin fell since it at 1 day to 1 month; the rebuild notes give the counts, the dates and how many ran high.
 - 6 months and 1 year (B-ENS): a note that part of the method replays the last four years, so the forecast updates each day as
   that window moves. The page does not smooth this, so it stays the method that was tested.
-- The box at the top (rules 10, 13 and 19, added after the results; reworded 2026-12-21, recounted 2026-12-22 and 2026-12-23) gives two counts: 52 at 1 year, and 52 at 1 month
+- The box above "How it did in past tests" (rules 10, 13 and 19, added after the results; reworded 2026-12-21, recounted 2026-12-22 and 2026-12-23) gives two counts: 52 at 1 year, and 52 at 1 month
   and at 3 months. Both hold every outside model that scored worse, close calls included. Until 2026-12-23 the second held only those that did clearly worse; the
   two were equal until then. Behind them, in the rebuild notes: at 1 year, none of the 52 outside bitcoin
   price models and indicators scored on the page's weekly tests since 2016 beat the method shown (37 clearly worse, 15 too close to
@@ -255,11 +255,13 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
 - Growth: under the card's price at every length and, rounded to a whole percent, under every length button. From 1 year on it is the
   yearly growth (CAGR) from today's price to the forecast and its range ends, (target ÷ today's price)^(365.25 ÷ days) − 1; shorter
   lengths show the plain change, because a yearly rate worked out from a day or a month turns a small move into a huge figure. Where
-  the card leads with a range (up to 3 months), the growth is a range too. Once the reader enters an average price and a start date in
+  the card leads with a range (up to 3 months), the growth is a range too. Under the buttons it runs from the low end to the high end
+  of a range at every length (since December 23, 2026; before that, one figure from 6 months on): up to 3 months the range the card
+  leads with, and from 6 months on the range on the card's growth line. Once the reader enters an average price and a start date in
   the growth calculator, all of these figures count from that price and date to the target date (yearly when that span is 365 days or
   more), and the page says so beside them; a link switches back to today's price. The
-  reader's price and date stay in the browser (no storage, no requests). The line under the length buttons says up to which length the
-  figures are totals; the rest are per year.
+  reader's price and date stay in the browser (no storage, no requests). Each button names the unit under its range: "in total"
+  for a span under 365 days, "a year" for the rest.
 
 ## Presentation notes (2026-12-21, at the owner's request; no frozen rule or result changed)
 
@@ -282,6 +284,9 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
 - 2026-12-23: three more outside models were scored under Amendment A3 of `zoo/PROTOCOL.md`: GARCH_11_T, TSMOM and NVT_SIGNAL (`zoo/PREREG-2026-12-23-PASS3.md`). The outside count went from 53 to 56, and from 49 to 52 at 1 year.
   None of the earlier 57 entries' results changed in any digit. The same note records a test that mixed DVOL into the ranges (`dvol_blend_test.py`). No forecast or range on the page changed;
   the fine print gained a passage on DVOL at 1 day and one on the weekday the 1-year tests start on.
+- 2026-12-23, page v3.1: layout only; no forecast, range or test figure changed. The page now carries a version line at the top (v3.0 = the page
+  published on December 23, 2026, before this change), a growth range under every length, and the box with the three numbers right above "How it did in
+  past tests" instead of in the header. The calculator's date box now keeps a year while it is being typed.
 - 2026-12-23: a fix for anyone who rebuilds this. `test_horizons.py` now also writes one result under the name `zoo/run.py` reads; before, `run.py` stopped with a KeyError on a fresh copy.
 - The card body states figures without caveats; every caveat it used to carry is in the rebuild notes ("Limits of the tests",
   "20 years", "Rival tests in full"), complete.
@@ -444,7 +449,7 @@ power law) and CYCLE_REPEAT are public models that the page's methods also use a
 | 5 years | 21 | 21 | 20 | 1 | 0 |
 | 10 years | 17 | 14 | 14 | 0 | 3: DACOINMINSTER, LPPL_PERRENOD_M1A, PLANC_T4 |
 
-Left out of these counts, and of the 56 at the top of the page: R1 and R2, rules this project wrote, and B_LINE, the page's own method at 5 years, 10 years, 20 years. `zoo/RESULTS.md` carries them (59 scored entries in all). Earlier versions of the page counted them. How they did against the page's method (below zero = the entry scored lower, so better):
+Left out of these counts, and of the 56 in the page's box: R1 and R2, rules this project wrote, and B_LINE, the page's own method at 5 years, 10 years, 20 years. `zoo/RESULTS.md` carries them (59 scored entries in all). Earlier versions of the page counted them. How they did against the page's method (below zero = the entry scored lower, so better):
 
 | length | R1 | R2 | B_LINE |
 |---|---|---|---|
