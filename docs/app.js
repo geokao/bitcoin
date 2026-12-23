@@ -762,7 +762,7 @@
     ]);
     $('rbmet').textContent = 'Scored on test dates after its publication (2019-06-05), with addresses held flat, its typical miss is ' + M.map(function (r) { return m(r.miss) + ' at ' + labelOf(r.length); }).join(' and ') + ', against ' + M.map(function (r) { return m(r.page_miss); }).join(' and ') + ' for this page’s methods on the same dates.';
   }
-  /* what “matching or beating” and “clean sweep” in the subtitle mean; build_params.py rule 19 stops the build when either is not true.
+  /* what “matching or beating” and “more accurate than 100% of them at 1 year” in the subtitle mean; build_params.py rule 19 stops the build when either is not true.
      dvol_long: the lengths where DVOL did clearly better on every weekly date it has a value for (dvol_blend_test.json), and what a test on every day gives (dvol_weekday_check.json) */
   function matchText(P, cz) {
     var C = P.front.counts, L = P.zoo.lengths, y = C[String(P.case.h)], n = function (z) { return C[String(z.d)].lower.length; }, low = cz.filter(n), few = low.filter(function (z) { return !L[String(z.d)].decided; });
@@ -776,7 +776,7 @@
   /* the sweep at 1 year, and what tests starting on other days than Sunday give (sweep_weekday_check.py) */
   function sweepText(P) {
     var y = P.front.counts[String(P.case.h)], S = P.front.sweep_days, pc = function (v) { return (100 * v).toFixed(1) + '%'; };
-    return '“A clean sweep at ' + labelOf(P.case.h) + '”: ours scored better than all ' + y.of + ', ' + y.clear + ' of them clearly, in tests that start on Sundays. With a test starting every day, it also beat the ' + S.run +
+    return '“More accurate than 100% of them at ' + labelOf(P.case.h) + '”: ours scored better than all ' + y.of + ', ' + y.clear + ' of them clearly, in tests that start on Sundays. With a test starting every day, it also beat the ' + S.run +
       ' we reran, the closest (' + S.closest.id + ') by ' + pc(S.closest.share) + '; the other ' + S.rest + ' need a new fit for every date.' +
       (S.ahead.length ? ' On some single weekdays, though, ' + and(S.ahead) + (S.ahead.length > 1 ? ' each' : '') + ' scored better, by up to ' + pc(S.ahead_max) + '.' : '');
   }
