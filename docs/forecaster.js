@@ -234,9 +234,8 @@ var BTCF = (function () {
   function dollars(v) { return v === null ? null : Math.floor(Math.pow(10, v) + 0.5); }
 
   /* the trend a method is built on: 'calendar' (core.Data.fit) or 'block' (test_planc_trend variant T2), both fitted on 0..t.
-     trendGap = today's log10 price minus that trend (build_params.py rule 7 stores the tested range of this gap);
-     trendPast = the trend at an earlier index i <= t; trendAhead = the trend s days after t (= C_LINE / B_LINE). */
-  function trendGap(c, kind) { return kind === 'block' ? blockPart(c).e[c.t] : kind === 'calendar' ? c.e[c.t] : null; }
+     trendPast = the trend at an index i <= t (at t, the price's gap to it is the gap build_params.py rule 7 stores); trendAhead = the
+     trend s days after t (= C_LINE / B_LINE). */
   function trendPast(c, kind, i) {
     if (kind === 'block') { var B = blockPart(c); return B.a + B.b * Math.log10(c.D.height[i]); }
     return c.a + c.n * c.D.X[i];
@@ -253,6 +252,6 @@ var BTCF = (function () {
   return { DAY: DAY, parse: parse, iso: iso, gdays: gdays, completeDays: completeDays, withProvisional: withProvisional,
     build: build, dayAt: dayAt, idx: idx, fit: fit, trendAt: trendAt, windowStart: windowStart, epochBounds: epochBounds,
     context: context, point: point, ewmaSigmas: ewmaSigmas, quantiles: quantiles, pool: pool, termScales: termScales, termPool: termPool, forecast: forecast,
-    dollars: dollars, trendGap: trendGap, trendPast: trendPast, trendAhead: trendAhead, y20Slots: y20Slots, POINT_IDS: POINT_IDS, RANGE_IDS: RANGE_IDS, RANGE_POINT: RANGE_POINT, MAX_GAP: MAX_GAP, PER_DAY: PER_DAY };
+    dollars: dollars, trendPast: trendPast, trendAhead: trendAhead, y20Slots: y20Slots, POINT_IDS: POINT_IDS, RANGE_IDS: RANGE_IDS, RANGE_POINT: RANGE_POINT, MAX_GAP: MAX_GAP, PER_DAY: PER_DAY };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = BTCF;
