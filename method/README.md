@@ -150,7 +150,7 @@ test date has 30 earlier finished errors, so coverage cannot be measured yet.
   The closest is DVOL at 1 day, which counts here from 2022 on. Counted from its first value, 2021-03-24, it did clearly better (0.00303 lower, 90% interval 0.000687 to 0.00551,
   299 tests). With a test starting every day since then it did worse (0.00073 higher, 2,096 tests). At 10 years 3 of 17 scored better, on tests that cover less than one
   separate 10-year stretch, too few to decide. "Free public model" means the 56 outside models and indicators; 27 of them are public indicators run through this project's correction
-  rule. "A clean sweep at 1 year": the page's method scored better than all 52, 37 clearly and 15 by a margin too close to call, in tests that start on Sundays.
+  rule. "More accurate than 100% of them at 1 year": the page's method scored better than all 52, 37 clearly and 15 by a margin too close to call, in tests that start on Sundays.
   With a test starting every day it also beat the 33 rerun (`sweep_weekday_check.py`), the closest by 0.3%; the other 19 need a new fit for every date. On some single weekdays AHR999, MACD_12_26_9 and PUELL
   each scored better, by up to 2.9%. "A dedicated model built for that
   horizon": some lengths share a method (RW-TERM at 1 month and 3 months, B-ENS at 6 months and 1 year, B-LINE at 5 and 10 years), and each has its own range, from past
