@@ -2,8 +2,9 @@
 
 *Free Bitcoin tools from George Kao, built on free public data. Each one comes with a prompt your AI can use to rebuild it and check every number.*
 
-**Version 1.6 · Last updated December 23, 2026**
+**Version 1.7 · Last updated December 23, 2026**
 
+<!-- v1.7 (2026-12-23): new picture of the live forecaster (page v3.1), now with a growth range under every length. -->
 <!-- v1.6 (2026-12-23): three more outside models tested (GARCH, time-series momentum, NVT Signal), so the live forecaster's count at 1 year is 52; new sentence on each length's model. -->
 <!-- v1.5 (2026-12-22): the live forecaster's count of other models now holds outside models and indicators only (49 at 1 year), and each length up to 10 years "uses the best model we created for it". -->
 <!-- v1.4 (2026-12-21): the live forecaster now goes to 20 years, was tested against 52 other models and indicators at 1 year, and has a new method at 1 and 3 months (method/UPDATE-2026-12-21.md). -->
@@ -21,7 +22,7 @@ You don't need to install anything, write code, or make a GitHub account. Each g
 
 ## The tools
 
-<a href="https://geokao.github.io/bitcoin/"><img src="images/bitcoin-live-forecaster.png" alt="The live Bitcoin price forecaster set to 1 year: a forecast and its range from today's price, how often that range held in past tests, and how it did against 52 other models and indicators." width="640"></a>
+<a href="https://geokao.github.io/bitcoin/"><img src="images/bitcoin-live-forecaster.png" alt="The live Bitcoin price forecaster set to 1 year: nine lengths of time to pick from, each with its growth range, then the forecast from today's price, its range, and how often that range held in past tests." width="640"></a>
 
 ### [Bitcoin Price Forecaster (live)](https://geokao.github.io/bitcoin/)
 
