@@ -2,8 +2,10 @@
 
 *Free Bitcoin tools from George Kao, built on free public data. Each one comes with a prompt your AI can use to rebuild it and check every number.*
 
-**Version 1.4 · Last updated December 21, 2026**
+**Version 1.6 · Last updated December 23, 2026**
 
+<!-- v1.6 (2026-12-23): three more outside models tested (GARCH, time-series momentum, NVT Signal), so the live forecaster's count at 1 year is 52; new sentence on each length's model. -->
+<!-- v1.5 (2026-12-22): the live forecaster's count of other models now holds outside models and indicators only (49 at 1 year), and each length up to 10 years "uses the best model we created for it". -->
 <!-- v1.4 (2026-12-21): the live forecaster now goes to 20 years, was tested against 52 other models and indicators at 1 year, and has a new method at 1 and 3 months (method/UPDATE-2026-12-21.md). -->
 <!-- v1.3 (2026-12-20): added the live Bitcoin price forecaster page (geokao.github.io/bitcoin) and its code (docs/ and method/). -->
 
@@ -23,7 +25,7 @@ You don't need to install anything, write code, or make a GitHub account. Each g
 
 ### [Bitcoin Price Forecaster (live)](https://geokao.github.io/bitcoin/)
 
-Pick how far ahead you want to look, from 1 day to 20 years, and the page forecasts from bitcoin's current price, right in your browser. The 1-year forecast, backtested, has been more accurate than 52 other bitcoin price models and indicators. Each length up to 10 years runs the method picked for it, and each one beat at least 3 out of every 4 rival models in the tests.
+Pick how far ahead you want to look, from 1 day to 20 years, and the page forecasts from bitcoin's current price, right in your browser. The 1-year forecast, backtested, has been more accurate than 52 other bitcoin price models and indicators. Each length up to 10 years uses a dedicated model built for that horizon — matching or beating every free public model we tested, with a clean sweep at 1 year. The fine print at the bottom of the page says what counts as matching.
 
 Know a free, public model with a better tested record? [Open an Issue](https://github.com/geokao/bitcoin/issues/new) with the model and its test. The [challenge rules](method/CHALLENGE-RULES.md) say what it takes to replace the page's method.
 
