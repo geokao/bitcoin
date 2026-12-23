@@ -25,7 +25,7 @@ You don't need to install anything, write code, or make a GitHub account. Each g
 
 ### [Bitcoin Price Forecaster (live)](https://geokao.github.io/bitcoin/)
 
-Pick how far ahead you want to look, from 1 day to 20 years, and the page forecasts from bitcoin's current price, right in your browser. The 1-year forecast, backtested, has been more accurate than 52 other bitcoin price models and indicators. Each length up to 10 years uses a dedicated model built for that horizon — matching or beating every free public model we tested, with a clean sweep at 1 year. The fine print at the bottom of the page says what counts as matching.
+Pick how far ahead you want to look, from 1 day to 20 years, and the page forecasts from bitcoin's current price, right in your browser. The 1-year forecast, backtested, has been more accurate than 52 other bitcoin price models and indicators. Each length up to 10 years uses a dedicated model built for that horizon — matching or beating every free public model we tested, and more accurate than 100% of them at 1 year. The fine print at the bottom of the page says what counts as matching.
 
 Know a free, public model with a better tested record? [Open an Issue](https://github.com/geokao/bitcoin/issues/new) with the model and its test. The [challenge rules](method/CHALLENGE-RULES.md) say what it takes to replace the page's method.
 
