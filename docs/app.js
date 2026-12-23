@@ -88,7 +88,7 @@
     useNone: function (a, b) { return 'There is no daily price for that date. The price history runs from ' + a + ' to ' + b + '.'; }
   };
   var S = { P: null, rows: null, histSrc: '', histAt: null, histTry: 0, spot: null, spotSrc: '', spotAt: null, tip: null, tipSrc: '',
-    h: 365, calc: null, why: '', lastDay: null, key: '', last: null, cuse: '', own: null, now: false };
+    h: 365, calc: null, why: '', lastDay: null, key: '', last: null, cuse: '', own: null, now: false, dating: false };
   var $ = function (id) { return document.getElementById(id); };
 
   function get(url, type, fresh) {
@@ -223,6 +223,12 @@
     if ((F.RANGE_POINT[m] || m) === 'NAIVE' && f.lo !== null) return [usd(f.lo), usd(f.hi)];
     return [usd(f.point)];
   }
+  /* the dollars behind the small figures under a length button, low end first: the range the card leads with; where it leads with one price,
+     the range on its growth line; the price alone where no range was tested */
+  function lowHigh(h) {
+    var f = ahead(h), v = leads(h);
+    return !v || v.length > 1 || f.lo === null ? v : [Math.pow(10, f.lo), Math.pow(10, f.hi)];
+  }
   function pathFor(c, model, h) {
     var pid = F.RANGE_POINT[model] || model, opt = F.RANGE_POINT[model] ? { pairRule: false } : undefined, out = [], n = h <= 90 ? h : 80, s, prev = 0;
     for (var j = 1; j <= n; j++) {
@@ -238,7 +244,7 @@
     box.textContent = '';
     HZ.filter(function (z) { return show.indexOf(String(z.d)) >= 0; }).forEach(function (z) {
       var b = document.createElement('button'); b.type = 'button'; b.dataset.h = z.d;
-      [['l', z.label], ['g', '\u00a0']].forEach(function (x) { var t = document.createElement('span'); t.className = x[0]; t.textContent = x[1]; b.appendChild(t); });
+      [['l', z.label], ['g', '\u00a0'], ['u', '\u00a0']].forEach(function (x) { var t = document.createElement('span'); t.className = x[0]; t.textContent = x[1]; b.appendChild(t); });
       b.setAttribute('aria-pressed', String(z.d === S.h));
       b.addEventListener('click', function () { S.h = z.d; history.replaceState(null, '', '#' + z.d); safeRender(); });
       box.appendChild(b);
@@ -337,19 +343,18 @@
     return 'Other public models, extended from the ' + fmtDate(F.parse(S.P.data_end)) + ' close to ' + fmtDate(F.parse(Y.date)) + ': ' + gs.join('; ') +
       '. This page’s trend line from the same close: ' + money(Y.ours, 3) + '.';
   }
-  /* the growth figures: beside the card's price and, rounded, under every length. They count from today's price, or from the price and
-     date in the calculator once both are valid (S.own), unless the reader switched back to today's price (S.now, the link on the card).
-     Called by renderCalc, so also on every change there */
+  /* the growth figures: beside the card's price and, rounded and from low to high, under every length (lowHigh). They count from today's price,
+     or from the price and date in the calculator once both are valid (S.own), unless the reader switched back to today's price (S.now, the link
+     on the card). Called by renderCalc, so also on every change there */
   function renderGrowth() {
     var own = S.now ? null : S.own, b = S.calc && (own || calcBase()), L = b && S.last, origin = b && F.dayAt(S.calc.D, S.calc.t), n, unit_ = document.createElement('small');
     var name = own ? 'your average price of ' + paidText(own.v) + ' on ' + fmtDate(own.day) : 'today’s price', days = function (ms) { return Math.round((ms - b.day) / DAY); };
-    var total = '';                     // the longest length whose figure is a total, not a yearly rate
     [].forEach.call($('hz').children, function (x) {
-      var h = +x.dataset.h, v = b && leads(h), k = v && days(origin + h * DAY);
-      x.lastChild.textContent = v ? growth(v, b.v, k, true) + (k >= YEAR ? ' a year' : '') : '\u00a0';
-      if (v && k < YEAR) total = labelOf(h);
+      var h = +x.dataset.h, v = b && lowHigh(h), k = v && days(origin + h * DAY);
+      x.children[1].textContent = v ? growth(v, b.v, k, true) : '\u00a0';
+      x.children[2].textContent = v ? (k >= YEAR ? 'a year' : 'in total') : '\u00a0';
     });
-    show('hzcap', b ? 'Small figures: growth ' + (total ? 'from ' + name + ' (total up to ' + total + ', then per year).' : 'per year from ' + name + ' up to that day.') : '');
+    show('hzcap', b ? 'Small figures: growth from ' + name + ' to the low and high end of each forecast range.' : '');
     show('gv', L ? growth(L.lead, b.v, n = days(L.target)) : ''); $('gl').hidden = !L;
     if (L && n >= YEAR) { unit_.textContent = ' a year'; $('gv').appendChild(unit_); }
     $('growth').textContent = !L ? '' : (n >= YEAR ? 'Yearly growth' : 'Change') + ' from ' + name + (L.lead.length < 2 && L.lo !== null ? ' (' + L.wide + ': ' + growth([L.lo, L.hi], b.v, n) + ')' : '') + '.';
@@ -364,7 +369,7 @@
   function rival(x) { return x.id + ', ' + x.name + (x.own_dates ? ', on its dates from ' + x.start.slice(0, 4) + ' on' : ''); }
   function rivals(lo) { return lo.length < 2 ? lo.map(rival).join('') : lo.slice(0, -1).map(rival).join('; ') + '; and ' + rival(lo[lo.length - 1]); }
   function labelOf(h) { return HZ.filter(function (z) { return String(z.d) === String(h); })[0].label; }
-  /* the three numbers at the top (build_params.py rule 20; the fine print says exactly what each one counts) */
+  /* the three numbers in the box above the past tests (build_params.py rule 20; the fine print says exactly what each one counts) */
   function renderProof() {
     var Q = S.P.front.proof, box = $('proof'); box.textContent = '';
     [[Q.prices, 'daily bitcoin prices since ' + monthYear(Q.from)], [Q.models, 'other models and indicators tested'], [Q.forecasts, 'test forecasts checked against the real price']].forEach(function (x) {
@@ -389,7 +394,7 @@
       var u1 = lab.replace(' ', '-');
       show('casetext', 'Our ' + u1 + ' forecast, backtested, has been more accurate than ' + x1.better + ' other bitcoin price models and indicators we studied. Our ' +
         and(ups.map(function (x) { return x[0].replace(' month', '-month').replace('months', 'month'); })) + ' forecasts are more accurate than ' + ups[0][3] + ' of the models we studied.');
-      // joins the count at the top to the ones in the sentence above
+      // joins the count in the box's first line to the ones in the sentence above
       rich('caselist', [x1.of + ' of the ' + S.P.front.proof.models + ' could be tested at ' + lab + ', and ' + ups[0][2] + ' at ' + and(ups.map(function (x) { return x[0]; })) + '. See ', { a: 'the full list and results', href: Z.results_url }, '.']);
       show('fcase', first + ' ' + second + ' The ' + u1 + ' forecast’s typical miss: ×' + c.this.miss.toFixed(2) + '.');
       rich('flist', [Z.listed + ' models listed: ', { a: 'the full list and results', href: Z.results_url }, ' · ', { a: 'why ' + Z.untestable + ' couldn’t be tested', href: Z.untestable_url }]);
@@ -780,7 +785,7 @@
       ' we reran, the closest (' + S.closest.id + ') by ' + pc(S.closest.share) + '; the other ' + S.rest + ' need a new fit for every date.' +
       (S.ahead.length ? ' On some single weekdays, though, ' + and(S.ahead) + (S.ahead.length > 1 ? ' each' : '') + ' scored better, by up to ' + pc(S.ahead_max) + '.' : '');
   }
-  /* rule 20 of build_params.py: exactly what each of the three numbers at the top counts, and what it leaves out */
+  /* rule 20 of build_params.py: exactly what each of the three numbers above the past tests counts, and what it leaves out */
   function proofNotes(P) {
     var Q = P.front.proof, n = function (v) { return v.toLocaleString('en-US'); }, id = function (x) { return x.replace(/_/g, '-'); }, by = [];
     var LO = Q.left_out, own = Object.keys(LO.method);
@@ -888,8 +893,13 @@
   }
   function renderCalc() { S.own = null; calcText(); renderGrowth(); }
   function calcText() {
-    var ps = $('cprice').value, ds = $('cdate').value, msg = S.cuse, paid = parsePrice(ps), base = null, start = null;
-    $('cdate').max = utcToday(); $('cclear').hidden = !ps && !ds;
+    var box = $('cdate'), inside = S.dating || document.activeElement === box, today = utcToday(), ps = $('cprice').value, ds = box.value, msg = S.cuse, paid = parsePrice(ps), base = null, start = null;
+    /* Chrome redraws a date box whenever its max is written, even with the same day, and a half-typed year is lost (typing 10, 11, 2025 used to
+       fail). So max is written only when the UTC day has changed, and never while the reader is in the box (S.dating, because for the instant
+       Chrome hops from the month to the day, or to the year, no element has the focus) */
+    if (!inside && box.max !== today) box.max = today;
+    $('cclear').hidden = !ps && !ds;
+    if (inside && ds.charAt(0) === '0') ds = '';      // the year is being typed (after "20" the box holds the year 20): no date yet, and nothing to say about it
     if (!msg && !ps.trim() && !ds) { show('cmsg', ''); $('cout').hidden = true; return; }
     if (!msg) {
       if (!ps.trim()) msg = MSG.price;
@@ -929,7 +939,10 @@
     renderCalc();
   }
   function setupCalc() {
-    ['cprice', 'cdate'].forEach(function (id) { $(id).addEventListener('input', function () { S.cuse = ''; S.now = false; if (dropOldSpot()) safeRender(); else renderCalc(); }); });
+    [['cprice', 'input'], ['cdate', 'input'], ['cdate', 'change']].forEach(function (x) { $(x[0]).addEventListener(x[1], function () { S.cuse = ''; S.now = false; if (dropOldSpot()) safeRender(); else renderCalc(); }); });
+    $('cdate').addEventListener('focus', function () { S.dating = true; });
+    // the box was left, perhaps with the year unfinished: the message under it then says what is needed. A moment later, so the message can't push "Clear them" away mid-click
+    $('cdate').addEventListener('blur', function () { S.dating = false; setTimeout(renderCalc, 250); });
     $('cuse').addEventListener('click', usePrice);
     $('cclear').addEventListener('click', clearCalc);
     $('gbtn').addEventListener('click', function () {      // on the card: switch between the two starting prices, or go to the calculator's first empty box

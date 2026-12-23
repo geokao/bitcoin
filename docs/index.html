@@ -16,11 +16,12 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 32px}
 @media(min-width:700px){.wrap{padding:28px 28px 40px}}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 6px}
-.by{font-size:13px;color:var(--mute);margin:0}
+.by{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;color:var(--mute);margin:0}
+.ver{white-space:nowrap;font-variant-numeric:tabular-nums}
 .theme{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
 .theme button{font:inherit;font-size:13px;padding:3px 10px;border:0;background:transparent;color:var(--mute);cursor:pointer}
 .theme button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
-.case{margin:14px 0 0;max-width:78ch;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px}
+.case{margin:26px 0 0;max-width:78ch;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px}
 .case p{margin:0}
 .case p+p{margin-top:6px}
 .case .sm{font-size:13px;color:var(--mute)}
@@ -42,11 +43,12 @@ h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;letter-spacing:-.02em;margin
 .pick .hzcap{font-size:14px;color:var(--mute);margin:8px 0 0;text-wrap:balance}
 .pick .hzcap+.sub{margin-top:2px}
 .hz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-@media(min-width:760px){.hz{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(min-width:1020px){.hz{grid-template-columns:repeat(9,minmax(0,1fr))}}
 .hz button{font:inherit;font-size:15px;line-height:1.3;padding:7px 4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .hz span{display:block}
 .hz .g{font-size:13px;font-weight:500;min-height:1.3em;color:var(--grow);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.hz button[aria-pressed=true] .g{color:inherit}
+.hz .u{font-size:12px;font-weight:400;min-height:1.3em;color:var(--mute)}
+.hz button[aria-pressed=true] .g,.hz button[aria-pressed=true] .u{color:inherit}
 .hz button:hover{border-color:var(--mute)}
 .hz button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
 .main{display:grid;gap:18px 28px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
@@ -132,6 +134,7 @@ tr.me td{font-weight:600}
 footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 footer p{margin:6px 0;max-width:80ch}
 @media(max-width:599px){.live{margin-top:14px}.pick,.main{margin-top:14px}.hz button{padding:5px 4px}}
+@media(max-width:389px),(min-width:1020px) and (max-width:1139px){.hz button{padding-left:2px;padding-right:2px}.hz .g{font-size:12px}}
 .err{color:var(--ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:10px 12px;margin-top:16px}
 [hidden]{display:none!important}
 </style>
@@ -140,18 +143,11 @@ footer p{margin:6px 0;max-width:80ch}
 <div class="wrap">
   <header>
     <div class="top">
-      <p class="by"><a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a></p>
+      <p class="by"><a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a> <span class="ver" id="ver">v3.1 · Updated <time datetime="2026-12-23">Dec 23, 2026</time></span></p>
       <div class="theme" id="theme" role="group" aria-label="Colors"><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="true">Dark</button></div>
     </div>
     <h1>Bitcoin price forecaster</h1>
     <p class="lede">Pick how far ahead you want to look. Each length up to 10 years uses a dedicated model built for that horizon — matching or beating every free public model we tested, and more accurate than 100% of them at 1 year.</p>
-    <div class="case" id="case">
-      <ul class="proof" id="proof" hidden></ul>
-      <p id="casetext" hidden></p>
-      <p class="sm" id="caselist" hidden></p>
-      <p class="ask">Know a free, public model with a better tested record? Show it: open an issue on <a id="caselink" href="https://github.com/geokao/bitcoin/issues/new?title=Challenge%3A%20" target="_blank" rel="noopener">this GitHub page</a> with the model and its test.</p>
-      <p class="sm" id="casecount" hidden></p>
-    </div>
   </header>
 
   <section class="live" aria-live="polite">
@@ -203,6 +199,14 @@ footer p{margin:6px 0;max-width:80ch}
     </section>
   </section>
 
+  <div class="case" id="case">
+    <ul class="proof" id="proof" hidden></ul>
+    <p id="casetext" hidden></p>
+    <p class="sm" id="caselist" hidden></p>
+    <p class="ask">Know a free, public model with a better tested record? Show it: open an issue on <a id="caselink" href="https://github.com/geokao/bitcoin/issues/new?title=Challenge%3A%20" target="_blank" rel="noopener">this GitHub page</a> with the model and its test.</p>
+    <p class="sm" id="casecount" hidden></p>
+  </div>
+
   <section class="score" id="tests">
     <h2>How it did in past tests</h2>
     <p class="cap" id="sline" hidden></p>
@@ -250,10 +254,10 @@ footer p{margin:6px 0;max-width:80ch}
     <p id="fcase" hidden></p>
     <p id="flist" hidden></p>
     <p id="flabels">A range labelled “80% range” held in 75% to 85% of its past tests; a range that held less or more often is labelled “likely range”. At 5, 10 and 20 years no share could be measured, so the page says “Range”: at 5 and 10 years it comes from the misses in past tests, and at 20 years from the same growth curve’s misses on forecasts of 2 to 10 years made on past dates (see “20 years” below). A “50% range” spans the middle half of the past errors; the page shows one where it held in 45% to 55% of past tests. The page checks the live price every minute, reloads the daily price history every hour, and updates the forecast. All dates are UTC.</p>
-    <h3>The three numbers at the top</h3>
+    <h3>The three numbers above “How it did in past tests”</h3>
     <ul id="rbtop"></ul>
     <h3>Growth figures</h3>
-    <p id="fgrow">From 1 year on: yearly growth (CAGR, the compound annual growth rate) = (forecast price ÷ starting price)^(365.25 ÷ days) − 1, with the days counted from the starting date to the target date. Under a year: the plain change, forecast price ÷ starting price − 1, because a yearly rate worked out from a day or a month turns a small move into a huge figure. The starting price is today’s price, the one the forecast starts from. Once the calculator holds a valid price and date, the figures on the card and under the length buttons start from those instead, and are yearly when that date is at least 365 days before the target date. The figures under the buttons are rounded to a whole percent; up to 3 months they are the two ends of the range the card leads with.</p>
+    <p id="fgrow">From 1 year on: yearly growth (CAGR, the compound annual growth rate) = (forecast price ÷ starting price)^(365.25 ÷ days) − 1, with the days counted from the starting date to the target date. Under a year: the plain change, forecast price ÷ starting price − 1, because a yearly rate worked out from a day or a month turns a small move into a huge figure. The starting price is today’s price, the one the forecast starts from. Once the calculator holds a valid price and date, the figures on the card and under the length buttons start from those instead, and are yearly when that date is at least 365 days before the target date. The figures under the buttons run from the low end to the high end of a range, rounded to a whole percent: up to 3 months the range the card leads with, and from 6 months on the range in brackets on the card’s growth line.</p>
     <h3>The chart</h3>
     <p id="fchart">Equal steps up the chart are equal percentage moves. At the target date, the shaded range is the tested one. Between today and that date it follows the forecast line, at a distance that grows with the square root of time; that shape is for the drawing and was not tested. At 5, 10 and 20 years the chart shows the range at the target date and nothing in between.</p>
     <h3>The realized price, in full</h3>
