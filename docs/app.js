@@ -44,7 +44,7 @@
     // gap_left (build_params.py rule 19): below zero, past gaps have on average ended on the other side of the curve after this long
     B_ENS: function (z) {
       var past = S.P.front.replay[String(z.d)].gap_left < 0;
-      return 'the average of two forecasts. One ' + (past ? 'expects today’s gap from bitcoin’s long-run growth curve to close within ' + (z.d === 365 ? 'a year' : z.label) + ', as past gaps have on average.'
+      return (z.d === 365 ? 'a blend of two top signals that beat all 52 public models we tested. One ' : 'a blend of two top signals from our public-model tests. One ') + (past ? 'expects today’s gap from bitcoin’s long-run growth curve to close within ' + (z.d === 365 ? 'a year' : z.label) + ', as past gaps have on average.'
         : 'moves today’s price back toward bitcoin’s long-run growth curve, at the pace it has moved back before.') + ' The other replays the last four years, with milder swings.' + BLOCKS;
     },
     B_LINE: function () { return CURVE; }
