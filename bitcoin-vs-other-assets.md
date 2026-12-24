@@ -2,7 +2,8 @@
 
 ## Stocks, gold, real estate, bonds and cash over 1 to 20 years, with Bitcoin beside them
 
-**Version 1.3 · Last updated December 24, 2026**
+**Version 2.0 · Last updated December 24, 2026**
+<!-- v2.0 (2026-12-24): the calculator moved from the claude.ai artifact to GitHub Pages at https://geokao.github.io/bitcoin/calc/. Calculator v2.0 takes Bitcoin's row from the live Bitcoin Price Forecaster for every holding time from 1 to 20 years; the other 7 assets keep their historical returns. The prompt below rebuilds the earlier (v1) calculator and its 41 reference values. -->
 <!-- v1.3 (2026-12-24): the AI footer now points to FOR-AI-READERS.md and asks for approval first. No change to the calculator, the prompt or the numbers. -->
 <!-- v1.2 (2026-12-20): plain wording in place of the names of AI models, their maker and its products (a changelog note). -->
 <!-- v1.1 (2026-12-20): wording only, "AI" instead of one product's name, because I've always used multiple LLMs to create these resources; no change to the calculator, the prompt or the numbers. Until December 2026 the majority of the work was done by Claude, but that is now changing. -->
@@ -17,17 +18,19 @@
 
 **This is a learning tool, not investment advice.** Past results don't promise future ones.
 
-**Try it free: [georgekao.com/btc](https://georgekao.com/btc).** No sign-up, and it works on a phone.
+**Use it free: [geokao.github.io/bitcoin/calc](https://geokao.github.io/bitcoin/calc/).** No sign-up, and it works on a phone.
 
-Type an amount and pick how many years you'd keep it invested. Each of eight assets shows a low, middle and high result, taken from what happened over past stretches of that length. Bitcoin's history since 2018 covers holds of 1 to 4 years. For 5 years or more, its row comes from a model of its price trend.
+**What changed in v2.0 (December 24, 2026):** the calculator now lives on GitHub Pages, and Bitcoin's row, in the calculator and in the four charts below it, comes from the live [Bitcoin Price Forecaster](https://geokao.github.io/bitcoin/). At 1 year, that forecast was more accurate than 100% of the 52 public models tested, and it updates from today's price every minute. The other 7 assets still show what happened over past stretches of that length, from 1972 to 2025. The sections below, including the prompt and its 41 reference values, describe the earlier version (v1), whose Bitcoin row used Bitcoin's own history since 2018 for holds of 1 to 4 years and a model of its price trend for 5 years or more.
+
+Type an amount and pick how many years you'd keep it invested. Each of eight assets shows a low, middle and high result. Bitcoin's comes from the live Bitcoin Price Forecaster. The other seven show what happened over past stretches of that length.
 
 Corrections and suggestions are welcome, from you or your AI. [Open an issue](https://github.com/geokao/bitcoin/issues/new?title=Bitcoin%20vs%20other%20assets%3A%20) and I'll read every one.
 
 ## How to use the calculator
 
-1. Open [georgekao.com/btc](https://georgekao.com/btc).
+1. Open [geokao.github.io/bitcoin/calc](https://geokao.github.io/bitcoin/calc/).
 2. Type an amount, then drag the slider to anywhere from 1 to 20 years.
-3. Read each row as low · middle · high. In 8 of 10 past stretches, the result ended between low and high. Middle is the typical one.
+3. Read each row as low · middle · high. For the other assets, the result ended between low and high in 8 of 10 past stretches. For Bitcoin, low to high is the forecaster's 80% range. Middle is the typical result or the middle forecast.
 
 The calculator runs in your own browser. The amount you type never leaves your device.
 

@@ -2,7 +2,8 @@
 
 *Free Bitcoin tools from George Kao, built on free public data. Each one comes with a prompt your AI can use to rebuild it and check every number.*
 
-**Version 1.8 · Last updated December 24, 2026**
+**Version 1.9 · Last updated December 24, 2026**
+<!-- v1.9 (2026-12-24): the Bitcoin vs other assets calculator moved to GitHub Pages at geokao.github.io/bitcoin/calc/ as calculator v2.0; its Bitcoin row now uses the live Bitcoin Price Forecaster. -->
 
 <!-- v1.8 (2026-12-24): says which tool to use for today's 1-year number; softens the 1-year "100%" line so it matches the fine print (the page's methods were picked after the tests); AI footer now points to FOR-AI-READERS.md and asks for approval first. -->
 <!-- v1.7 (2026-12-23): new picture of the live forecaster (page v3.1), now with a growth range under every length. -->
@@ -51,7 +52,7 @@ This is the guide to rebuild and check the cycle method, the cycle-position read
 
 ### [Bitcoin vs Other Assets: A Free Calculator Your AI Can Rebuild](bitcoin-vs-other-assets.md)
 
-Type an amount and pick how many years you'd keep it invested. The calculator shows a low, middle and high result for Bitcoin beside all US stocks, tech stocks, international stocks, gold, US real estate, bonds and cash, each taken from what happened over past stretches of that length, as far back as 1972. Bitcoin's own history covers holds of 1 to 4 years; for 5 years or more, its row comes from a model of its price trend. The calculator is free at [georgekao.com/btc](https://georgekao.com/btc) and runs in your own browser. The prompt has your AI rebuild every number from free public data and check its results against 41 reference values, and an AI given only the prompt matched all 41 on its first try. A learning tool, not investment advice. About 9 minutes to read (the prompt for your AI is about half of that), or one minute to hand over.
+Type an amount and pick how many years you'd keep it invested. The calculator shows a low, middle and high result for Bitcoin beside all US stocks, tech stocks, international stocks, gold, US real estate, bonds and cash. Since calculator v2.0 (December 24, 2026), Bitcoin's row comes from the live Bitcoin Price Forecaster above and updates from today's price every minute; the other assets keep what happened over past stretches of that length, as far back as 1972. The calculator is free at [geokao.github.io/bitcoin/calc](https://geokao.github.io/bitcoin/calc/) and runs in your own browser. The guide's prompt rebuilds the earlier version of the calculator, whose Bitcoin row used Bitcoin's own history since 2018 for 1 to 4 years and a price-trend model for 5 years or more, and checks it against 41 reference values. A learning tool, not investment advice.
 
 🔗 Link to this guide: https://github.com/geokao/bitcoin/blob/main/bitcoin-vs-other-assets.md
 
