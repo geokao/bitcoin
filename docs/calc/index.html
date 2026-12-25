@@ -178,6 +178,7 @@ i.tickm{display:inline-block;flex:none;width:3px;height:17px;border-radius:2px;b
     <div class="ctop"><p class="ctitle" id="calc-ttl" role="status"></p><p class="cue"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9.2v5M10 5.9v.1"/></svg><span class="hv">Hover over or tap any row for details</span><span class="tp">Tap a row for details</span></p></div>
     <div class="key" id="key"></div>
     <div class="cwrap" id="cwrap"><div class="crows" id="crows"></div></div>
+    <p class="cap" id="typ-note">The typical outcome is the median (for Bitcoin's live range, the forecast itself), so it can sit off-center inside a bar when the upside and the downside aren't the same size.</p>
     <p class="cap" id="calc-note"></p>
   </section>
 
@@ -452,14 +453,14 @@ function drawCmp() {
 function btcInfo(r, N, amt) {
   const h = r.hist, a = r.a, tn = t => '<div class="tn in">' + t + '</div>';
   const line = (c, name, val) => '<div class="tr"><i class="sw ' + c + '"></i><span>' + name + '</span><b>' + val + '</b></div>';
-  const out = v => usd(v[0]) + ' to ' + usd(v[2]) + ', middle ' + usd(v[1]);
+  const out = v => usd(v[0]) + ' to ' + usd(v[2]) + ', typical ' + usd(v[1]);
   let s = '<div class="td">' + (amt ? amtTxt(amt) + ' in Bitcoin' : 'Bitcoin') + ', held ' + yrTxt(N) + '</div>';
   if (r.missing) s += line('fc', 'Live 80% range', waiting() ? 'loading…' : 'unavailable');
-  else s += line('fc', 'Live 80% range', rng(r) + '/yr') + tn('Middle ' + pc(r.mid) + '/yr, from today\'s ' + money(a.p0)) +
-    tn(amt ? out(r.v) : 'Bitcoin at ' + money(a.lo) + ' to ' + money(a.hi) + ', middle ' + money(a.mid));
-  s += line('hs', 'Historical range', rng(h) + '/yr') + tn('Middle ' + pc(h.mid) + '/yr, ' + (h.past ? '8 of 10 past holds since ' + BH.from.slice(0, 4) : 'long-run trend and usual swings'));
+  else s += line('fc', 'Live 80% range', rng(r) + '/yr') + tn('Typical ' + pc(r.mid) + '/yr, from today\'s ' + money(a.p0)) +
+    tn(amt ? out(r.v) : 'Bitcoin at ' + money(a.lo) + ' to ' + money(a.hi) + ', typical ' + money(a.mid));
+  s += line('hs', 'Historical range', rng(h) + '/yr') + tn('Typical ' + pc(h.mid) + '/yr, ' + (h.past ? '8 of 10 past holds since ' + BH.from.slice(0, 4) : 'long-run trend and usual swings'));
   if (amt) s += tn(out(h.v));
-  else s += tn(h.past ? h.n.toLocaleString('en-US') + ' overlapping ' + N + '-year holds' : 'Bitcoin at ' + money(h.p[0]) + ' to ' + money(h.p[2]) + ', middle ' + money(h.p[1]));
+  else s += tn(h.past ? h.n.toLocaleString('en-US') + ' overlapping ' + N + '-year holds' : 'Bitcoin at ' + money(h.p[0]) + ' to ' + money(h.p[2]) + ', typical ' + money(h.p[1]));
   return s;
 }
 function cmpInfo(r, y, amt) {
@@ -468,7 +469,7 @@ function cmpInfo(r, y, amt) {
     intl: 'emerging markets such as China and India are not included. Its free records start in 1991, so its longer bars rest on few, mostly overlapping stretches and look narrower than its real risk', cash: '3-month US Treasury bills, close to what a money-market fund pays' }[r.key];
   const like = r.a.like && r.key !== 'tech' ? r.a.like : '', lab = r.a.label;
   const ttl = like ? (lab.endsWith(')') ? lab.slice(0, -1) + ', like ' + like + ')' : lab + ' (like ' + like + ')') : lab;
-  return '<div class="td">' + esc(ttl) + ', held ' + y + ' yr</div><div class="tn">Middle 80% of past ' + y + '-year stretches: ' + pc(r.lo) + ' to ' + pc(r.hi) + '/yr</div><div class="tn">Middle value ' + pc(r.mid) + '/yr · worst ' + pc(r.r.min) + ' · best ' + pc(r.r.max) + '</div><div class="tn">' + r.r.n + ' overlapping stretches, ' + aPer(r.a).replace('-', '–') + '</div>' + (nt ? '<div class="tn">Note: ' + nt + '</div>' : '');
+  return '<div class="td">' + esc(ttl) + ', held ' + y + ' yr</div><div class="tn">Middle 80% of past ' + y + '-year stretches: ' + pc(r.lo) + ' to ' + pc(r.hi) + '/yr</div><div class="tn">Typical value ' + pc(r.mid) + '/yr · worst ' + pc(r.r.min) + ' · best ' + pc(r.r.max) + '</div><div class="tn">' + r.r.n + ' overlapping stretches, ' + aPer(r.a).replace('-', '–') + '</div>' + (nt ? '<div class="tn">Note: ' + nt + '</div>' : '');
 }
 /* details for a row, in the charts and in the calculator: hover with a mouse, tap on a touch screen (tap again, tap elsewhere or press Escape to close), or reach
    a calculator row with the Tab key. A tap is a real tap: scrolling past a row opens nothing. After a redraw the open box shows the new numbers.
@@ -535,7 +536,7 @@ function drawCalc() {
   const grid = ticks.map(j => '<i class="g' + (j === 0 ? ' z' : '') + '" style="left:' + P(j * step) + '"></i>').join('');
   const W3 = v => v.map((x, i) => (i === 1 ? '<b>' : '<span>') + (none ? '–' : usd(x)) + (i === 1 ? '</b>' : '</span>')).join('');
   const wide = r => 'left:' + P(r.lo) + ';width:max(3px,' + (X(r.hi) - X(r.lo)).toFixed(3) + '%)';
-  const say = v => none ? '' : ', low ' + usd(v[0]) + ', middle ' + usd(v[1]) + ', high ' + usd(v[2]);
+  const say = v => none ? '' : ', low ' + usd(v[0]) + ', typical ' + usd(v[1]) + ', high ' + usd(v[2]);
   const cells = rows.map((r, i) => {
     const open = say_ => '<div class="row' + (r.key === 'btc' ? ' rb' : '') + '" data-row="' + i + '" tabindex="0" role="group" aria-label="' + esc(say_) + '">';
     const nums = ' data-key="' + r.key + '" data-lo="' + r.lo + '" data-mid="' + r.mid + '" data-hi="' + r.hi + '" data-v="' + (none ? '' : r.v.join(' ')) + '"';
@@ -553,13 +554,13 @@ function drawCalc() {
       '<div class="vals"><div class="vr"><em></em>' + W3(r.v) + '</div></div></div>';
   }).join('');
   const b = rows[0], h = b.hist, page = { 1: 365, 5: 1826, 10: 3652, 20: 7305 }[N];
-  const others = '<span class="kg"><span class="ki"><i class="many"></i><span>Other assets: middle 80% of past results</span></span><span class="kg"><span class="ki"><i class="dot"></i>Middle</span><span class="ki"><i class="tickm"></i>Bitcoin\'s historical middle</span></span></span>';
+  const others = '<span class="kg"><span class="ki"><i class="many"></i><span>Other assets: middle 80% of past results</span></span><span class="kg"><span class="ki"><i class="dot"></i>Typical</span><span class="ki"><i class="tickm"></i>Bitcoin\'s historical typical</span></span></span>';
   $('key').innerHTML = '<span class="kg"><span class="ki"><i class="sw fc"></i><span><a href="../' + (page ? '#' + page : '') + '"><b>Live Forecaster 80% range</b></a> <span class="kv">' + (b.missing ? (waiting() ? 'loading…' : 'unavailable') : rng(b)) + '</span> a year</span></span>' +
     '<span class="ki"><i class="sw hs"></i><span><b>Historical range</b> (' + (h.past ? 'past holds' : 'price trend') + ') <span class="kv">' + rng(h) + '</span> a year</span></span></span>' + others;
   if (!$('key2').children.length) $('key2').innerHTML = '<span class="kg"><span class="ki"><i class="sw fc"></i>Live Forecaster 80% range</span><span class="ki"><i class="sw hs"></i>Historical range</span></span>' + others;
   const was = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.row : undefined;
   redrawing = true;
-  $('crows').innerHTML = '<div class="rh"><div class="cl"></div><div class="gpy">Growth per year</div><div class="vals"><div class="vr"><em></em><span>Low</span><b>Middle</b><span>High</span></div></div></div>' + cells +
+  $('crows').innerHTML = '<div class="rh"><div class="cl"></div><div class="gpy">Growth per year</div><div class="vals"><div class="vr"><em></em><span>Low</span><b>Typical</b><span>High</span></div></div></div>' + cells +
     '<div class="rh rax"><div class="gpy">Growth a year</div><div class="ct cax" id="cax"></div><div class="vals"><div class="vr"></div></div></div>';
   if (was !== undefined && !$('crows').contains(document.activeElement)) { const e = document.querySelector('#crows [data-row="' + was + '"]'); if (e) e.focus({ preventScroll: true }); }
   redrawing = false;

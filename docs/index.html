@@ -131,6 +131,9 @@ th{font-weight:600;font-size:14px;color:var(--mute)}
 td.n,th.n{text-align:right;padding-right:0;padding-left:10px;white-space:nowrap}
 th.n{white-space:normal}#stbl th.n{white-space:nowrap}
 tr.me td{font-weight:600}
+/* the negative margin lets the badge reach into the empty side of the number column on a phone, so it stays on one line and the columns keep their widths */
+.best{display:inline-block;margin:0 -100px 0 4px;padding:2px 9px;border:1px solid var(--band-edge);border-radius:20px;background:var(--orange-soft);color:var(--hist-mid);font-size:12px;font-weight:600;line-height:1.35;white-space:nowrap;vertical-align:1px}
+@media(max-width:374px){.best{margin-left:1px;padding:2px 6px;font-size:11px}}
 .rp{margin-top:26px}
 .rp>summary{min-height:60px}
 .rp .cap:first-of-type{color:var(--ink);font-size:15px;margin-top:2px}

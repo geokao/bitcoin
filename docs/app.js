@@ -1088,7 +1088,12 @@
       var off = function (m) { return Math.round(100 * (m - 1)).toLocaleString('en-US') + '%'; };
       grid('stbl', ['Model', 'Typically off by'], [['This page’s forecast', off(K.ours)]].concat(K.rows.map(function (r) { return [KNOWN[r.id], off(r.miss)]; })));
       show('snote', 'Smaller is better. “Off by ' + off(K.ours) + '” means that in half of the tests, the forecast and the real price were ' + off(K.ours) + ' apart or less.');
-      tb.tBodies[0].rows[0].className = 'me';
+      var me1 = tb.tBodies[0].rows[0]; me1.className = 'me';
+      // the badge needs both: no tested model had a lower error (front.counts covers all of them, not only the rows shown), and no row shown beats ours
+      if (c.lower.length === 0 && c.better === c.of && K.rows.every(function (r) { return K.ours <= r.miss; })) {
+        var best = document.createElement('span'); best.className = 'best'; best.textContent = 'Most accurate';
+        me1.cells[0].append(' ', best);
+      }
     }
     [].forEach.call(tb.rows, function (r) { [].forEach.call(r.cells, function (x, j) { if (j) x.className = 'n'; }); });
   }
