@@ -1,8 +1,8 @@
 /* app.js — fetching, picker, card, scorecard and chart for the live bitcoin forecaster. All model maths is in forecaster.js.
    Sources: Coin Metrics community API (daily price + block count), Coinbase spot (backup: Kraken), mempool.space tip height
    (backup: last height + 144 per day). If the price history does not load, or ends more than 3 days ago, no forecast is shown.
-   No keys, no cookies, no analytics, no storage: the growth calculator's inputs stay in the page. All dates are UTC.
-   Dark colors on load whatever the system setting; the Light/Dark buttons switch for this visit only (not saved). */
+   No keys, no cookies, no analytics: the growth calculator's inputs stay in the page and are never stored. All dates are UTC.
+   The Light/Dark buttons, shared with the other page and remembered in this browser, are in suite.js. */
 (function () {
   'use strict';
   var F = window.BTCF, DAY = F.DAY, HOUR = 3600000;
@@ -50,6 +50,8 @@
     B_LINE: function () { return CURVE; }
   };
   function moves(z) { return (z.d === 1 ? 'one-day' : unit(z)) + ' moves'; }
+  /* [the card's method line, the rest of it (folded away under “How this forecast works”)] */
+  function methodParts(m, z) { var t = methodText(m, z), i = t.indexOf('. '); return i < 0 ? [t, ''] : [t.slice(0, i + 1), t.slice(i + 2)]; }
   function methodText(m, z) { return METHOD[m] ? METHOD[m](z) : NAMES[m].charAt(0).toLowerCase() + NAMES[m].slice(1); }
   var NAMES = {
     NAIVE: 'Price stays put: today’s price is the forecast.',
@@ -134,10 +136,10 @@
   function pc0(v, plus) { var x = Math.round(v * 100); return (x < 0 ? '−' : plus && x > 0 ? '+' : '') + Math.abs(x).toLocaleString('en-US') + '%'; }      // 12%, −4%, +5%
   function yearly(end, start, days) { return Math.pow(end / start, 365.25 / days) - 1; }   // compound growth per year
   /* growth from a starting price, for one forecast or the two ends of a range: yearly growth over YEAR days or more; over fewer the
-     plain change, with its sign (a yearly rate from a day or a month would mislead). whole: rounded to a whole percent */
+     plain change (a yearly rate from a day or a month would mislead). Always with its sign. whole: rounded to a whole percent */
   function growth(list, start, days, whole) {
     var y = days >= YEAR;
-    return list.map(function (v) { var g = y ? yearly(v, start, days) : v / start - 1; return whole ? pc0(g, !y) : y ? pc1(g) : pcs(g); }).join(' to ');
+    return list.map(function (v) { var g = y ? yearly(v, start, days) : v / start - 1; return whole ? pc0(g, true) : pcs(g); }).join(' to ');
   }
   function unit(z) { return z.label.replace(/s$/, '').replace(' ', '-'); }
   /* fewest decimals (lo..hi) at which values that differ never print the same */
@@ -253,7 +255,7 @@
   function renderSpot() {
     if (S.spot) {
       $('spot').textContent = whole(S.spot);
-      $('spotmeta').textContent = 'live from ' + S.spotSrc + ' · updated ' + S.spotAt.toISOString().slice(11, 16) + ' UTC';
+      $('spotmeta').textContent = 'live from ' + S.spotSrc + ', ' + S.spotAt.toISOString().slice(11, 16) + ' UTC';
     } else if (S.calc) {
       var D = S.calc.D; $('spot').textContent = whole(D.P[S.calc.tc]);
       $('spotmeta').textContent = 'last daily close (' + fmtDate(F.dayAt(D, S.calc.tc)) + ', UTC); the live price did not load';
@@ -271,52 +273,63 @@
     else { item('f', stays ? 'Today’s price' : 'Forecast'); if (half) item('h', '50% range', 'lgh'); item('r', lab, 'lgr'); }
   }
   /* the wide range's name inside a sentence: named where the card shows two ranges, plain “range” where it shows one */
+  /* the card's range: its name, its dollars, and its growth (filled in by renderGrowth, which knows the starting price) */
+  function rangeBlock(lab, usd) { $('rg').hidden = !usd; $('rglab').textContent = usd ? lab : ''; $('rgusd').textContent = usd || ''; $('rgpct').textContent = ''; }
   function wide(e) { var lab = e.range_label || 'Likely range'; return !e.half ? 'range' : lab === '80% range' ? lab : lab.toLowerCase(); }
   function render() {
     [].forEach.call($('hz').children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.h === S.h)); });
-    recompute(); renderSpot(); $('err').hidden = true; S.last = null; ['range2', 'mid'].forEach(function (id) { show(id, ''); });
+    recompute(); renderSpot(); $('err').hidden = true; S.last = null; ['range', 'range2', 'held', 'mid', 'limit', 'why', 'echo'].forEach(function (id) { show(id, ''); }); rangeBlock();
     var z = HZ.filter(function (q) { return q.d === S.h; })[0], sp = specFor(S.h), C = S.calc;
     if (!sp) { $('fc').textContent = '—'; return; }
     if (!NAMES[sp.spec.model]) { showErr('Unknown method in the page settings: ' + sp.spec.model); return; }
     var e = sp.entry, pid = F.RANGE_POINT[sp.spec.model] || sp.spec.model, lead = S.h >= LEAD, lab = e.range_label || 'Likely range';
     renderTests(sp, z); renderTable(sp, z, pid); renderFull(e, z, pid, null);
-    $('method').textContent = 'Method: ' + methodText(sp.spec.model, z);
+    var how = methodParts(sp.spec.model, z);
+    $('method').textContent = 'Method: ' + how[0]; show('methodmore', how[1]); crossLink(z);
     legend(lead, e.trend, lab, e.half, pid === 'NAIVE');
     if (!C) { noForecast(); return; }
     var D = C.D, origin = F.dayAt(D, C.t), target = origin + S.h * DAY, f = ahead(S.h), top = leads(S.h), sig = S.h <= 90 ? 4 : 3;
     var led = !top || top.length < 2 ? '' : f.lo50 === null ? lab.toLowerCase() : '50% range';      // the range the card leads with, if it leads with one
-    $('when').textContent = 'In ' + z.label + ': ' + fmtDate(target) + ' (UTC)' + (led ? ' · ' + led : '');
+    $('when').textContent = 'In ' + z.label + ' · ' + fmtDate(target) + ' (UTC)' + (led ? ' · ' + led : '');
     $('fc').className = top && top.length > 1 ? 'price rng' : 'price';
     if (f.point === null) {
-      $('fc').textContent = '—'; $('range').textContent = 'This method cannot reach that far from today.'; show('held', '');
+      $('fc').textContent = '—'; show('range', 'This method cannot reach that far from today.');
     } else {
       var p = Math.pow(10, f.point), rng = f.lo === null ? '' : money(Math.pow(10, f.lo), sig) + ' to ' + money(Math.pow(10, f.hi), sig);
       var r50 = f.lo50 === null ? '' : money(Math.pow(10, f.lo50), sig) + ' to ' + money(Math.pow(10, f.hi50), sig);
-      var held80 = lab + ': ' + rng + '. It held in ' + pct(e.coverage) + ' of those tests.';
       var base = Math.pow(10, D.y[C.t]), lo = f.lo === null ? null : Math.pow(10, f.lo), hi = f.hi === null ? null : Math.pow(10, f.hi);
       $('fc').textContent = top.map(function (v) { return money(v, sig); }).join(' to ');
-      if (led) {                                    // the card leads with a range: its record here, its growth beside it (renderGrowth)
-        $('range').textContent = 'This ' + led + ' held in ' + pct(r50 ? e.half.held : e.coverage) + ' of past ' + unit(z) + ' tests.';
-        if (r50) show('range2', held80);
-      }
-      else if (lead) $('range').textContent = lab + ': ' + rng + (e.text ? '.' : ', based on how far off our test forecasts were.' + leanText(e, z));
-      else if (r50) { $('range').textContent = '50% range: ' + r50 + '. It held in ' + pct(e.half.held) + ' of past ' + unit(z) + ' tests.'; show('range2', held80); }
-      else $('range').textContent = rng ? lab + ': ' + rng : 'No tested range for this length of time.';
-      show('held', top.length < 2 && !r50 && e.coverage_kind === 'measured' && rng ? 'This range held in ' + pct(e.coverage) + ' of past ' + unit(z) + ' tests.' : '');
-      show('mid', S.h > 90 ? '' : pid === 'NAIVE' ? whyText(S.h) : 'Middle forecast: ' + money(p, sig) + ', ' + (vs(p / base - 1) === '0%' ? 'level with' : vs(p / base - 1)) + ' today’s price.');
+      // the card leads with a range (its record under it) or with one price; the wide range follows in its own block, unless it is the one the card leads with
+      if (led) show('range', 'This ' + led + ' held in ' + pct(r50 ? e.half.held : e.coverage) + ' of past ' + unit(z) + ' tests.');
+      if (!led || r50) rangeBlock(lab, rng);
+      if (!rng) show('held', 'No tested range for this length of time.');
+      else if (lead) show('held', e.text ? '' : 'Based on how far off our test forecasts were.' + leanText(e, z));
+      else if (led) show('held', r50 ? 'It held in ' + pct(e.coverage) + ' of those tests.' : '');
+      else show('held', e.coverage_kind === 'measured' ? 'This range held in ' + pct(e.coverage) + ' of past ' + unit(z) + ' tests.' : '');
+      if (!led && !lead && r50) show('range2', '50% range: ' + r50 + '. It held in ' + pct(e.half.held) + ' of those tests.');
+      if (S.h <= 90 && pid === 'NAIVE') show('why', whyText(S.h));
+      else if (S.h <= 90) show('mid', 'Middle forecast: ' + money(p, sig) + ', ' + (vs(p / base - 1) === '0%' ? 'level with' : vs(p / base - 1)) + ' today’s price.');
       renderFull(e, z, pid, { p: p, lo: lo, hi: hi, base: base });
       S.last = { p: p, lo: lo, hi: hi, lead: top, half: !!r50, target: target, label: z.label, wide: lab.toLowerCase(), stays: pid === 'NAIVE', mid: pid === 'NAIVE' && !lead ? whole(p) : money(p, sig) };
     }
     show('recent', recentLine(e, wide(e)));
-    show('plain', [line(S.h, 'plain'), goldText(e, f)].filter(Boolean).join(' '));
+    show('limit', line(S.h, 'plain'));       // 20 years: what limits this forecast stays on the card
+    show('plain', goldText(e, f));
     show('others', S.h === (S.P.y20 && S.P.y20.h) ? othersLine() : '');
     var notes = [];
     if (!C.w.provisional && !S.spot) notes.push('The live price did not load, so this forecast starts from the last daily close.');
-    if (ECHO[sp.spec.model]) notes.push('Part of this method replays the last four years, so the forecast updates each day as those four years roll forward.');
+    if (ECHO[sp.spec.model]) show('echo', 'Part of this method replays the last four years, so the forecast updates each day as those four years roll forward.');
     if (e.ran_high && !leanText(e, z)) notes.push('In past ' + unit(z) + ' tests, the price ended below this forecast ' + pct(e.high) + ' of the time.');      // at 5 and 10 years the range line says it
     show('note', notes.join(' '));
+    show('chartnote', 'Log scale: equal steps up are equal percentage moves.' + (f.lo === null ? '' : lead ? ' The orange bar is the range on ' + fmtDate(target) + '.' : ' The orange bar is the tested range on ' + fmtDate(target) + '; the shading before it is a guide.'));
     $('hist').textContent = 'Prices are daily closes from ' + S.histSrc + ' through ' + fmtDate(F.dayAt(D, C.tc)) + (C.w.provisional ? ', plus today’s live price' : '') + '. ' + CHECKS;
     drawChart(C, sp, f, z, target, lead);
+  }
+  /* the link to the other page opens it at the length chosen here, where it has that length */
+  function crossLink(z) {
+    var n = { 365: 1, 1826: 5, 3652: 10, 7305: 20 }[z.d];
+    $('cross').href = './calc/' + (n ? '?years=' + n : '');
+    $('crosst').textContent = 'Compare Bitcoin with other assets' + (n ? ' over ' + z.label : '');
   }
   var CHECKS = 'The page checks the live price every minute and updates the forecast. All dates are UTC.';
   /* 1 day, 1 month, 3 months: why the card gives a range around today's price (shares from build_params.py rule 19) */
@@ -345,7 +358,7 @@
   }
   /* the growth figures: beside the card's price and, rounded and from low to high, under every length (lowHigh). They count from today's price,
      or from the price and date in the calculator once both are valid (S.own), unless the reader switched back to today's price (S.now, the link
-     on the card). Called by renderCalc, so also on every change there */
+     on the card). Called by renderCalc, so also on every change there. The signs are always shown: +77% to +297% */
   function renderGrowth() {
     var own = S.now ? null : S.own, b = S.calc && (own || calcBase()), L = b && S.last, origin = b && F.dayAt(S.calc.D, S.calc.t), n, unit_ = document.createElement('small');
     var name = own ? 'your average price of ' + paidText(own.v) + ' on ' + fmtDate(own.day) : 'today’s price', days = function (ms) { return Math.round((ms - b.day) / DAY); };
@@ -354,11 +367,15 @@
       x.children[1].textContent = v ? growth(v, b.v, k, true) : '\u00a0';
       x.children[2].textContent = v ? (k >= YEAR ? 'a year' : 'in total') : '\u00a0';
     });
-    show('hzcap', b ? 'Small figures: growth from ' + name + ' to the low and high end of each forecast range.' : '');
-    show('gv', L ? growth(L.lead, b.v, n = days(L.target)) : ''); $('gl').hidden = !L;
-    if (L && n >= YEAR) { unit_.textContent = ' a year'; $('gv').appendChild(unit_); }
-    $('growth').textContent = !L ? '' : (n >= YEAR ? 'Yearly growth' : 'Change') + ' from ' + name + (L.lead.length < 2 && L.lo !== null ? ' (' + L.wide + ': ' + growth([L.lo, L.hi], b.v, n) + ')' : '') + '.';
-    $('gbtn').textContent = own ? 'Use today’s price instead' : 'Use the price you paid instead';
+    show('hzcap', b ? 'Growth from ' + (own ? 'your price' : 'today’s price') + ', by the model we trust most.' : '');
+    show('gv', L ? growth(L.lead, b.v, n = days(L.target)) : '');
+    var per = n >= YEAR ? ' a year' : ' in total';
+    if (L) { unit_.textContent = per; $('gv').appendChild(unit_); }
+    $('rgpct').textContent = L && L.lo !== null ? growth([L.lo, L.hi], b.v, n) + per : '';
+    // counting from the reader's own price: said on the card, with the way back; otherwise the button under it offers to
+    $('own').hidden = !(L && own); $('owntext').textContent = own ? 'Growth counted from ' + name + '.' : '';
+    $('gl').hidden = !L || !!own; $('growth').textContent = L ? 'Growth is counted from ' + name + '.' : '';
+    $('calcsub').textContent = S.own ? 'From ' + paidText(S.own.v) + ' on ' + fmtDate(S.own.day) : 'Work it out from the price you paid';
   }
   function paidText(v) { return v >= 1000 || v % 1 === 0 ? whole(v) : '$' + v.toLocaleString('en-US', v < 0.01 ? { maximumSignificantDigits: 2 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function changeText(p, lo, hi, base, name) {
@@ -767,7 +784,7 @@
     ]);
     $('rbmet').textContent = 'Scored on test dates after its publication (2019-06-05), with addresses held flat, its typical miss is ' + M.map(function (r) { return m(r.miss) + ' at ' + labelOf(r.length); }).join(' and ') + ', against ' + M.map(function (r) { return m(r.page_miss); }).join(' and ') + ' for this page’s methods on the same dates.';
   }
-  /* what “matching or beating” and “more accurate than 100% of them at 1 year” in the subtitle mean; build_params.py rule 19 stops the build when either is not true.
+  /* what “matching or beating” and “more accurate than 100% of them at 1 year” in the box above the past tests mean; build_params.py rule 19 stops the build when either is not true.
      dvol_long: the lengths where DVOL did clearly better on every weekly date it has a value for (dvol_blend_test.json), and what a test on every day gives (dvol_weekday_check.json) */
   function matchText(P, cz) {
     var C = P.front.counts, L = P.zoo.lengths, y = C[String(P.case.h)], n = function (z) { return C[String(z.d)].lower.length; }, low = cz.filter(n), few = low.filter(function (z) { return !L[String(z.d)].decided; });
@@ -887,7 +904,7 @@
     return null;
   }
   function spanText(end, paid, days) {
-    var tot = pcs(end / paid - 1), yr = pc1(yearly(end, paid, days));
+    var tot = pcs(end / paid - 1), yr = pcs(yearly(end, paid, days));
     if (days >= YEAR) return tot + ' in total, or ' + yr + ' a year.';
     return tot + ' in total over ' + days + (days === 1 ? ' day' : ' days') + '. As a yearly rate, that pace would come to ' + yr + ' a year.';
   }
@@ -899,6 +916,7 @@
        Chrome hops from the month to the day, or to the year, no element has the focus) */
     if (!inside && box.max !== today) box.max = today;
     $('cclear').hidden = !ps && !ds;
+    $('cuse').disabled = !/^[1-9]\d{3}-\d\d-\d\d$/.test(ds);      // it needs a date first
     if (inside && ds.charAt(0) === '0') ds = '';      // the year is being typed (after "20" the box holds the year 20): no date yet, and nothing to say about it
     if (!msg && !ps.trim() && !ds) { show('cmsg', ''); $('cout').hidden = true; return; }
     if (!msg) {
@@ -915,7 +933,7 @@
     var days = Math.round((base.day - start) / DAY), L = S.last, fut;
     $('cnow').textContent = 'From ' + fmtDate(start) + ' to today’s price (' + whole(base.v) + ' on ' + fmtDate(base.day) + '): ' + spanText(base.v, paid, days);
     if (L && S.calc && !(L.stays && L.lo === null)) {
-      var fd = Math.round((L.target - start) / DAY), yr = function (v) { return pc1(yearly(v, paid, fd)); }, ch = function (v) { return pcs(v / paid - 1); };
+      var fd = Math.round((L.target - start) / DAY), yr = function (v) { return pcs(yearly(v, paid, fd)); }, ch = function (v) { return pcs(v / paid - 1); };
       var head = 'If the forecast comes true (' + L.mid + ' on ' + fmtDate(L.target) + '): ';
       if (L.stays) fut = 'If bitcoin lands in the ' + (L.half ? '50% range' : 'forecast range') + ' on ' + fmtDate(L.target) + ': ' + growth(L.lead, paid, fd) + (fd >= YEAR ? ' a year' : ' in total over ' + fd + ' days') + ' from ' + fmtDate(start) +
         (L.half ? ' (' + L.wide + ': ' + growth([L.lo, L.hi], paid, fd) + (fd >= YEAR ? ' a year' : '') + ')' : '') + '.';
@@ -945,32 +963,25 @@
     $('cdate').addEventListener('blur', function () { S.dating = false; setTimeout(renderCalc, 250); });
     $('cuse').addEventListener('click', usePrice);
     $('cclear').addEventListener('click', clearCalc);
-    $('gbtn').addEventListener('click', function () {      // on the card: switch between the two starting prices, or go to the calculator's first empty box
-      if (S.own) { S.now = !S.now; renderGrowth(); return; }
+    $('gbtn').addEventListener('click', function () {      // under the card: count from the reader's own price again, or open the calculator at its first empty box
+      if (S.own) { S.now = false; renderGrowth(); $('ownbtn').focus({ preventScroll: true }); return; }
+      $('calc').open = true;
       var x = $(isNaN(parsePrice($('cprice').value)) ? 'cprice' : 'cdate');
       x.focus({ preventScroll: true }); $('calc').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
+    $('ownbtn').addEventListener('click', function () { S.now = true; renderGrowth(); $('gbtn').focus({ preventScroll: true }); });
   }
   function clearCalc() { $('cprice').value = ''; $('cdate').value = ''; S.cuse = ''; S.now = false; renderCalc(); }
-  function setupTheme() {      // for this visit only: nothing is saved
-    var bs = [].slice.call($('theme').querySelectorAll('button'));
-    bs.forEach(function (b) {
-      b.addEventListener('click', function () {
-        document.documentElement.dataset.theme = b.dataset.t;
-        bs.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      });
-    });
-  }
   function chosenText() { return 'The methods and test scores were chosen using prices through ' + fmtDate(F.parse(S.P.data_end)) + ' (UTC).'; }
   function noForecast() {
     var nolive = S.why === 'nolive', ends = S.lastDay ? fmtDate(S.lastDay) + ' (UTC)' : '';
     $('when').textContent = nolive ? 'No forecast right now' : 'Price history unavailable right now';
     $('fc').textContent = '—'; $('fc').className = 'price';
-    $('range').textContent = (nolive ? 'The live price did not load and the daily price history ends ' + ends + ', so there is no forecast to show.'
-      : 'There is no forecast until it loads' + (S.why === 'stale' ? ' (the latest daily data ends ' + ends + ')' : '') + '.') + ' The page keeps trying.';
+    show('range', (nolive ? 'The live price did not load and the daily price history ends ' + ends + ', so there is no forecast to show.'
+      : 'There is no forecast until it loads' + (S.why === 'stale' ? ' (the latest daily data ends ' + ends + ')' : '') + '.') + ' The page keeps trying.');
     ['held', 'recent', 'plain', 'note', 'others'].forEach(function (id) { show(id, ''); });
     $('hist').textContent = (S.rows ? 'Price history from ' + S.histSrc + ' ends ' + ends + '. ' : 'The price history did not load from Coin Metrics. ') + CHECKS;
-    $('chart').textContent = ''; $('chart').dataset.w = '';
+    $('chart').textContent = ''; $('chart').dataset.w = ''; CH = null; show('chartnote', '');
   }
   /* the 20-year row: the frozen sentences of its spec (params.y20.text, slots filled by build_params.py), with the two live
      slots filled from today's trend line: {matched middle} in dollars, {k} to one significant figure ("about 5") */
@@ -1176,8 +1187,8 @@
   /* lead (5 and 10 years): the trend line as its own series through past and future, and only the dot and whisker at the target
      date (no path from today's price, no wedge). Otherwise: the dashed forecast path and, around it, the shaded range from today's price. */
   function drawChart(C, sp, f, z, target, lead) {
-    var box = $('chart'), W = Math.max(280, Math.round(box.clientWidth || 600)), H = W < 520 ? 270 : Math.min(420, Math.round(W * 0.52));
-    var L = 50, R = 14, T = 20, B = 26, D = C.D, t = C.t, origin = F.dayAt(D, t), kind = sp.entry.trend;
+    var box = $('chart'), W = Math.max(280, Math.round(box.clientWidth || 600)), H = W < 520 ? 226 : Math.min(420, Math.round(W * 0.54));
+    var L = W < 520 ? 44 : 50, R = f.lo === null ? 14 : 56, T = 20, B = 26, D = C.D, t = C.t, origin = F.dayAt(D, t), kind = sp.entry.trend;
     var i0 = Math.max(0, t - z.hist), fut = Math.max(S.h, 0.08 * z.hist), x0 = F.dayAt(D, i0), x1 = origin + fut * 1.04 * DAY;
     var path = f.point === null || lead ? [] : pathFor(C.c, sp.spec.model, S.h);
     var step = Math.max(1, Math.floor((t - i0) / (W * 1.5))), trend = [], lo = Infinity, hi = -Infinity, i, j;
@@ -1195,13 +1206,14 @@
     fans.forEach(function (b) { b.pts.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }); });
     var pad = Math.max(0.02, (hi - lo) * 0.06); lo -= pad; hi += pad;
     var X = function (ms) { return L + (ms - x0) / (x1 - x0) * (W - L - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
-    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Bitcoin price and the forecast for ' + z.label });
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Bitcoin price on a log scale, and the forecast for ' + z.label + ', ' + fmtDate(target) +
+      (f.point === null ? '' : ': ' + money(Math.pow(10, f.point), 3)) + (f.lo === null ? '' : ', range ' + money(Math.pow(10, f.lo), 3) + ' to ' + money(Math.pow(10, f.hi), 3)) });
     yTicks(lo, hi).forEach(function (v) {
       el('line', { x1: L, x2: W - R, y1: Y(v).toFixed(1), y2: Y(v).toFixed(1), 'class': 'g-grid' }, svg);
       el('text', { x: L - 6, y: (Y(v) + 4).toFixed(1), 'text-anchor': 'end' }, svg, short(Math.pow(10, v)));
     });
     xTicks(x0, x1, W < 520 ? 5 : 8).forEach(function (q) {
-      var x = X(q[0]); if (x < L + 14 || x > W - R - 14) return;
+      var x = X(q[0]); if (x < L + 14 || x > W - 14) return;
       el('line', { x1: x.toFixed(1), x2: x.toFixed(1), y1: H - B, y2: H - B + 4, 'class': 'g-grid' }, svg);
       el('text', { x: x.toFixed(1), y: H - 8, 'text-anchor': 'middle' }, svg, q[1]);
     });
@@ -1219,8 +1231,75 @@
       el('line', { x1: tgx.toFixed(1), x2: tgx.toFixed(1), y1: Y(f.hi).toFixed(1), y2: Y(f.lo).toFixed(1), 'class': 'g-whisk' }, svg);
       [f.lo, f.hi].forEach(function (v) { el('line', { x1: (tgx - 5).toFixed(1), x2: (tgx + 5).toFixed(1), y1: Y(v).toFixed(1), y2: Y(v).toFixed(1), 'class': 'g-whisk' }, svg); });
     }
-    if (f.point !== null && F.RANGE_POINT[sp.spec.model] !== 'NAIVE') el('circle', { cx: tgx.toFixed(1), cy: Y(f.point).toFixed(1), r: 4, 'class': 'g-dot' }, svg);
+    if (f.point !== null && F.RANGE_POINT[sp.spec.model] !== 'NAIVE') el('circle', { cx: tgx.toFixed(1), cy: Y(f.point).toFixed(1), r: 5, 'class': 'g-dot' }, svg);
+    endLabels(svg, sp, f, tgx + 9, Y, T + 4, H - B - 2);
     box.textContent = ''; box.appendChild(svg); box.dataset.w = W;
+    CH = { svg: svg, X: X, Y: Y, W: W, T: T, L: L, base: H - B, x0: x0, x1: x1, origin: origin, target: target, i0: i0, t: t, D: D, f: f, path: [[0, D.y[t]]].concat(path), kind: lead ? kind : '',
+      c: C.c, lab: sp.entry.range_label || 'Likely range', stays: F.RANGE_POINT[sp.spec.model] === 'NAIVE', at: null };
+  }
+  /* the prices at the target date, printed at the end of the chart: top and bottom of the range, the forecast, and the 50% range where there is one.
+     Labels that would touch are moved apart; none leaves the plot */
+  function endLabels(svg, sp, f, x, Y, top, bottom) {
+    if (f.lo === null) return;
+    var ls = [[f.hi, ''], [f.lo, '']];
+    if (F.RANGE_POINT[sp.spec.model] !== 'NAIVE') ls.push([f.point, ' m']);
+    if (f.lo50 !== null) ls.push([f.hi50, ' q'], [f.lo50, ' q']);
+    ls = ls.map(function (l) { return { y: Y(l[0]), v: l[0], c: l[1] }; }).sort(function (a, b) { return a.y - b.y; });
+    var gap = 14, i;
+    for (i = 1; i < ls.length; i++) ls[i].y = Math.max(ls[i].y, ls[i - 1].y + gap);
+    for (i = ls.length - 1; i >= 0; i--) ls[i].y = Math.min(ls[i].y, i === ls.length - 1 ? bottom : ls[i + 1].y - gap);
+    for (i = 0; i < ls.length; i++) ls[i].y = Math.max(ls[i].y, i ? ls[i - 1].y + gap : top);
+    ls.forEach(function (l) { el('text', { x: x.toFixed(1), y: (l.y + 4).toFixed(1), 'class': 'g-end' + l.c }, svg, short(Math.pow(10, l.v))); });
+  }
+
+  /* hover, tap or arrow keys: the date and price under the pointer. It reads what drawChart drew; it computes no forecast of its own */
+  var CH = null;
+  function probeRead(ms) {
+    var c = CH, usd = function (v) { return money(Math.pow(10, v), 3); };
+    if (ms <= c.origin) {
+      var i = Math.max(c.i0, Math.min(c.t, Math.round(c.t - (c.origin - ms) / DAY)));
+      return { ms: F.dayAt(c.D, i), y: c.D.y[i], rows: [i === c.t ? 'Today ' + whole(Math.pow(10, c.D.y[i])) : whole(Math.pow(10, c.D.y[i]))] };
+    }
+    if (c.f.point === null) return null;
+    if (ms > c.target || c.X(c.target) - c.X(ms) < 9) return { ms: c.target, y: c.f.point, rows: [(c.stays ? 'Today’s price ' : 'Forecast ') + usd(c.f.point)].concat(c.f.lo === null ? [] : [c.lab + ': ' + usd(c.f.lo) + ' to ' + usd(c.f.hi)]) };
+    var s = (ms - c.origin) / DAY, v = null, k;
+    if (c.kind) v = F.trendAhead(c.c, c.kind, Math.round(s));
+    else for (k = 1; k < c.path.length; k++) if (c.path[k][0] >= s) { var a = c.path[k - 1], b = c.path[k]; v = a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0]); break; }
+    return v === null ? null : { ms: ms, y: v, rows: [(c.kind ? 'Growth curve ' : c.stays ? 'Today’s price ' : 'Forecast line ') + usd(v)] };
+  }
+  function probe(ms) {
+    probeOff();
+    var q = CH && probeRead(ms); if (!q) return;
+    var c = CH, x = c.X(q.ms), g = el('g', {}, c.svg), tip = document.createElement('div'), box = $('chart');
+    el('line', { x1: x.toFixed(1), x2: x.toFixed(1), y1: c.T, y2: c.base, 'class': 'g-probe' }, g); el('circle', { cx: x.toFixed(1), cy: c.Y(q.y).toFixed(1), r: 4.5, 'class': 'g-dot' }, g);
+    tip.className = 'tip'; tip.setAttribute('role', 'status');
+    [fmtDate(q.ms)].concat(q.rows).forEach(function (t, i) { var d = document.createElement('div'); d.className = i ? '' : 'td'; d.textContent = t; tip.appendChild(d); });
+    box.appendChild(tip); c.at = q.ms; c.g = g; c.tip = tip;
+    var w = tip.offsetWidth, l = x > c.W / 2 ? x - 12 - w : x + 12;
+    tip.style.left = Math.max(0, Math.min(c.W - w, l)) + 'px'; tip.style.top = Math.max(0, Math.min(c.base - tip.offsetHeight, c.Y(q.y) - tip.offsetHeight - 12)) + 'px';
+  }
+  function probeOff() { if (CH && CH.g) { CH.g.remove(); CH.tip.remove(); CH.g = CH.tip = CH.at = null; } }
+  function setupProbe() {
+    var box = $('chart'), down = null, msAt = function (ev) { var r = box.getBoundingClientRect(); return CH.x0 + (ev.clientX - r.left - CH.L) / (CH.X(CH.x1) - CH.L) * (CH.x1 - CH.x0); };
+    box.addEventListener('pointerdown', function (ev) { down = { x: ev.clientX, y: ev.clientY, type: ev.pointerType, had: !!(CH && CH.g) }; });
+    box.addEventListener('pointermove', function (ev) {      // on a touch screen only a sideways drag reads the chart, so scrolling past it stays quiet
+      if (!CH || (ev.pointerType !== 'mouse' && !(down && Math.abs(ev.clientX - down.x) > 6 && Math.abs(ev.clientX - down.x) > Math.abs(ev.clientY - down.y)))) return;
+      if (down) down.drag = true;
+      probe(msAt(ev));
+    });
+    box.addEventListener('click', function (ev) { if (!CH || !down || down.type === 'mouse' || down.drag) return; if (down.had) probeOff(); else probe(msAt(ev)); });
+    box.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') probeOff(); });
+    box.addEventListener('focus', function () { if (CH && box.matches(':focus-visible')) probe(CH.target); });
+    box.addEventListener('blur', probeOff);
+    box.addEventListener('keydown', function (ev) {
+      var d = ev.key === 'ArrowLeft' ? -1 : ev.key === 'ArrowRight' ? 1 : 0;
+      if (!CH || !d) return;
+      ev.preventDefault();
+      var step = Math.max(DAY, (CH.x1 - CH.x0) / 60);
+      probe(Math.max(CH.x0, Math.min(CH.target, (CH.at || CH.target) + d * step - (d < 0 && CH.at === CH.target ? 9 / (CH.X(CH.x1) - CH.L) * (CH.x1 - CH.x0) : 0))));
+    });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') probeOff(); });
+    document.addEventListener('pointerdown', function (ev) { if (!box.contains(ev.target)) probeOff(); });
   }
   function showErr(msg) { $('err').textContent = msg; $('err').hidden = false; }
   function safeRender() {
@@ -1238,7 +1317,7 @@
     }).then(safeRender);
   }
   function start() {
-    setupTheme(); setupCalc();
+    setupCalc(); setupProbe();
     get('params.json', 'json').then(function (P) { S.P = P; }, function () { showErr('The page settings (params.json) did not load. Please try again later.'); })
       .then(function () {
         if (!S.P) return;

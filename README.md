@@ -2,7 +2,8 @@
 
 *Free Bitcoin tools from George Kao, built on free public data. Each one comes with a prompt your AI can use to rebuild it and check every number.*
 
-**Version 1.10 · Last updated December 25, 2026**
+**Version 1.11 · Last updated December 25, 2026**
+<!-- v1.11 (2026-12-25): the live forecaster (v3.3) and the Bitcoin vs other assets calculator (v2.2) share one design, with tabs between them, one Light/Dark setting, and a link that reopens the calculator with your numbers. The forecasts and figures are unchanged. -->
 <!-- v1.10 (2026-12-25): the Bitcoin vs other assets calculator (v2.1) shows Bitcoin's historical range with the live Bitcoin Price Forecaster's 80% likelihood range on top. -->
 <!-- v1.9 (2026-12-24): the Bitcoin vs other assets calculator moved to GitHub Pages at geokao.github.io/bitcoin/calc/ as calculator v2.0; its Bitcoin row now uses the live Bitcoin Price Forecaster. -->
 
@@ -34,6 +35,8 @@ Pick how far ahead you want to look, from 1 day to 20 years, and the page foreca
 Know a free, public model with a better tested record? [Open an Issue](https://github.com/geokao/bitcoin/issues/new) with the model and its test. The [challenge rules](method/CHALLENGE-RULES.md) say what it takes to replace the page's method.
 
 No sign-up, no cookies, no analytics. The full code, the tests and a [log of every forecast](method/forecast-log.csv) are in [method/](method/), so you or your AI can rebuild it and rerun every test on free public data. A learning tool, not investment advice.
+
+The forecaster (v3.3) and the [comparison calculator](https://geokao.github.io/bitcoin/calc/) (v2.2) now work as a pair. Tabs at the top switch between them, one Light or Dark setting covers both, and the calculator's Copy link button makes a link that opens with your amount and years.
 
 🔗 Open the forecaster: https://geokao.github.io/bitcoin/
 

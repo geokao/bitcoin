@@ -2,165 +2,178 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bitcoin price forecaster</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bitcoin Price Forecaster</title>
 <meta name="description" content="A free, open bitcoin price forecaster, from 1 day to 20 years ahead. In backtests, its 1-year forecast has been more accurate than 52 other models and indicators.">
+<meta name="theme-color" content="#0d1418">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='5' width='32' height='22' rx='6' fill='%23f3c78f'/%3E%3Crect x='6' y='11' width='22' height='10' rx='4' fill='%23d97706'/%3E%3C/svg%3E">
+<script src="suite.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="suite.css">
 <style>
-:root{color-scheme:light;--bg:#ffffff;--ink:#0e1a22;--mute:#5a6872;--line:#e2e6e9;--panel:#f4f6f7;--orange:#c96a05;--orange-soft:#f6dcc0;--orange-mid:#e9b279;--accent:#0e1a22;--warn-bg:#fff4e0;--warn-line:#e0a24a;--trend:#2f6ea5;--grow:#a85400}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1418;--ink:#e6edf1;--mute:#9aa8b2;--line:#25323b;--panel:#152027;--orange:#f0901f;--orange-soft:#4a2f12;--orange-mid:#835019;--accent:#e6edf1;--warn-bg:#2b2111;--warn-line:#8a6424;--trend:#7db3e3;--grow:#f0901f}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d1418;--ink:#e6edf1;--mute:#9aa8b2;--line:#25323b;--panel:#152027;--orange:#f0901f;--orange-soft:#4a2f12;--orange-mid:#835019;--accent:#e6edf1;--warn-bg:#2b2111;--warn-line:#8a6424;--trend:#7db3e3;--grow:#f0901f}
-*{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
-a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 32px}
-@media(min-width:700px){.wrap{padding:28px 28px 40px}}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 6px}
-.by{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;color:var(--mute);margin:0}
-.ver{white-space:nowrap;font-variant-numeric:tabular-nums}
-.theme{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
-.theme button{font:inherit;font-size:13px;padding:3px 10px;border:0;background:transparent;color:var(--mute);cursor:pointer}
-.theme button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
-.case{margin:26px 0 0;max-width:78ch;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px}
-.case p{margin:0}
-.case p+p{margin-top:6px}
-.case .sm{font-size:13px;color:var(--mute)}
-.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;list-style:none;margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid var(--line)}
-.proof b{display:block;font-size:clamp(17px,5.3vw,26px);line-height:1.25;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.proof span{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
-@media(max-width:599px){.proof{gap:0 12px}}
-@media(min-width:900px){.case{max-width:none;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4px 36px;padding:14px 16px}.case p+p{margin-top:0}.proof{grid-column:1/-1;gap:0 36px;padding-bottom:12px}
-.case #casetext,.case #caselist{grid-column:1}.case .ask,.case #casecount{grid-column:2}.case #casetext,.case .ask{grid-row:2}.case #caselist,.case #casecount{grid-row:3}}
-h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:650}
-.lede{margin:8px 0 0;max-width:64ch;font-size:clamp(16px,1.6vw,18px);color:var(--ink);text-wrap:balance}
-.live{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:20px 0 0}
-.live .k{font-size:14px;color:var(--mute)}
-.live .v{font-size:clamp(26px,3.4vw,34px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.live .m{font-size:13px;color:var(--mute)}
-.pick{margin:22px 0 0}
-.pick .k{font-size:14px;color:var(--mute);margin:0 0 8px}
-.pick .sub{font-size:14px;color:var(--mute);margin:8px 0 0}
-.pick .hzcap{font-size:14px;color:var(--mute);margin:8px 0 0;text-wrap:balance}
-.pick .hzcap+.sub{margin-top:2px}
+/* the length buttons */
+.pick{margin:16px 0 0}
+.pick .k{font-size:14px;color:var(--mute);margin:0 0 6px}
+.pick .hzcap{font-size:13px;color:var(--mute);margin:7px 0 0}
 .hz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-@media(min-width:1020px){.hz{grid-template-columns:repeat(9,minmax(0,1fr))}}
-.hz button{font:inherit;font-size:15px;line-height:1.3;padding:7px 4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+@media(min-width:900px){.hz{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.hz button{font:inherit;line-height:1.25;padding:7px 3px 6px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .hz span{display:block}
-.hz .g{font-size:13px;font-weight:500;min-height:1.3em;color:var(--grow);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.hz .u{font-size:12px;font-weight:400;min-height:1.3em;color:var(--mute)}
-.hz button[aria-pressed=true] .g,.hz button[aria-pressed=true] .u{color:inherit}
+.hz .l{font-size:15.5px;font-weight:600}
+.hz .g{font-size:12.5px;font-weight:500;min-height:1.25em;margin-top:1px;color:color-mix(in srgb,var(--grow) 80%,var(--mute));font-variant-numeric:tabular-nums;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
+.hz .u{font-size:11.5px;min-height:1.25em;color:var(--mute)}
 .hz button:hover{border-color:var(--mute)}
-.hz button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
-.main{display:grid;gap:18px 28px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.main{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);grid-template-rows:auto 1fr}.main .card{grid-row:1/span 2}.main .calc{align-self:start}}
-.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
-.case p,.card p,.calc p{text-wrap:pretty}
-.card .range,.hz .g{text-wrap:balance}
-.card .when{font-size:15px;color:var(--mute);margin:0}
-.card .price{font-size:clamp(34px,5vw,46px);font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 0;line-height:1.1}
-.card .price.rng{font-size:clamp(26px,3.4vw,34px);line-height:1.2}
-.card .range{font-size:17px;margin:12px 0 0;font-variant-numeric:tabular-nums}
-.card .range.two{margin-top:4px}
-.card .held{font-size:15px;margin:4px 0 0}
-.card .method{font-size:15px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink)}
-.card .note{font-size:14px;color:var(--mute);margin:8px 0 0}
-.card .plain{font-size:15px;margin:8px 0 0}
-.card .grow{font-size:clamp(25px,3.2vw,31px);font-weight:650;letter-spacing:-.015em;line-height:1.2;color:var(--orange);margin:8px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.card .grow small{font-size:17px;font-weight:600;letter-spacing:0;color:var(--ink)}
-.card .growth{font-size:15px;margin:2px 0 0;font-variant-numeric:tabular-nums}
-.txt{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
-.card .growth .txt{font-size:14px;color:var(--mute)}
-.chartbox{display:flex;flex-direction:column}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:0 0 6px}
+.hz button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.hz button[aria-pressed=true] .g,.hz button[aria-pressed=true] .u{color:inherit}
+@media(min-width:900px) and (max-width:1139px){.hz .g{font-size:11.5px}}
+
+/* result: the card (forecast and range), the chart, then the background. On a phone in that order; on a laptop the chart sits beside the other two */
+.main{display:grid;gap:12px 28px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);grid-template-rows:auto 1fr}.main .chartbox{grid-column:2;grid-row:1/span 2}}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:13px 16px 14px;background:var(--panel)}
+.card p,.more p,.calc p{text-wrap:pretty}
+.card p{margin:0}
+.when{font-size:14px;color:var(--mute)}
+.headline{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin-top:1px}
+.price{font-size:clamp(35px,3.5vw,42px);font-weight:600;line-height:1.14;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.price.rng{font-size:clamp(25px,2.3vw,28px);line-height:1.25}
+.grow{font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.3;color:var(--grow);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.grow small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--ink)}
+/* the dollar range, as prominent as the growth figure */
+.rg{margin-top:9px;padding-left:12px;border-left:4px solid var(--orange)}
+.rg span,.rg b{display:block}
+.rg .rl{font-size:13px;font-weight:600;color:var(--mute)}
+.rg .ru{font-size:clamp(21px,2vw,24px);line-height:1.22;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.rg .pc{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.card .held,.card .said{font-size:14px;margin-top:8px}
+.card .said{margin-top:3px}
+.card .limit{font-size:14px;margin-top:8px;color:var(--mute)}
+.own{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:8px!important;padding:8px 10px;border-radius:8px;background:var(--warn-bg);border:1px solid var(--warn-line);font-size:14px;font-weight:500}
+.more{font-size:14.5px}
+.more p{margin:0 0 9px}
+.more .method{padding-top:10px;border-top:1px solid var(--line);margin-bottom:2px}
+.more .mutep,.how p{color:var(--mute);font-size:14px}
+.more .base{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--mute);font-size:14px}
+.how>summary{font-size:14.5px;min-height:38px;padding:2px 0}
+.how p{margin:0 0 8px}
+
+/* the chart */
+.lgrow{display:flex;justify-content:space-between;align-items:center;gap:4px 14px;margin:0 0 4px;font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.legend i{display:inline-block;width:20px;height:0;border-top:2.5px solid}
+.legend i{display:inline-block;width:18px;height:0;border-top:2.5px solid}
 .legend i.f{border-top-style:dashed;border-color:var(--ink)}
 .legend i.p{border-color:var(--orange)}
-.legend i.r{height:10px;border:0;background:var(--orange-soft)}
-.legend i.h{height:10px;border:0;background:var(--orange-mid)}
+.legend i.r{height:11px;border:0;border-right:3px solid var(--orange);background:var(--orange-soft)}
+.legend i.h{height:11px;border:0;background:var(--orange-mid)}
 .legend i.t{border-color:var(--trend)}
 .legend i.d{width:9px;height:9px;border:0;border-radius:50%;background:var(--ink)}
 .legend i.w{width:3px;height:13px;border:0;background:var(--orange)}
-#chart{position:relative;width:100%}
+.logtag{flex:none;padding:1px 8px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--ink)}
+#chart{position:relative;width:100%;touch-action:pan-y;cursor:crosshair}
 #chart svg{display:block;width:100%}
-svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--mute)}
+#chart .tip{min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chartbox .cap{font-size:13px;margin-top:4px;max-width:none}
 .g-grid{stroke:var(--line);stroke-width:1}
 .g-price{fill:none;stroke:var(--orange);stroke-width:1.6}
 .g-fc{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:5 4}
-.g-band{fill:var(--orange-soft);stroke:none;opacity:.85}
+.g-band{fill:var(--orange-soft);stroke:var(--band-edge);stroke-width:1}
 .g-band2{fill:var(--orange-mid);stroke:none}
 .g-trend{fill:none;stroke:var(--trend);stroke-width:1.8}
-.g-whisk{stroke:var(--orange);stroke-width:2.4}
+.g-whisk{stroke:var(--orange);stroke-width:2.6}
 .g-today{stroke:var(--mute);stroke-width:1;stroke-dasharray:2 3}
-.g-dot{fill:var(--ink)}
-.calc{border:1px solid var(--line);border-radius:12px;padding:16px}
-.calc .intro{font-size:14px;color:var(--mute);margin:0 0 10px}
+.g-dot{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
+.g-probe{stroke:var(--ink);stroke-width:1;opacity:.55}
+svg text.g-end{font-size:12.5px;font-weight:600;fill:var(--grow);font-variant-numeric:tabular-nums}
+svg text.g-end.m{font-size:13.5px;fill:var(--ink)}
+svg text.g-end.q{font-weight:500;fill:var(--mute)}
+
+/* your growth rate (folded until needed), beside the link to the other page */
+.strips{display:grid;gap:12px;margin-top:14px}
+@media(min-width:900px){.strips{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px}.calc[open]{grid-column:1/-1}}
+.strip h2{font-size:17px;line-height:1.3;letter-spacing:-.01em}
+.cross{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--r);text-decoration:none;font-weight:600}
+.cross small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.cross:hover{border-color:var(--orange)}
+.calc[open]+.cross{grid-column:1/-1}
+.cross i{font-style:normal;color:var(--grow);font-size:20px}
+.calc>summary{min-height:52px}
+.calc .intro{font-size:14px;color:var(--mute);margin:2px 0 10px;max-width:90ch}
 .cf{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
 .cf label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);flex:1 1 11em;max-width:16em}
-.cf input{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%;min-height:2.6em}
-.cf button{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.cf button:hover{border-color:var(--mute)}
+.cf input{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--fieldline);border-radius:8px;background:var(--field);color:var(--ink);width:100%;min-height:2.6em}
+.cf .btn{min-height:42px}
 .cmsg{font-size:15px;margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--warn-line);background:var(--warn-bg);border-radius:4px}
 .cout p{font-size:15px;margin:10px 0 0;font-variant-numeric:tabular-nums}
-.score{margin-top:26px}
-h2{font-size:clamp(20px,2.4vw,24px);margin:0 0 8px;letter-spacing:-.01em;font-weight:650}
-table{border-collapse:collapse;width:100%;max-width:760px;font-variant-numeric:tabular-nums}
+
+/* the evidence */
+.case{margin:14px 0 0;font-size:15px}
+.case p{margin:0;text-wrap:pretty}
+.case p+p{margin-top:6px}
+.case .lead{font-weight:600}
+.case .sm{font-size:13px;color:var(--mute)}
+.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;list-style:none;margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.proof b{display:block;font-size:clamp(19px,5.3vw,27px);font-weight:600;line-height:1.25;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.proof span{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
+@media(min-width:900px){.case{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:6px 36px;padding:16px 18px;align-items:start}.case p+p{margin-top:0}.proof{grid-column:1/-1;gap:0 36px;padding-bottom:12px;margin-bottom:4px}
+.case .cl{grid-column:1}.case .cr{grid-column:2;grid-row:2}}
+.case .cl p+p,.case .cr p+p{margin-top:6px}
+@media(max-width:899px){.case .cr{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}}
+.score{margin-top:28px}
+.score .cap:first-of-type{margin-top:6px}
+@media(min-width:900px){.score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:0 28px;align-items:start}}
+.score .tb table{margin-top:4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
 th{font-weight:600;font-size:14px;color:var(--mute)}
 td.n,th.n{text-align:right;padding-right:0;padding-left:10px;white-space:nowrap}
-th.n{white-space:normal}
+th.n{white-space:normal}#stbl th.n{white-space:nowrap}
 tr.me td{font-weight:600}
-.cap{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:70ch}
 .rp{margin-top:26px}
-.rp .cap:first-of-type{color:var(--ink);font-size:15px}
-.rp h3{font-size:16px;margin:18px 0 0;font-weight:650}
-.card .others{font-size:14px;margin:8px 0 0}
-#rptbl{max-width:1000px}
+.rp>summary{min-height:60px}
+.rp .cap:first-of-type{color:var(--ink);font-size:15px;margin-top:2px}
+.rp h3{font-size:16px;margin:18px 0 0;font-weight:600}
+@media(max-width:399px){#btbl th,#btbl td{font-size:13px;padding-left:6px}}
 #rptbl th,#rptbl td{font-size:14px}
 @media(max-width:699px){#rptbl thead{display:none}#rptbl,#rptbl tbody,#rptbl tr,#rptbl td{display:block;width:100%}
 #rptbl tr{padding:6px 0;border-bottom:1px solid var(--line)}#rptbl td{border:0;padding:1px 0;text-align:left;display:flex;justify-content:space-between;gap:12px}
-#rptbl td::before{content:attr(data-l);color:var(--mute)}#rptbl td:first-child{font-weight:600}#rptbl td:first-child::before{content:none}}
-.rebuild{margin-top:28px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;max-width:900px}
-.rebuild summary{cursor:pointer;font-weight:600;font-size:16px}
+#rptbl td{white-space:normal;text-align:right}#rptbl td:first-child{text-align:left}#rptbl td::before{content:attr(data-l);color:var(--mute);text-align:left}#rptbl td:first-child{font-weight:600}#rptbl td:first-child::before{content:none}}
+.rebuild{margin-top:12px}
+.rebuild>summary{min-height:52px}
 .rebuild h3{font-size:15px;margin:16px 0 4px}
-.rebuild p,.rebuild li{font-size:14px;margin:4px 0;max-width:90ch}
+.rebuild p,.rebuild li{font-size:14px;margin:4px 0;max-width:110ch}
 .rebuild ul,.rebuild ol{padding-left:20px;margin:4px 0}
 .rebuild code,.rebuild pre{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 @media(max-width:480px){#rbrgtbl,#rbrgtbl thead,#rbrgtbl tbody{display:block}#rbrgtbl tr{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line);padding:5px 0}#rbrgtbl th,#rbrgtbl td{border:0;font-size:12px;padding:1px 0}#rbrgtbl th:first-child,#rbrgtbl td:first-child{grid-column:1/-1;font-size:13px}}
 .rebuild .tw{overflow-x:auto;margin:6px 0}.rebuild .tw th,.rebuild .tw td{font-size:13px;padding:5px 10px 5px 0}
 .rebuild pre{background:var(--panel);border-radius:8px;padding:8px 10px;white-space:pre-wrap;margin:6px 0}
-.about{margin-top:26px;font-size:14px;color:var(--mute);max-width:75ch}
-.about p{margin:6px 0}
-footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
-footer p{margin:6px 0;max-width:80ch}
-@media(max-width:599px){.live{margin-top:14px}.pick,.main{margin-top:14px}.hz button{padding:5px 4px}}
-@media(max-width:389px),(min-width:1020px) and (max-width:1139px){.hz button{padding-left:2px;padding-right:2px}.hz .g{font-size:12px}}
-.err{color:var(--ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:10px 12px;margin-top:16px}
-[hidden]{display:none!important}
+.about{margin-top:12px;font-size:13px;color:var(--mute)}
+.about p{margin:0;max-width:110ch}
+.err{color:var(--ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:10px 12px;margin:16px 0 0}
+/* phones: the length, the forecast, its range and the chart share the first screen */
+@media(max-width:619px){.pick{margin-top:9px}.pick .k{font-size:13px;margin-bottom:4px}.pick .hzcap{font-size:12px;margin-top:5px}.hz{gap:5px}.hz button{padding:4px 2px 3px;line-height:1.18}.hz .l{font-size:15px}.hz .g{font-size:12px;margin-top:0}.hz .u{font-size:11px}
+.main{margin-top:7px;gap:8px}.card{padding:7px 13px 9px}.when{font-size:13px}.price{font-size:33px}.price.rng{font-size:24px}.grow{font-size:20px}.rg{margin-top:4px}.rg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline}.rg .rl,.rg .pc{font-size:13px;line-height:1.4}.rg .ru{font-size:21px;grid-column:1/-1;grid-row:2}.card .held,.card .said{font-size:13px;margin-top:5px}
+.lgrow{font-size:12px;margin-bottom:0}.legend{gap:2px 11px}}
+@media(max-width:374px){.hz .g{font-size:11px;letter-spacing:-.02em}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="top">
-      <p class="by"><a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a> <span class="ver" id="ver">v3.2 · Updated <time datetime="2026-12-24">Dec 24, 2026</time></span></p>
-      <div class="theme" id="theme" role="group" aria-label="Colors"><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="true">Dark</button></div>
-    </div>
-    <h1>Bitcoin price forecaster</h1>
-    <p class="lede">Pick how far ahead you want to look. Each length up to 10 years uses a dedicated model built for that horizon — matching or beating every free public model we tested, and more accurate than 100% of them at 1 year.</p>
+  <header class="hd">
+    <nav class="tabs" aria-label="Bitcoin tools"><a href="./" aria-current="page"><span><span class="x">Bitcoin </span>Price Forecaster</span></a><a href="./calc/"><span>Compare<span class="x"> vs. other</span> assets</span></a></nav>
+    <p class="by"><a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a> <span class="ver" id="ver">v3.3 · Updated <time datetime="2026-12-25">Dec 25, 2026</time></span></p>
+    <div class="thm"><div class="theme" id="theme" role="group" aria-label="Colors"><button type="button" data-t="light" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.6v2M10 16.4v2M1.6 10h2M16.4 10h2M4.1 4.1l1.4 1.4M14.5 14.5l1.4 1.4M4.1 15.9l1.4-1.4M14.5 5.5l1.4-1.4"/></svg><span class="tx">Light</span></button><button type="button" data-t="dark" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 11.9A7.2 7.2 0 0 1 8.1 3.2a7.2 7.2 0 1 0 8.7 8.7z"/></svg><span class="tx">Dark</span></button></div></div>
+    <h1>Bitcoin Price Forecaster</h1>
+    <p class="lede">A live forecast that was more accurate than 100% of the 52 public models tested at 1 year.</p>
+    <p class="live" id="live" aria-live="polite"><span class="k">Bitcoin now</span> <span class="v" id="spot">loading…</span> <span class="m" id="spotmeta"></span></p>
   </header>
 
-  <section class="live" aria-live="polite">
-    <span class="k">Bitcoin now</span>
-    <span class="v" id="spot">loading…</span>
-    <span class="m" id="spotmeta"></span>
-  </section>
-
   <section class="pick">
-    <p class="k">How far ahead?</p>
-    <div class="hz" id="hz" role="group" aria-label="How far ahead"></div>
+    <p class="k" id="hzk">Pick how far ahead you want to look</p>
+    <div class="hz" id="hz" role="group" aria-labelledby="hzk"></div>
     <p class="hzcap" id="hzcap" hidden></p>
-    <p class="sub">Each length uses the model we trust most.</p>
   </section>
 
   <p class="err" id="err" hidden></p>
@@ -168,67 +181,78 @@ footer p{margin:6px 0;max-width:80ch}
   <section class="main">
     <div class="card" id="card">
       <p class="when" id="when">&nbsp;</p>
-      <p class="price" id="fc">…</p>
-      <p class="grow" id="gv" hidden></p>
-      <p class="growth" id="gl" hidden><span id="growth"></span> <button type="button" class="txt" id="gbtn"></button></p>
-      <p class="range" id="range"></p>
-      <p class="range two" id="range2" hidden></p>
+      <div class="headline"><p class="price" id="fc">…</p><p class="grow" id="gv" hidden></p></div>
+      <p class="said" id="range" hidden></p>
+      <div class="rg" id="rg" hidden><span class="rl" id="rglab"></span><b class="ru" id="rgusd"></b><span class="pc" id="rgpct"></span></div>
       <p class="held" id="held" hidden></p>
-      <p class="held" id="mid" hidden></p>
-      <p class="held" id="recent" hidden></p>
-      <p class="method" id="method"></p>
-      <p class="plain" id="plain" hidden></p>
-      <p class="others" id="others" hidden></p>
-      <p class="note" id="note" hidden></p>
+      <p class="held" id="range2" hidden></p>
+      <p class="limit" id="limit" hidden></p>
+      <p class="own" id="own" hidden><span id="owntext"></span> <button type="button" class="btn" id="ownbtn">Use today’s price instead</button></p>
     </div>
     <div class="chartbox">
-      <div class="legend" id="legend"><span><i class="p"></i><span>Price</span></span><span><i class="f"></i><span>Forecast</span></span><span><i class="r"></i><span id="lgr">Range</span></span></div>
-      <div id="chart"></div>
+      <div class="lgrow"><div class="legend" id="legend"><span><i class="p"></i><span>Price</span></span><span><i class="f"></i><span>Forecast</span></span><span><i class="r"></i><span id="lgr">Range</span></span></div><span class="logtag" title="Equal steps up the chart are equal percentage moves">Log scale</span></div>
+      <div id="chart" tabindex="0" role="group" aria-label="Price chart. Left and right arrow keys read the date and price."></div>
+      <p class="cap" id="chartnote" hidden></p>
     </div>
-    <section class="calc" id="calc" aria-labelledby="calch">
-      <h2 id="calch">Your growth rate</h2>
+    <div class="more" id="more">
+      <p id="recent" hidden></p>
+      <p id="mid" hidden></p>
+      <p id="note" class="mutep" hidden></p>
+      <p id="plain" hidden></p>
+      <p id="others" class="mutep" hidden></p>
+      <p class="base" id="gl" hidden><span id="growth"></span> <button type="button" class="btn" id="gbtn">Use the price you paid instead</button></p>
+      <p class="method" id="method"></p>
+      <details class="fold how" id="how"><summary>How this forecast works</summary><p id="methodmore"></p><p id="why" hidden></p><p id="echo" hidden></p></details>
+    </div>
+  </section>
+
+  <div class="strips">
+    <details class="fold strip calc" id="calc">
+      <summary><span><h2 id="calch">Your growth rate</h2><small id="calcsub">Work it out from the price you paid</small></span></summary>
       <p class="intro">Enter your average price and a start date to see your yearly growth so far, and what it would be if the forecast comes true. The growth figures on this page then count from your price.</p>
       <div class="cf">
         <label for="cprice">Average price paid ($)<input id="cprice" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="e.g. 30,000"></label>
         <label for="cdate">Start counting from<input id="cdate" type="date" min="2010-07-18"></label>
-        <button type="button" id="cuse">Use bitcoin’s price on that date</button>
+        <button type="button" class="btn" id="cuse" disabled>Use bitcoin’s price on that date</button>
       </div>
       <p class="cmsg" id="cmsg" role="status" hidden></p>
       <div class="cout" id="cout" hidden><p id="cnow"></p><p id="cfut"></p></div>
       <p class="cap">Your numbers stay on this page; nothing is saved or sent. <button type="button" class="txt" id="cclear" hidden>Clear them</button></p>
-    </section>
-  </section>
+    </details>
+    <a class="cross" id="cross" href="./calc/"><span><span id="crosst">Compare Bitcoin with other assets</span><small>Stocks, tech, gold, real estate, bonds and cash</small></span><i aria-hidden="true">→</i></a>
+  </div>
 
-  <div class="case" id="case">
+  <div class="case panel" id="case">
     <ul class="proof" id="proof" hidden></ul>
-    <p id="casetext" hidden></p>
-    <p class="sm" id="caselist" hidden></p>
-    <p class="ask">Know a free, public model with a better tested record? Show it: open an issue on <a id="caselink" href="https://github.com/geokao/bitcoin/issues/new?title=Challenge%3A%20" target="_blank" rel="noopener">this GitHub page</a> with the model and its test.</p>
-    <p class="sm" id="casecount" hidden></p>
+    <div class="cl">
+      <p class="lead">Each length up to 10 years uses a dedicated model built for that horizon — matching or beating every free public model we tested, and more accurate than 100% of them at 1 year.</p>
+      <p id="casetext" hidden></p>
+      <p class="sm" id="caselist" hidden></p>
+    </div>
+    <div class="cr">
+      <p class="ask">Know a free, public model with a better tested record? Show it: open an issue on <a id="caselink" href="https://github.com/geokao/bitcoin/issues/new?title=Challenge%3A%20" target="_blank" rel="noopener">this GitHub page</a> with the model and its test.</p>
+      <p class="sm" id="casecount" hidden></p>
+    </div>
   </div>
 
   <section class="score" id="tests">
-    <h2>How it did in past tests</h2>
-    <p class="cap" id="sline" hidden></p>
-    <table id="stbl"></table>
-    <p class="cap" id="snote" hidden></p>
+    <div><h2>How it did in past tests</h2>
+    <p class="cap" id="sline" hidden></p></div>
+    <div class="tb"><table id="stbl"></table>
+    <p class="cap" id="snote" hidden></p></div>
   </section>
 
-  <section class="rp" id="rp" aria-labelledby="rph">
-    <h2 id="rph">How long past bear markets stayed below the realized price</h2>
+  <details class="fold strip rp" id="rp">
+    <summary><span><small>Historical context, not used in the forecast</small><h2 id="rph">How long past bear markets stayed below the realized price</h2></span></summary>
     <p class="cap" id="rpintro" hidden></p>
     <table id="btbl"></table>
     <p class="cap" id="bnote" hidden></p>
     <h3 id="rphh" hidden>Does it improve the forecast?</h3>
     <p class="cap" id="bhelp" hidden></p>
-  </section>
+  </details>
 
-  <section class="about">
-    <p id="hist"></p>
-  </section>
-
-  <details class="rebuild" id="rebuild">
-    <summary>The fine print: how to rebuild or beat this forecast (for people and AI)</summary>
+  <details class="rebuild fold strip" id="rebuild">
+    <summary><span>The fine print: how to rebuild or beat this forecast (for people and AI)</span></summary>
     <p>Everything a person or an AI needs to rebuild each number on this page and to try to beat it, read literally. Full detail, the code and the rules written before the tests: <a href="https://github.com/geokao/bitcoin/blob/main/method/README.md" target="_blank" rel="noopener">method/README.md</a>.</p>
     <h3 id="fh">Past tests at this length, in full</h3>
     <p>This part follows the length chosen at the top of the page.</p>
@@ -257,7 +281,7 @@ footer p{margin:6px 0;max-width:80ch}
     <h3>The three numbers above “How it did in past tests”</h3>
     <ul id="rbtop"></ul>
     <h3>Growth figures</h3>
-    <p id="fgrow">From 1 year on: yearly growth (CAGR, the compound annual growth rate) = (forecast price ÷ starting price)^(365.25 ÷ days) − 1, with the days counted from the starting date to the target date. Under a year: the plain change, forecast price ÷ starting price − 1, because a yearly rate worked out from a day or a month turns a small move into a huge figure. The starting price is today’s price, the one the forecast starts from. Once the calculator holds a valid price and date, the figures on the card and under the length buttons start from those instead, and are yearly when that date is at least 365 days before the target date. The figures under the buttons run from the low end to the high end of a range, rounded to a whole percent: up to 3 months the range the card leads with, and from 6 months on the range in brackets on the card’s growth line.</p>
+    <p id="fgrow">From 1 year on: yearly growth (CAGR, the compound annual growth rate) = (forecast price ÷ starting price)^(365.25 ÷ days) − 1, with the days counted from the starting date to the target date. Under a year: the plain change, forecast price ÷ starting price − 1, because a yearly rate worked out from a day or a month turns a small move into a huge figure. The starting price is today’s price, the one the forecast starts from. Once the calculator holds a valid price and date, the figures on the card and under the length buttons start from those instead, and are yearly when that date is at least 365 days before the target date. The figures under the buttons run from the low end to the high end of a range, rounded to a whole percent: up to 3 months the range the card leads with, and from 6 months on the range shown under the card’s forecast.</p>
     <h3>The chart</h3>
     <p id="fchart">Equal steps up the chart are equal percentage moves. At the target date, the shaded range is the tested one. Between today and that date it follows the forecast line, at a distance that grows with the square root of time; that shape is for the drawing and was not tested. At 5, 10 and 20 years the chart shows the range at the target date and nothing in between.</p>
     <h3>The realized price, in full</h3>
@@ -379,10 +403,15 @@ python3 challenge_gate.py &lt;ID&gt;</pre>
     <p id="rbshare">Found a better method? Open a GitHub issue at <a href="https://github.com/geokao/bitcoin/issues/new?title=Challenge%3A%20" target="_blank" rel="noopener">github.com/geokao/bitcoin/issues/new</a> with the title “Challenge: &lt;model name&gt;”. Include the formula, its public source and one figure the source itself published, so it can be rebuilt and scored on the same weekly tests. A fixed rule of your own on public data counts too: write it out in full and list every version you tried. A challenge succeeds when it meets the seven rules above (<a href="https://github.com/geokao/bitcoin/blob/main/method/CHALLENGE-RULES.md" target="_blank" rel="noopener">CHALLENGE-RULES.md</a>) at a length from 1 day to 1 year.</p>
   </details>
 
-  <footer>
+  <section class="about">
+    <p id="hist"></p>
+  </section>
+
+  <footer class="foot">
+    <p class="dis">Not investment advice — past results don't guarantee future returns.</p>
     <p>Price history and daily block counts: <a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener">Coin Metrics Community Network Data</a>, licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Live price: <a href="https://www.coinbase.com/price/bitcoin" target="_blank" rel="noopener">Coinbase</a> (backup: <a href="https://www.kraken.com/prices/bitcoin" target="_blank" rel="noopener">Kraken</a>). Live block count: <a href="https://mempool.space/" target="_blank" rel="noopener">mempool.space</a>.</p>
-    <p>The code: <a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a>. No cookies or analytics. The data sources above see your connection, as any website does.</p>
-    <p>Not investment advice. Past results don't promise future returns.</p>
+    <p>The code: <a href="https://github.com/geokao/bitcoin" target="_blank" rel="noopener">github.com/geokao/bitcoin</a>. No cookies or analytics; your Light or Dark choice is kept in this browser only. The data sources above and Google Fonts see your connection, as any website does.</p>
+    <p>See also <a href="./calc/">Bitcoin vs other assets</a>: the same forecast beside stocks, gold, real estate, bonds and cash.</p>
   </footer>
 </div>
 <script src="forecaster.js"></script>
