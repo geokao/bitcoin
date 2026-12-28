@@ -29,7 +29,7 @@ Growth follows the live page: at 1 year it is the yearly growth rate (CAGR); at 
 
 | Week | Date (UTC) | Bitcoin | 3 months: forecast (range) | 6 months: forecast (range) | 1 year: forecast (range) | X post | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2026-12-28 | $48,502 | $48,502 ($35,785 to $79,084) | $81,946 ($52,699 to $112,304) | $131,795 ($83,378 to $187,050) | not posted yet | see history |
+| 1 | 2026-12-28 | $48,502 | $48,502 ($35,785 to $79,084) | $81,946 ($52,699 to $112,304) | $131,795 ($83,378 to $187,050) | not posted yet | [`78a5997`](https://github.com/geokao/bitcoin/commit/78a5997869ff3118cbf5097df7a239e1df288055) |
 
 ### Checks
 
