@@ -1,6 +1,6 @@
 # Bitcoin Price Forecaster weekly scorecard
 
-The free [Bitcoin Price Forecaster](https://www.georgekao.com/btc) makes a forecast every week for 3 months, 6 months, and 1 year ahead, shared on X at [@BTCForecastApp](https://x.com/BTCForecastApp). This log keeps each weekly forecast exactly as it was published, including the 1-month forecast, and checks it later against the price that actually arrived.
+The free [Bitcoin Price Forecaster](https://geokao.github.io/bitcoin/) makes a forecast every week for 3 months, 6 months, and 1 year ahead, shared on X at [@BTCForecastApp](https://x.com/BTCForecastApp). This log keeps each weekly forecast exactly as it was published, including the 1-month forecast, and checks it later against the price that actually arrived.
 
 The forecasts are computed with the live page's own code, [`docs/forecaster.js`](../docs/forecaster.js) and [`docs/params.json`](../docs/params.json), from the live Bitcoin price. This log is separate from [`method/forecast-log.csv`](../method/forecast-log.csv).
 
